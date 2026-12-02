@@ -608,7 +608,7 @@
           <p><b>The ticket machine,</b> on the Scratch screen. Pick a ticket, choose how many (1, 5 or 10), then press <b>Print</b>. Printed tickets drop into the tray; click one to scratch it. Drag across the foil to scratch. Every paid ticket also pays your <b>card bonus</b>, which grows with each item you collect. Rule of Three is free, so you can always play.</p>
           <p><b>Rule of Three (free).</b> Nine prizes under the foil. Match three of the same prize to win it. Top prize $500.</p>
           <p><b>Hold Them Close ($10).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from $5 for a high card up to $2,000 for a royal flush.</p>
-          <p><b>Landmine ($10).</b> Twelve tiles, one mine. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit the mine and you lose the lot. Clear all eleven safe tiles to win everything (up to $1,000).</p>
+          <p><b>Landmine ($10).</b> Twelve tiles: six $5, three $15, one $25 and two mines. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ten safe tiles for a <b>$500 bonus</b> ($600 total).</p>
           <h3>Mystery Boxes</h3>
           <p><b>Mystery boxes,</b> bought from the Wallet panel. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
           <h3>Rarities</h3>
@@ -1563,7 +1563,7 @@ function r3Coin(x, y, r, v) {
 }
 const RULE3 = {
   id: "rule3", name: "Rule of Three", price: 0, theme: "royal",
-  blurb: "Match 3 prizes, win that prize", top: 500, dust: "#e7c45a",
+  blurb: "Match 3 prizes, win that prize", topPrize: 500, dust: "#e7c45a",
   cells: Array.from({ length: 9 }, (_, i) => ({ x: -157 + (i % 3) * 108, y: -110 + Math.floor(i / 3) * 90, w: 98, h: 80 })),
   generate() {
     const win = R3_TABLE[weightedIndex(R3_TABLE.map(r => r[1]))][0];
@@ -1757,7 +1757,7 @@ function bulbPositions() {
 const BULBS = bulbPositions();
 const HOLD = {
   id: "hold", name: "Hold Them Close", price: 10, theme: "casino",
-  blurb: "Scratch 5 cards, best poker hand wins", top: 2000, dust: "#c9ccd4",
+  blurb: "Scratch 5 cards, best poker hand wins", topPrize: 2000, dust: "#c9ccd4",
   cells: Array.from({ length: 5 }, (_, i) => ({ x: -171 + i * 70, y: -136, w: 62, h: 90 })),
   generate() {
     const deck = [];
@@ -1885,18 +1885,22 @@ const HOLD = {
 };
 
 // ---- ticket 3: Landmine (military push-your-luck: 12 tiles, 1 mine)
-const LM_VALUES = [[1, 35], [2, 28], [3, 15], [5, 12], [10, 6], [20, 2.5], [50, 1], [100, 0.4], [500, 0.1]];
-const LM_MAX = 1000;
+// Every Landmine ticket has the same 12 tiles, shuffled: six $5, three $15, one $25 and two mines.
+// Clearing all 10 safe tiles adds a $500 bonus ($600 total).
+const LM_TILES = [5, 5, 5, 5, 5, 5, 15, 15, 15, 25, 0, 0]; // 0 = mine
+const LM_SAFE = 10, LM_CLEAR_BONUS = 500;
+const lmBomb = i => C.data.bombs ? C.data.bombs.includes(i) : i === C.data.bomb; // (old saves had one mine)
 const LM_BTN = { x: 10, y: 128, w: 158, h: 50 };
-const lmSafe = () => C.data.values.reduce((n, v, i) => n + (C.revealed[i] && !C.auto[i] && i !== C.data.bomb ? 1 : 0), 0);
-const lmPot = () => C.revealed[C.data.bomb] && !C.auto[C.data.bomb] ? 0 : Math.min(LM_MAX,C.data.values.reduce((a, v, i) => a + (C.revealed[i] && !C.auto[i] && i !== C.data.bomb ? v : 0), 0));
+const lmSafe = () => C.data.values.reduce((n, v, i) => n + (C.revealed[i] && !C.auto[i] && !lmBomb(i) ? 1 : 0), 0);
+const lmPot = () => C.revealed.some((r, i) => r && !C.auto[i] && lmBomb(i)) ? 0 :
+  C.data.values.reduce((a, v, i) => a + (C.revealed[i] && !C.auto[i] && !lmBomb(i) ? v : 0), 0);
 const LANDMINE = {
   id: "landmine", name: "Landmine", price: 10, theme: "military", manual: true, hideUnder: true,
-  blurb: "12 tiles, 1 mine. Cash out any time", top: 1000, dust: "#9aa38a",
+  blurb: "12 tiles, 2 mines. Cash out any time", topPrize: 600, dust: "#9aa38a",
   cells: Array.from({ length: 12 }, (_, i) => ({ x: -168 + (i % 4) * 86, y: -112 + Math.floor(i / 4) * 78, w: 78, h: 70 })),
   generate() {
-    const bomb = Math.floor(Math.random() * 12);
-    return { bomb, values: Array.from({ length: 12 }, (_, i) => i === bomb ? 0 : LM_VALUES[weightedIndex(LM_VALUES.map(v => v[1]))][0]) };
+    const values = shuffle([...LM_TILES]);
+    return { values, bombs: values.map((v, i) => v ? -1 : i).filter(i => i >= 0) };
   },
   body() {
     const X = -CW / 2, Y = -CH / 2, rnd = seeded(1944);
@@ -1939,7 +1943,7 @@ const LANDMINE = {
     for (let k = 0; k <= 8; k++) ctx.lineTo(-160 + (k % 2) * 3, -10 + k * 2.5);
     for (let k = 0; k <= 8; k++) ctx.lineTo(160 - (k % 2) * 3, 10 - k * 2.5);
     ctx.closePath(); ctx.fill();
-    label("12 TILES · 1 MINE · CASH OUT ANY TIME", 0, 4, { size: 11, font: STENCIL, fill: "#2b2b1a", spacing: 1.2 });
+    label("12 TILES · 2 MINES · CASH OUT ANY TIME", 0, 4, { size: 11, font: STENCIL, fill: "#2b2b1a", spacing: 1.2 });
     ctx.restore();
     // armoured grid plate
     rrPath(-176, -120, 352, 240, 6); ctx.fillStyle = grad(0, -120, 0, 120, ["#2b2f32", "#16191b"]); ctx.fill();
@@ -1962,7 +1966,7 @@ const LANDMINE = {
     label("$10", 6, 12, { size: 15, font: "Courier New, monospace", weight: "bold", fill: "#222", shadow: [0.6, 0.6, "rgba(255,255,255,0.8)"] });
     ctx.restore();
     label("WIN UP TO", 40, 196, { size: 10, font: STENCIL, fill: "#d9c99a", spacing: 2 });
-    label("$1,000", 40, 220, { size: 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
+    label("$600", 40, 220, { size: 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
     label("UNIT LM-" + String(1187).padStart(5, "0"), 140, 192, { size: 7, font: "Courier New, monospace", fill: "#d9c99a" });
     barcode(108, 198, 64, 12, 19);
   },
@@ -1986,7 +1990,7 @@ const LANDMINE = {
     if (!C.revealed[i]) {
       rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = grad(0, 0, 0, c.h, ["#3a3f42", "#25292b"]); ctx.fill();
       label("?", c.w / 2, c.h / 2 + 13, { size: 36, font: STENCIL, fill: "#4f565a" });
-    } else if (i === C.data.bomb) {
+    } else if (lmBomb(i)) {
       rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = rgrad(c.w / 2, c.h / 2, 4, 60, ["#ff6a00", "#b00000", "#2a0000"]); ctx.fill();
       const mx = c.w / 2, my = c.h / 2 + 6;
       ctx.beginPath(); ctx.ellipse(mx, my + 8, 28, 9, 0, 0, Math.PI * 2); ctx.fillStyle = "#1a1d1e"; ctx.fill();
@@ -1996,7 +2000,7 @@ const LANDMINE = {
       ctx.beginPath(); ctx.arc(mx, my - 8, 3, 0, Math.PI * 2); ctx.fillStyle = Math.sin(t * 14) > 0 ? "#ff2a2a" : "#550000"; ctx.fill();
       label("BOOM", mx, 15, { size: 13, font: STENCIL, fill: "#ffe600", stroke: "#000", sw: 3, spacing: 1.5 });
     } else {
-      const v = C.data.values[i], big = v >= 50;
+      const v = C.data.values[i], big = v >= 25;
       rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = grad(0, 0, 0, c.h, big ? ["#8a7d35", "#5a4f18"] : ["#6b7436", "#3f4620"]); ctx.fill();
       ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1;
       for (let s = 1; s < 4; s++) { ctx.beginPath(); ctx.moveTo(4, s * c.h / 4); ctx.lineTo(c.w - 4, s * c.h / 4); ctx.stroke(); }
@@ -2011,7 +2015,7 @@ const LANDMINE = {
   top(still) {
     const pot = still ? 0 : lmPot(), safe = still ? 0 : lmSafe();
     label("PAYOUT", -156, 146, { size: 9, font: STENCIL, align: "left", fill: "#a06a14", spacing: 1.5 });
-    label(`SAFE ${safe}/11`, -12, 146, { size: 9, font: STENCIL, align: "right", fill: "#a06a14", spacing: 1 });
+    label(`SAFE ${safe}/${LM_SAFE}`, -12, 146, { size: 9, font: STENCIL, align: "right", fill: "#a06a14", spacing: 1 });
     label(fmt(pot).padStart(6, " "), -14, 169, { size: 28, font: 'VT323, "Lucida Console", monospace', align: "right", fill: "#ffb020", glow: ["#ff8a00", 8] });
     const live = !still && C.state === "scratching" && pot > 0;
     const b = LM_BTN, dy = C.press * 3;
@@ -2038,7 +2042,7 @@ const LANDMINE = {
     return true;
   },
   onReveal(i) {
-    if (i === C.data.bomb) {
+    if (lmBomb(i)) {
       C.state = "resolving";
       const c = this.cells[i], cc = cardCenter();
       const sx = cc.x + (c.x + c.w / 2 + C.ox) * S, sy = cc.y + (c.y + c.h / 2) * S;
@@ -2050,11 +2054,11 @@ const LANDMINE = {
       wait(0.6).then(() => { revealRest(); return wait(0.3); }).then(() => finishCard(0, "BOOM! YOU HIT THE MINE"));
       return;
     }
-    sfx("reveal", 0.8 + LM_VALUES.findIndex(v => v[0] === C.data.values[i]) * 0.1);
-    if (lmSafe() >= 11) {
-      const pot = lmPot();
+    sfx("reveal", 0.8 + [5, 15, 25].indexOf(C.data.values[i]) * 0.15);
+    if (lmSafe() >= LM_SAFE) {
+      const pot = lmPot() + LM_CLEAR_BONUS;
       C.state = "resolving";
-      wait(0.4).then(() => { revealRest(); finishCard(pot, `FULL CLEAR! ${fmt(pot)}`); });
+      wait(0.4).then(() => { revealRest(); finishCard(pot, `CLEARED! +$500 · ${fmt(pot)}`); });
     }
   },
 };
@@ -2908,7 +2912,7 @@ if (scratchView === "machine") save.current = null;
 let selType = TICKET_ORDER[0], selQty = 1, printing = false, lastLcd = "";
 const trayHold = {}; // printed tickets still sliding out of the slot (not in the tray yet)
 
-$("mq-text").textContent = "★ INSTANT TICKETS ★ " + TICKET_ORDER.map(id => `${TICKETS[id].name.toUpperCase()} ${priceText(TICKETS[id].price)} · TOP PRIZE ${fmt(TICKETS[id].top)}`).join(" ★ ") + " ★ PLAY RESPONSIBLY ★ ";
+$("mq-text").textContent = "★ INSTANT TICKETS ★ " + TICKET_ORDER.map(id => `${TICKETS[id].name.toUpperCase()} ${priceText(TICKETS[id].price)} · TOP PRIZE ${fmt(TICKETS[id].topPrize)}`).join(" ★ ") + " ★ PLAY RESPONSIBLY ★ ";
 $bins.innerHTML = TICKET_ORDER.map((id, n) => {
   const T = TICKETS[id];
   return `<button type="button" class="mk bin" data-type="${id}" aria-pressed="${id === selType}" title="${esc(T.name)}: ${esc(T.blurb)}">
