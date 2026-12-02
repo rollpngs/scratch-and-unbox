@@ -179,6 +179,13 @@
   .box-cols label.check { display: flex; align-items: center; gap: 6px; }
   .box-cols input[type="checkbox"] { width: auto; box-shadow: none; }
   .muted { color: #555; font-size: 11px; }
+  .matrix-wrap { overflow-x: auto; }
+  .matrix { border-collapse: collapse; background: var(--field); font: 12px var(--chrome-font); font-variant-numeric: tabular-nums; border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  .matrix th, .matrix td { padding: 3px 10px; border: 1px solid #c8c8c8; text-align: center; white-space: nowrap; }
+  .matrix tbody th, .matrix tfoot th { text-align: left; }
+  .matrix thead th { background: var(--face); }
+  .matrix tfoot th, .matrix tfoot td { background: #eeeeee; font-weight: bold; }
+  .matrix .swatch { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--dk); margin-right: 5px; vertical-align: -1px; }
   .box-odds { display: grid; gap: 4px; grid-template-columns: 1fr 96px; align-items: center; }
   .pct-in { display: flex; align-items: center; gap: 3px; font-weight: bold; }
   .pct-in input { width: 100%; }
@@ -267,6 +274,8 @@
     </header>
     <div class="rar-table" id="collections"></div>
     <p><button type="button" id="add-collection">+ Add collection</button></p>
+    <div class="field">Items by rarity</div>
+    <div class="matrix-wrap" id="col-matrix"></div>
   </section>
 
   <section>
@@ -480,7 +489,7 @@ $("rarities").addEventListener("input", e => {
   markDirty();
   if (f === "color") row.querySelector(".odds").style.color = r.color;
   refreshOdds();
-  if (f === "name" || f === "color") { renderBoxes(); renderItems(); }
+  if (f === "name" || f === "color") { renderBoxes(); renderItems(); renderMatrix(); }
 });
 $("rarities").addEventListener("click", e => {
   const btn = e.target.closest("button[data-act]"); if (!btn) return;
@@ -745,12 +754,25 @@ function renderCollections() {
       <button type="button" class="danger" data-act="del">Delete</button>
     </div>`;
   }).join("") || `<p class="help">No collections yet. Every item will show under one list.</p>`;
+  renderMatrix();
+}
+// How many items of each rarity every collection has (rows = collections, columns = rarities).
+function renderMatrix() {
+  const rows = data.collections.map(c => ({ id: c.id, name: c.name || "(unnamed)" }));
+  if (data.items.some(it => !validCol(it))) rows.push({ id: "", name: "No collection" });
+  const count = (cid, rid) => data.items.filter(it => validCol(it) === cid && (rid == null || it.rarity === rid)).length;
+  const cell = n => n ? n : `<span class="muted">–</span>`;
+  $("col-matrix").innerHTML = `<table class="matrix">
+    <thead><tr><th>Collection</th>${data.rarities.map(r => `<th><span class="swatch" style="background:${esc(r.color)}"></span>${esc(r.name)}</th>`).join("")}<th>Total</th></tr></thead>
+    <tbody>${rows.map(row => `<tr><th>${esc(row.name)}</th>${data.rarities.map(r => `<td>${cell(count(row.id, r.id))}</td>`).join("")}<td><b>${count(row.id)}</b></td></tr>`).join("")}</tbody>
+    <tfoot><tr><th>All</th>${data.rarities.map(r => `<td>${cell(data.items.filter(it => it.rarity === r.id).length)}</td>`).join("")}<td><b>${data.items.length}</b></td></tr></tfoot>
+  </table>`;
 }
 $("collections").addEventListener("input", e => {
   const row = e.target.closest(".col-row"); if (!row) return;
   data.collections[+row.dataset.ci][e.target.dataset.f] = e.target.value;
   markDirty();
-  if (e.target.dataset.f === "name") { renderItems(); renderBoxes(); renderDraftOptions(); }
+  if (e.target.dataset.f === "name") { renderItems(); renderBoxes(); renderDraftOptions(); renderMatrix(); }
 });
 $("collections").addEventListener("click", e => {
   const btn = e.target.closest("button[data-act]"); if (!btn) return;
@@ -883,7 +905,7 @@ $("items").addEventListener("input", e => {
   if (f === "shape") it.shape = +e.target.value;
   else it[f] = e.target.value;
   markDirty();
-  if (f === "rarity") { renderItems(); renderRarities(); renderBoxes(); }
+  if (f === "rarity") { renderItems(); renderRarities(); renderBoxes(); renderMatrix(); }
   else if (f === "collection") { renderItems(); renderCollections(); }
   else if ((f === "shape" || f === "color") && !it.image) card.querySelector(".thumb img").src = shapeThumb(it.shape || 0, it.color);
 });

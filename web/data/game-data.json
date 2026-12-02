@@ -51,7 +51,7 @@
       "name": "Toon Crate",
       "price": 25,
       "image": "art/new-box-holj.png",
-      "lidSplit": 0.41,
+      "lidSplit": 0.425,
       "width": 230,
       "weights": {},
       "collections": [
@@ -492,7 +492,7 @@
       "image": "art/item-evzq.png",
       "description": "Michael Mus Musculus himself.",
       "fit": {
-        "zoom": 0.65,
+        "zoom": 0.55,
         "x": 0,
         "y": -20
       }
@@ -650,7 +650,7 @@
     {
       "id": "alex-the-lion-7fka",
       "name": "Alex the Lion",
-      "rarity": "legendary",
+      "rarity": "epic",
       "collection": "collection-9p9i",
       "shape": 0,
       "color": "#9fd3ff",
@@ -825,6 +825,261 @@
         "zoom": 0.75,
         "x": -11,
         "y": -3
+      }
+    },
+    {
+      "id": "bingo-h3g6",
+      "name": "Bingo",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/bingo-7gmw.png",
+      "description": "Bluey's little sister.",
+      "fit": {
+        "zoom": 0.8,
+        "x": -6,
+        "y": -6
+      }
+    },
+    {
+      "id": "daddy-pig-8j49",
+      "name": "Daddy Pig",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-no9h.png",
+      "description": "Call him daddy.",
+      "fit": {
+        "zoom": 0.85,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "melman-cakn",
+      "name": "Melman",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-y7bt.png",
+      "description": "Hypochondriac.",
+      "fit": {
+        "zoom": 0.6,
+        "x": -10,
+        "y": -18
+      }
+    },
+    {
+      "id": "marty-chw7",
+      "name": "Marty",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-afhx.png",
+      "description": "This dude rocks!",
+      "fit": {
+        "zoom": 0.7,
+        "x": -10,
+        "y": -20
+      }
+    },
+    {
+      "id": "scrat-wdst",
+      "name": "Scrat",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-e4i2.png",
+      "description": "Don't touch his nuts!",
+      "fit": {
+        "zoom": 0.75,
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "id": "santa-s-little-helper-of8x",
+      "name": "Santa's Little Helper",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-4iqg.png",
+      "description": "The Simpsons adopted him on Christmas.",
+      "fit": {
+        "zoom": 0.75,
+        "x": -8,
+        "y": 0
+      }
+    },
+    {
+      "id": "daffy-duck-u6bt",
+      "name": "Daffy Duck",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-wvsu.png",
+      "description": "He has some problems but it's best we don't talk about that.",
+      "fit": {
+        "zoom": 0.6,
+        "x": 2,
+        "y": -7
+      }
+    },
+    {
+      "id": "porky-pig-u7et",
+      "name": "Porky Pig",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-br4v.png",
+      "description": "Th-th-th-that's all folks!",
+      "fit": {
+        "zoom": 0.55,
+        "x": -16,
+        "y": -22
+      }
+    },
+    {
+      "id": "lola-bunny-6ui9",
+      "name": "Lola Bunny",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-4eii.png",
+      "description": "Oh wowwwww",
+      "fit": {
+        "zoom": 0.6,
+        "x": -8,
+        "y": -18
+      }
+    },
+    {
+      "id": "tweety-bird-ulbk",
+      "name": "Tweety Bird",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-7s5t.png",
+      "description": "I tawt I taw a puddy tat!",
+      "fit": {
+        "zoom": 0.55,
+        "x": -11,
+        "y": -25
+      }
+    },
+    {
+      "id": "tom-and-jerry-2tt5",
+      "name": "Tom and Jerry",
+      "rarity": "legendary",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/tom-and-jerry-frwp.png",
+      "description": "Best enemies forever <3",
+      "fit": {
+        "zoom": 0.75,
+        "x": -7,
+        "y": -11
+      }
+    },
+    {
+      "id": "scooby-doo-e4f1",
+      "name": "Scooby-Doo",
+      "rarity": "legendary",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-g9ag.png",
+      "description": "Ruh roh Raggy!",
+      "fit": {
+        "zoom": 0.8,
+        "x": -3,
+        "y": 0
+      }
+    },
+    {
+      "id": "scrappy-doo-gxzs",
+      "name": "Scrappy-Doo",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-qw8e.png",
+      "description": "What a piece of shit",
+      "fit": {
+        "zoom": 0.55,
+        "x": -5,
+        "y": -22
+      }
+    },
+    {
+      "id": "nana-gzeo",
+      "name": "Nana",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/nana-ra5i.png",
+      "description": "The Darling family's pet dog.",
+      "fit": {
+        "zoom": 0.9,
+        "x": -2,
+        "y": 3
+      }
+    },
+    {
+      "id": "dumbo-u5ef",
+      "name": "Dumbo",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/dumbo-3o66.png",
+      "description": "The Amazing Flying Elephant!",
+      "fit": {
+        "zoom": 0.75,
+        "x": -7,
+        "y": 4
+      }
+    },
+    {
+      "id": "terk-pyvi",
+      "name": "Terk",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-2wvh.png",
+      "description": "Voiced by the iconic Rosie O'Donnell.",
+      "fit": {
+        "zoom": 0.7,
+        "x": 1,
+        "y": 10
+      }
+    },
+    {
+      "id": "hobbes-wmwv",
+      "name": "Hobbes",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-0rx2.png",
+      "description": "He's a REAL tiger.",
+      "fit": {
+        "zoom": 0.55,
+        "x": 2,
+        "y": -18
       }
     }
   ]
