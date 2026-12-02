@@ -38,11 +38,13 @@
       "id": "crate",
       "name": "Picnic Basket",
       "price": 10,
-      "image": "art/picnic-basket-6e2z.png",
-      "lidSplit": 0.465,
+      "image": "art/picnic-basket-qd8m.png",
+      "lidSplit": 0.475,
       "width": 230,
       "weights": {},
-      "collections": []
+      "collections": [
+        "fruits"
+      ]
     }
   ],
   "collections": [
@@ -91,12 +93,17 @@
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/new-item-cuq4.png",
-      "description": "What life seems to give you."
+      "description": "What life seems to give you.",
+      "fit": {
+        "zoom": 1.5,
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": "item-23b3",
       "name": "Orange",
-      "rarity": "rare",
+      "rarity": "common",
       "collection": "fruits",
       "shape": 0,
       "color": "#9fd3ff",
@@ -106,12 +113,12 @@
     {
       "id": "item-sjaf",
       "name": "Grapes",
-      "rarity": "rare",
+      "rarity": "common",
       "collection": "fruits",
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/new-item-7sgf.png",
-      "description": "If they aren't green, I don't want 'em!"
+      "description": "If they ain't green get em off my screen!"
     },
     {
       "id": "item-jfwo",
@@ -124,14 +131,14 @@
       "description": "How the hell do I send an email on these?",
       "fit": {
         "zoom": 1.4,
-        "x": 0,
-        "y": 13
+        "x": -3,
+        "y": 4
       }
     },
     {
       "id": "item-j8hb",
       "name": "Pineapple",
-      "rarity": "epic",
+      "rarity": "rare",
       "collection": "fruits",
       "shape": 0,
       "color": "#9fd3ff",
@@ -166,11 +173,296 @@
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/jackfruit-19z7.png",
-      "description": "The best name and the best fruit.",
+      "description": "The best name for the best fruit.",
       "fit": {
         "zoom": 0.65,
         "x": 0,
         "y": -25
+      }
+    },
+    {
+      "id": "coconut-wp4o",
+      "name": "Coconut",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-zmeq.png",
+      "description": "Crack it open and drink its creamy milk."
+    },
+    {
+      "id": "durian-mfl2",
+      "name": "Durian",
+      "rarity": "legendary",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-qxws.png",
+      "description": "The King of Fruits.",
+      "fit": {
+        "zoom": 1.4,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "blueberries-0n4s",
+      "name": "Blueberries",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-06hj.png",
+      "description": "They're filled to the brim with antioxygens.",
+      "fit": {
+        "zoom": 1.3,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "pear-e7en",
+      "name": "Pear",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-688m.png",
+      "description": "I eat pears now.",
+      "fit": {
+        "zoom": 0.75,
+        "x": 0,
+        "y": -11
+      }
+    },
+    {
+      "id": "passion-fruit-elzp",
+      "name": "Passion fruit",
+      "rarity": "epic",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-0cfn.png",
+      "description": "This is what Drake was talking about.",
+      "fit": {
+        "zoom": 1.3,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "mango-1hfb",
+      "name": "Mango",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-qkjq.png",
+      "description": "Why not womango, hmm?",
+      "fit": {
+        "zoom": 1.85,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "peach-7cxc",
+      "name": "Peach",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-dk1x.png",
+      "description": "Just peachy."
+    },
+    {
+      "id": "plum-ypzu",
+      "name": "Plum",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-z9sp.png",
+      "description": "A succulent, juicy plum."
+    },
+    {
+      "id": "cherries-9mro",
+      "name": "Cherries",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-81cd.png",
+      "description": "Hip hip cherry-ho! :3",
+      "fit": {
+        "zoom": 1,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "grapefruit-tydr",
+      "name": "Grapefruit",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-hswh.png",
+      "description": "Not to be confused with the other grape fruit.",
+      "fit": {
+        "zoom": 1.7,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "lime-n3nf",
+      "name": "Lime",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-t20i.png",
+      "description": "Perfect for tacos.",
+      "fit": {
+        "zoom": 1.55,
+        "x": 4,
+        "y": 0
+      }
+    },
+    {
+      "id": "papaya-x8gq",
+      "name": "Papaya",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-zuxh.png",
+      "description": "Those seeds look like little black beetles.",
+      "fit": {
+        "zoom": 1.1,
+        "x": 1,
+        "y": 0
+      }
+    },
+    {
+      "id": "rambutan-o2yc",
+      "name": "Rambutan",
+      "rarity": "epic",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-namu.png",
+      "description": "These are from an alien planet (true and real).",
+      "fit": {
+        "zoom": 1.2,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "pomegranate-8xrp",
+      "name": "Pomegranate",
+      "rarity": "epic",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-sy2w.png",
+      "description": "NO MORE POMEGRANATES! NO NO NO NO NO NO POMEGRANATES!!!!!",
+      "fit": {
+        "zoom": 1.15,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "kiwi-jc1z",
+      "name": "Kiwi",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-eeac.png",
+      "description": "Let's have a kiwi, I wanna have a kiwi.",
+      "fit": {
+        "zoom": 1.2,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "starfruit-br5w",
+      "name": "Starfruit",
+      "rarity": "epic",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-tm1l.png",
+      "description": "Ay carambola!",
+      "fit": {
+        "zoom": 1.4,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "watermelon-hbyg",
+      "name": "Watermelon",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-guay.png",
+      "description": "Perfect for the poolside!",
+      "fit": {
+        "zoom": 1.05,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "mangosteen-92wo",
+      "name": "Mangosteen",
+      "rarity": "legendary",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-5jqe.png",
+      "description": "The Queen of Fruits.",
+      "fit": {
+        "zoom": 1.5,
+        "x": -4,
+        "y": 13
+      }
+    },
+    {
+      "id": "cantaloupe-nepn",
+      "name": "Cantaloupe",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-v66b.png",
+      "description": "Why'd the melon have to have a huge wedding? He cantaloupe!",
+      "fit": {
+        "zoom": 1.25,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "raspberry-03vc",
+      "name": "Raspberry",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-t79q.png",
+      "description": "I'm gonna bake me a berry pie :)",
+      "fit": {
+        "zoom": 1.15,
+        "x": 0,
+        "y": 0
       }
     }
   ]
