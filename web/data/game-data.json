@@ -1154,10 +1154,10 @@
   "pusher": {
     "price": 150,
     "coinCost": 1,
-    "prizeChance": 1.5,
+    "prizeChance": 20,
     "gutter": 52,
-    "gold": 10,
-    "gem": 25,
+    "gold": 50,
+    "gem": 500,
     "mix": {
       "gold": 60,
       "gem": 15,
