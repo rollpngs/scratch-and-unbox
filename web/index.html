@@ -527,8 +527,21 @@ const E = {
 const tweens = [];
 function tw(obj, props, dur, ease = E.outQuad, delay = 0) {
   return Promise.all(Object.entries(props).map(([key, to]) => new Promise(res => {
+    // A new animation on the same value replaces any older one still running,
+    // so two animations never fight over it (e.g. pop-in vs. fly-away).
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const w = tweens[i];
+      if (w.obj === obj && w.key === key) { tweens.splice(i, 1); w.res(); }
+    }
     tweens.push({ obj, key, to, dur, ease, t: -delay, from: null, res });
   })));
+}
+// Stop every running animation on these values right now (without finishing them).
+function stopTweens(obj, keys) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i];
+    if (w.obj === obj && keys.includes(w.key)) { tweens.splice(i, 1); w.res(); }
+  }
 }
 const wait = s => tw({ v: 0 }, { v: 1 }, s, E.linear);
 function updateTweens(dt) {
@@ -1039,8 +1052,11 @@ async function finishCard() {
     emit(cc.x, cc.y + 12 * S, 20 + tier * 30,
       { vmin: 200 * S, vmax: 550 * S, up: 150 * S, life: 1.2, smin: 4 * S, smax: 10 * S, color: "#ffe600", gravity: 800 * S, damp: 1.5 });
     for (let n = 0; n <= tier; n++) sfx("chime", NOTES[n], n * 0.08);
+    // little celebratory wiggle (stops if the player already moved on to the next card)
     await tw(C, { rot: 0.06 }, 0.06);
+    if (C.state !== "done") return;
     await tw(C, { rot: -0.05 }, 0.08);
+    if (C.state !== "done") return;
     await tw(C, { rot: 0 }, 0.25, E.outElastic);
   } else {
     sfx("lose");
@@ -1162,6 +1178,7 @@ async function openBox() {
     }
   }
   if (rarity < 0) { tip("This box has nothing in it yet. Add items in the editor.", 3000); return; }
+  hideReveal(); // never let a previous item linger while the new one is chosen
   B.state = "opening";
   B.box = box;
   B.rarity = rarity;
@@ -1245,6 +1262,13 @@ function burst() {
   for (let n = 0; n <= Math.min(rarity, NOTES.length - 1); n++) sfx("chime", NOTES[n], 0.05 + n * 0.09);
 }
 
+// Clear the revealed item, its rays and labels completely.
+function hideReveal() {
+  stopTweens(B, ["itemScale", "itemX", "itemY", "rays", "labelA", "labelScale", "nameA"]);
+  B.itemScale = 0; B.rays = 0; B.labelA = 0; B.nameA = 0;
+  B.itemX = 0; B.itemY = -40;
+}
+
 async function collect() {
   B.state = "resetting";
   const bc = boxCenter();
@@ -1254,7 +1278,7 @@ async function collect() {
   tw(B, { rays: 0 }, 0.2);
   tw(B, { labelA: 0, nameA: 0 }, 0.15);
   await wait(0.35);
-  B.itemScale = 0;
+  hideReveal();
   sfx("collect", 1 + B.rarity * 0.1);
   popEl($findView);
   if (save.boxes.length) dropBox();
@@ -1381,8 +1405,8 @@ function drawBox() {
     ctx.globalAlpha = 1;
   }
 
-  // item
-  if (B.itemScale > 0.01 && B.item) {
+  // item (only after the burst, so the prize can never show early)
+  if (B.itemScale > 0.01 && B.item && (B.state === "revealed" || B.state === "resetting")) {
     ctx.save();
     ctx.translate(B.itemX, B.itemY + Math.sin(t * 2.5) * 6);
     ctx.rotate(Math.sin(t * 1.3) * 0.08);
