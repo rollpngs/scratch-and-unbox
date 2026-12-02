@@ -160,7 +160,8 @@
 <div class="chrome">
   <div class="titlebar"><span class="appicon" aria-hidden="true"></span><span>Scratch &amp; Unbox: Content Editor</span></div>
   <div class="toolbar">
-    <button class="primary" id="save" type="button">Save</button>
+    <button class="primary" id="save" type="button" title="Save to your computer (Ctrl+S)">Save</button>
+    <button id="publish" type="button" title="Save, then send the game to GitHub so the live site updates">Publish</button>
     <a class="btn" href="/" target="_blank" rel="noopener">Open Game</a>
     <span class="sep" aria-hidden="true"></span>
     <span class="status" id="status">Loading…</span>
@@ -232,7 +233,7 @@ async function saveAll() {
   data.items.forEach(it => { if (!it.name.trim()) problems.push(`An item in ${rarName(it.rarity)} needs a name`); });
   if (!data.boxes.length) problems.push("Add at least one box");
   if (!data.items.length) problems.push("Add at least one item");
-  if (problems.length) { setStatus(problems[0], "err"); return; }
+  if (problems.length) { setStatus(problems[0], "err"); return false; }
 
   // Only upload images that are still used
   const used = new Set([...data.items.map(i => i.image), ...data.boxes.map(b => b.image)].filter(Boolean));
@@ -250,14 +251,39 @@ async function saveAll() {
     if (!res.ok) throw new Error(out.error || res.status);
     pending = {};
     dirty = false;
-    setStatus("Saved. Reload the game tab to see your changes.", "ok");
+    setStatus("Saved. Reload the game tab to see your changes. Click Publish to update the live site.", "ok");
     renderAll();
+    return true;
   } catch (e) {
     setStatus("Save failed: " + e.message, "err");
+    return false;
   } finally {
     $("save").disabled = false;
   }
 }
+
+// Save (if needed), then commit web/ and push it to GitHub. Cloudflare redeploys from there.
+async function publish() {
+  const btn = $("publish");
+  if (dirty && !(await saveAll())) return;
+  btn.disabled = true;
+  $("save").disabled = true;
+  setStatus("Publishing to GitHub…");
+  try {
+    const res = await fetch("/api/publish", { method: "POST" });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || res.status);
+    setStatus(out.committed || !out.upToDate
+      ? "Published! The live site updates in about a minute."
+      : "Nothing new to publish. The live site already has your latest save.", "ok");
+  } catch (e) {
+    setStatus("Publish failed: " + e.message, "err");
+  } finally {
+    btn.disabled = false;
+    $("save").disabled = false;
+  }
+}
+$("publish").addEventListener("click", publish);
 
 // ------------------------------------------------------------ helpers
 const rarName = id => (data.rarities.find(r => r.id === id) || {}).name || "?";
@@ -607,7 +633,7 @@ async function pasteFromClipboard(target) {
   }
 }
 
-$("save").addEventListener("click", saveAll);
+$("save").addEventListener("click", () => saveAll());
 window.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveAll(); }
 });
