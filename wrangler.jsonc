@@ -1,0 +1,9 @@
+// Cloudflare deploy settings: serve the web/ folder as a static site.
+// The editor (tools/) and the Godot project (soy/) are not uploaded.
+{
+  "name": "scratch-and-unbox",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./web"
+  }
+}
