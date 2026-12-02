@@ -271,7 +271,17 @@
   .statusbar span { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .statusbar .grow { flex: 1; min-width: 0; }
 
-  .page[hidden], .tip[hidden], .debug[hidden], .multibar[hidden] { display: none !important; }
+  .page[hidden], .tip[hidden], .debug[hidden], .multibar[hidden], .modal[hidden] { display: none !important; }
+  .modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0,0,0,0.45); padding: 12px; }
+  .dialog { width: min(360px, 100%); padding: 3px; }
+  .dialog-body { display: flex; gap: 12px; align-items: flex-start; padding: 14px 12px 6px; font-size: 12px; }
+  .dialog-body p { margin: 0; }
+  .warn-icon {
+    flex: none; width: 32px; height: 32px; display: grid; place-items: center;
+    background: #ffe600; border: 2px solid var(--dk); font: bold 20px var(--serif); clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 8px;
+  }
+  .dialog-buttons { display: flex; justify-content: center; gap: 8px; padding: 8px 12px 10px; }
+  .dialog-buttons button { min-width: 80px; }
   .multibar {
     position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
     display: flex; gap: 6px; padding: 4px; background: var(--face);
@@ -400,12 +410,26 @@
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
           <p>Your progress saves automatically in this browser. Clearing your browser data erases it.</p>
+          <p><button type="button" id="reset-open">Reset Progress…</button></p>
         </div>
         <div class="multibar" id="multibar" hidden>
           <button type="button" data-multi="5" id="multi-5">Open ×5</button>
           <button type="button" data-multi="10" id="multi-10">Open ×10</button>
         </div>
         <div class="tip" id="tip"></div>
+        <div class="modal" id="reset-dialog" hidden>
+          <div class="dialog raised" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-text">
+            <div class="titlebar"><span class="title" id="reset-title">Reset Progress</span></div>
+            <div class="dialog-body">
+              <div class="warn-icon" aria-hidden="true">!</div>
+              <p id="reset-text">This erases all your coins, boxes and collection on this browser and starts the game over.<br><b>This can't be undone.</b></p>
+            </div>
+            <div class="dialog-buttons">
+              <button type="button" id="reset-confirm">Reset</button>
+              <button type="button" id="reset-cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -756,6 +780,18 @@ const $findView = $("find-view"), $findCap = $("find-cap");
 const $pageCollection = $("page-collection"), $pageHelp = $("page-help");
 const menuButtons = [...document.querySelectorAll(".menubar button")];
 const $multibar = $("multibar"), $multi5 = $("multi-5"), $multi10 = $("multi-10");
+
+// Reset Progress (Help page) with a confirm dialog
+const $resetDialog = $("reset-dialog");
+function closeReset() { $resetDialog.hidden = true; $("reset-open").focus(); }
+$("reset-open").addEventListener("click", () => { initAudio(); sfx("click"); $resetDialog.hidden = false; $("reset-cancel").focus(); });
+$("reset-cancel").addEventListener("click", closeReset);
+$resetDialog.addEventListener("click", e => { if (e.target === $resetDialog) closeReset(); });
+$resetDialog.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeReset(); } });
+$("reset-confirm").addEventListener("click", () => {
+  try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+  location.reload();
+});
 [$multi5, $multi10].forEach(b => b.addEventListener("click", () => { initAudio(); b.blur(); openMany(+b.dataset.multi); }));
 const STRIP = { scratch: "Scratch Card", box: "Mystery Boxes", collection: "Collection", help: "Help" };
 
@@ -1840,6 +1876,7 @@ canvas.addEventListener("pointercancel", endPointer);
 
 window.addEventListener("keydown", e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!$resetDialog.hidden) return; // the dialog has the keyboard while it's open
   const k = e.key.toLowerCase();
   if (mode === "collection" && viewingItem) {
     if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); return renderCollection(); }
