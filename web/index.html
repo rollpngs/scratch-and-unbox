@@ -271,7 +271,15 @@
   .statusbar span { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .statusbar .grow { flex: 1; min-width: 0; }
 
-  .page[hidden], .tip[hidden], .debug[hidden] { display: none !important; }
+  .page[hidden], .tip[hidden], .debug[hidden], .multibar[hidden] { display: none !important; }
+  .multibar {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    display: flex; gap: 6px; padding: 4px; background: var(--face);
+    border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid), 3px 3px 0 rgba(0,0,0,0.5);
+  }
+  .shop-row { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+  .shop-row .x5 { padding-inline: 8px; }
 
   /* ---------- phone ---------- */
   @media (max-width: 720px) {
@@ -387,9 +395,15 @@
           <h3>Rarities</h3>
           <p id="help-rarities"></p>
           <h3>Duplicates</h3>
-          <p><b>Duplicates,</b> items you already own, sell automatically for coins. Rarer duplicates are worth more.</p>
+          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Every level adds the item's card bonus again, so a Lv 3 Rare pays three times a Lv 1 Rare. Copies of max-level items sell for coins.</p>
+          <h3>Opening Many</h3>
+          <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
           <p>Your progress saves automatically in this browser. Clearing your browser data erases it.</p>
+        </div>
+        <div class="multibar" id="multibar" hidden>
+          <button type="button" data-multi="5" id="multi-5">Open ×5</button>
+          <button type="button" data-multi="10" id="multi-10">Open ×10</button>
         </div>
         <div class="tip" id="tip"></div>
       </div>
@@ -485,13 +499,21 @@ function persistDebug() {
   try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights })); } catch (e) {}
 }
 
-// The per-card bonus comes from the unique items you own.
+// ---- item levels: duplicates level an item up instead of being sold.
+// Copies needed for each level: Lv1 = 1 copy, Lv2 = 3, Lv3 = 6, Lv4 = 10, Lv5 (max) = 15.
+const LEVEL_AT = [1, 3, 6, 10, 15];
+const MAX_LEVEL = LEVEL_AT.length;
+const levelFromCount = n => Math.max(1, LEVEL_AT.filter(at => n >= at).length);
+const itemLevel = id => levelFromCount(save.found[id] || 1);
+const nextLevelAt = lv => LEVEL_AT[lv]; // copies needed for the next level (undefined at max)
+
+// The per-card bonus: each owned item adds its rarity's bonus × the item's level.
 function cardBonus() {
   let b = 0;
   for (const id of unique) {
     const it = ITEMS.find(i => i.id === id);
     const r = it && RARITIES[rarityIndex(it.rarity)];
-    if (r) b += r.bonus || 0;
+    if (r) b += (r.bonus || 0) * itemLevel(id);
   }
   return b;
 }
@@ -733,6 +755,8 @@ const $strip = $("strip"), $hint = $("st-hint"), $coll = $("st-coll"), $opened =
 const $findView = $("find-view"), $findCap = $("find-cap");
 const $pageCollection = $("page-collection"), $pageHelp = $("page-help");
 const menuButtons = [...document.querySelectorAll(".menubar button")];
+const $multibar = $("multibar"), $multi5 = $("multi-5"), $multi10 = $("multi-10");
+[$multi5, $multi10].forEach(b => b.addEventListener("click", () => { initAudio(); b.blur(); openMany(+b.dataset.multi); }));
 const STRIP = { scratch: "Scratch Card", box: "Mystery Boxes", collection: "Collection", help: "Help" };
 
 let shownCoins = save.coins;
@@ -760,18 +784,27 @@ const shopButtons = BOXES.map(box => {
     ? box.collections.map(id => (COLLECTIONS.find(c => c.id === id) || { name: id ? "" : "No collection" }).name).filter(Boolean)
     : null;
   b.title = cols ? `Contains: ${cols.join(", ")}` : "Contains items from every collection";
-  b.addEventListener("click", () => buyBox(box, b));
-  $shop.appendChild(b);
-  return { box, el: b };
+  b.addEventListener("click", () => buyBox(box, b, 1));
+  const x5 = document.createElement("button");
+  x5.type = "button";
+  x5.className = "x5";
+  x5.textContent = "×5";
+  x5.title = `Buy 5 ${box.name}s for ${box.price * 5} coins`;
+  x5.addEventListener("click", () => buyBox(box, x5, 5));
+  const row = document.createElement("div");
+  row.className = "shop-row";
+  row.append(b, x5);
+  $shop.appendChild(row);
+  return { box, el: b, x5 };
 });
-function buyBox(box, el) {
+function buyBox(box, el, qty = 1) {
   initAudio();
   el.blur();
   const free = IS_DEV && DEBUG.infinite;
-  if (!free && save.coins < box.price) return;
+  if (!free && save.coins < box.price * qty) return;
   sfx("click");
-  if (!free) save.coins -= box.price;
-  save.boxes.push(box.id);
+  if (!free) save.coins -= box.price * qty;
+  for (let k = 0; k < qty; k++) save.boxes.push(box.id);
   persist();
   popEl($coins);
   if (B.state === "empty") dropBox();
@@ -821,7 +854,7 @@ function renderCollection() {
         : `<span class="q">?</span>`;
       const inner = `<div class="pic sunken">${pic}</div>
         <div class="name" title="${esc(rr.name)}"><span><span class="chip" style="display:inline-block;vertical-align:-1px;background:${esc(rr.color)}"></span> ${owned ? esc(it.name) : "???"}</span></div>
-        <div class="count">${owned ? "Found ×" + (save.found[it.id] || 1) : "Not found"}</div>`;
+        <div class="count">${owned ? levelText(it.id) : "Not found"}</div>`;
       html += owned
         ? `<button type="button" class="tile" data-item="${esc(it.id)}" title="Look at ${esc(it.name)}">${inner}</button>`
         : `<div class="tile raised">${inner}</div>`;
@@ -832,6 +865,14 @@ function renderCollection() {
   $pageCollection.scrollTop = collectionScroll;
   $strip.textContent = STRIP.collection;
   viewingItem = null;
+}
+
+// "Lv 2 · 4/6" for tiles (stars show the level at a glance)
+function levelText(id) {
+  const lv = itemLevel(id), n = save.found[id] || 1;
+  const stars = "★".repeat(lv) + "☆".repeat(MAX_LEVEL - lv);
+  return `<span title="Level ${lv} of ${MAX_LEVEL}" style="color:#b07a00;letter-spacing:-1px">${stars}</span><br>` +
+    (lv >= MAX_LEVEL ? "Max level" : `Lv ${lv} · ${n}/${nextLevelAt(lv)}`);
 }
 
 // ---- item article: a closer look at one item you own
@@ -882,8 +923,10 @@ function showItemPage(id) {
           <tr><th>Rarity</th><td><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)}</td></tr>
           ${collectionName(it) ? `<tr><th>Collection</th><td>${esc(collectionName(it))}</td></tr>` : ""}
           <tr><th>Times found</th><td>${save.found[id] || 1}</td></tr>
-          <tr><th>Card bonus</th><td>+${r.bonus || 0} coins per card</td></tr>
-          <tr><th>Duplicate value</th><td>${r.dupeCoins || 0} coins</td></tr>
+          <tr><th>Level</th><td>${itemLevel(id)} of ${MAX_LEVEL}${itemLevel(id) < MAX_LEVEL
+            ? ` <span style="font-weight:normal">(${save.found[id] || 1}/${nextLevelAt(itemLevel(id))} copies to Lv ${itemLevel(id) + 1})</span>` : " (max)"}</td></tr>
+          <tr><th>Card bonus</th><td>+${(r.bonus || 0) * itemLevel(id)} coins per card <span style="font-weight:normal">(${r.bonus || 0} × Lv ${itemLevel(id)})</span></td></tr>
+          <tr><th>Extra copies</th><td>${itemLevel(id) < MAX_LEVEL ? "Level this item up" : `Sell for ${r.dupeCoins || 0} coins`}</td></tr>
           <tr><th>Drop chance</th><td>${pctText(perItem)} per box</td></tr>
         </tbody></table>
       </div>
@@ -921,6 +964,8 @@ function hintText() {
     if (B.state === "idle") return `Click the ${B.box ? B.box.name : "box"} to open it. Hold Space to auto-open.`;
     if (B.state === "opening") return "Opening…";
     if (B.state === "revealed") return "Click to add it to your collection.";
+    if (B.state === "multi") return "Revealing… click to skip to the end.";
+    if (B.state === "multidone") return "Click to collect everything. Hold Space to keep going.";
     if (B.state === "empty") return "No boxes left. Buy one from the Wallet, or scratch cards for coins.";
     return "";
   }
@@ -936,7 +981,17 @@ function updateHud(dt) {
   $bonus.textContent = `+${cardBonus()}`;
   $owned.textContent = save.boxes.length;
   $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
-  for (const s of shopButtons) s.el.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price;
+  for (const s of shopButtons) {
+    s.el.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price;
+    s.x5.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price * 5;
+  }
+  const nBoxes = save.boxes.length;
+  $multibar.hidden = !(mode === "box" && B.state === "idle" && nBoxes >= 2);
+  if (!$multibar.hidden) {
+    $multi5.textContent = nBoxes >= 5 ? "Open ×5" : `Open all (${nBoxes})`;
+    $multi10.hidden = nBoxes <= 5;
+    $multi10.textContent = nBoxes >= 10 ? "Open ×10" : `Open all (${nBoxes})`;
+  }
   const busy = boxBusy();
   for (const b of menuButtons) {
     b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
@@ -1158,11 +1213,13 @@ const B = {
 };
 const flash = { a: 0, color: "#ffffff" };
 const boxCenter = () => ({ x: W / 2, y: H / 2 - 30 * S });
-const boxBusy = () => B.state === "opening" || B.state === "resetting";
+const boxBusy = () => B.state === "opening" || B.state === "resetting" || B.state === "multi";
 
 function boxPress() {
   if (B.state === "idle") openBox();
   else if (B.state === "revealed" && B.revealTime > 0.25) collect();
+  else if (B.state === "multi") M.skip = true;
+  else if (B.state === "multidone" && B.revealTime > 0.3) collectMulti();
 }
 
 // Items of one rarity this box can give out (boxes can be limited to certain collections).
@@ -1185,10 +1242,8 @@ function weightsFor(box) {
 }
 const rollRarity = box => weightedIndex(weightsFor(box));
 
-async function openBox() {
-  if (!save.boxes.length || B.state !== "idle") return;
-  const box = boxById(save.boxes.shift());
-  persist();
+// Roll what one box gives: { rarity, item }, or null if the box has nothing in it.
+function rollDrop(box) {
   let rarity = rollRarity(box), forcedItem = null;
   if (IS_DEV && DEBUG.force) {
     const [kind, id] = DEBUG.force.split(":");
@@ -1199,18 +1254,16 @@ async function openBox() {
       else forcedItem = null;
     }
   }
-  if (rarity < 0) { tip("This box has nothing in it yet. Add items in the editor.", 3000); return; }
-  hideReveal(); // never let a previous item linger while the new one is chosen
-  B.state = "opening";
-  B.box = box;
-  B.rarity = rarity;
+  if (rarity < 0) return null;
   let pool = boxPool(box, rarity);
   if (!pool.length) pool = itemsByRarity[rarity]; // only possible when a debug "force" picks outside the box
-  B.item = forcedItem || pool[Math.floor(Math.random() * pool.length)];
-  B.glowColor = RARITIES[0].color;
+  return { rarity, item: forcedItem || pool[Math.floor(Math.random() * pool.length)] };
+}
 
-  // Squash, then shaking ticks. The first 3 are always plain; each extra tick
-  // upgrades the glow colour, so you watch the rarity climb before the reveal.
+// Squash, then shaking ticks. The first 3 are always plain; each extra tick
+// upgrades the glow colour, so you watch the rarity climb before the reveal.
+async function shakeUp() {
+  B.glowColor = RARITIES[0].color;
   await tw(B, { sx: 1.2, sy: 0.78 }, 0.12);
   await tw(B, { sx: 0.9, sy: 1.12 }, 0.1);
   await tw(B, { sx: 1, sy: 1 }, 0.1);
@@ -1220,7 +1273,143 @@ async function openBox() {
     await wait(Math.max(0.42 - i * 0.04, 0.24));
   }
   await wait(0.05);
+}
+
+async function openBox() {
+  if (!save.boxes.length || B.state !== "idle") return;
+  const box = boxById(save.boxes.shift());
+  persist();
+  const drop = rollDrop(box);
+  if (!drop) { tip("This box has nothing in it yet. Add items in the editor.", 3000); return; }
+  hideReveal(); // never let a previous item linger while the new one is chosen
+  B.state = "opening";
+  B.box = box;
+  B.rarity = drop.rarity;
+  B.item = drop.item;
+  await shakeUp();
   burst();
+}
+
+// ---- multi-open: open several boxes at once, reveal the haul from worst to best
+const M = { list: [], pop: [], shown: 0, skip: false, alpha: 1 };
+async function openMany(n) {
+  if (B.state !== "idle") return;
+  n = Math.min(n, save.boxes.length);
+  if (n < 2) return openBox();
+  const boxes = save.boxes.splice(0, n).map(boxById).filter(Boolean);
+  const drops = boxes.map(rollDrop).filter(Boolean);
+  if (!drops.length) { persist(); tip("These boxes have nothing in them yet. Add items in the editor.", 3000); return; }
+  hideReveal();
+  // Grant in the order rolled (so "NEW" is correct), then show sorted worst → best.
+  const results = drops.map(d => grantItem(d.item, d.rarity));
+  persist();
+  const order = results.map((r, i) => ({ r, i })).sort((a, b) => a.r.rarity - b.r.rarity || a.i - b.i).map(x => x.r);
+  const best = order[order.length - 1];
+  showFind(best.item, RARITIES[best.rarity]);
+  M.list = order; M.pop = order.map(() => 0); M.shown = 0; M.skip = false; M.alpha = 1;
+  B.state = "opening";
+  B.box = boxes[0];
+  B.rarity = best.rarity;
+  B.item = best.item;
+  sfx("click");
+  await shakeUp();
+  burstMulti(order);
+}
+
+async function burstMulti(order) {
+  const rarity = B.rarity, r = RARITIES[rarity];
+  B.state = "multi";
+  B.revealTime = 0;
+  B.shake = 0;
+  trauma = Math.min(0.5 + rarity * 0.17, 1);
+  flash.color = r.color;
+  flash.a = Math.min(0.5 + rarity * 0.12, 0.9);
+  tw(flash, { a: 0 }, 0.35 + rarity * 0.15);
+  const bc = boxCenter();
+  emit(bc.x, bc.y - 20 * S, 60 + rarity * 50,
+    { vmin: 250 * S, vmax: 700 * S, up: 200 * S, life: 1.3, smin: 4 * S, smax: 11 * S, color: lightHex(r.color, 0.3), gravity: 900 * S, damp: 1.2 });
+  tw(B, { lidX: rand(-250, 250), lidY: -900 }, 0.7);
+  tw(B, { lidRot: rand(-7, 7) }, 0.7);
+  tw(B, { sx: 1.35, sy: 0.55 }, 0.12);
+  tw(B, { alpha: 0 }, 0.25, E.outQuad, 0.08);
+  B.itemX = 0; B.itemY = -20;
+  tw(B, { glow: 0, rays: 0.6 }, 0.3);
+  sfx("burst", 1 - Math.min(rarity, 6) * 0.05);
+  await wait(0.35);
+
+  // Flip the cards one by one; the best one gets a dramatic pause.
+  for (let i = 0; i < order.length; i++) {
+    const res = order[i], last = i === order.length - 1;
+    if (!M.skip) await wait(last && res.rarity >= 2 ? 0.6 : 0.17);
+    M.shown = i + 1;
+    M.pop[i] = 1.6;
+    tw(M.pop, { [i]: 1 }, 0.3, E.outBack);
+    if (!M.skip || last) {
+      sfx("chime", NOTES[Math.min(res.rarity * 2, NOTES.length - 1)]);
+      if (res.rarity >= 2) { trauma = Math.min(trauma + 0.25, 1); flash.color = RARITIES[res.rarity].color; flash.a = 0.35; tw(flash, { a: 0 }, 0.3); }
+    }
+  }
+  B.state = "multidone";
+  B.revealTime = 0;
+  const fresh = order.filter(x => x.isNew).length, ups = order.filter(x => x.levelUp).length;
+  const coins = order.reduce((a, x) => a + x.sold, 0);
+  tip(`<b>${order.length} items!</b> ${fresh} new · ${ups} level-up${ups === 1 ? "" : "s"}${coins ? ` · +${coins} coins` : ""}`, 3500);
+  if (fresh || ups) popEl($bonus);
+  if (coins) popEl($coins);
+}
+
+async function collectMulti() {
+  B.state = "resetting";
+  tw(M, { alpha: 0 }, 0.3);
+  tw(B, { rays: 0 }, 0.3);
+  await wait(0.3);
+  M.list = []; M.pop = []; M.shown = 0; M.alpha = 1;
+  sfx("collect", 1.2);
+  popEl($findView);
+  if (save.boxes.length) dropBox();
+  else { B.state = "empty"; B.alpha = 0; }
+}
+
+function drawMultiGrid() {
+  const n = M.list.length;
+  if (!n) return;
+  const cols = n <= 5 ? n : Math.ceil(n / 2), rows = n <= 5 ? 1 : 2;
+  const w = 104, h = 136, gap = 12;
+  const gw = cols * w + (cols - 1) * gap, gh = rows * h + (rows - 1) * gap;
+  const g = Math.min(1.15, (W / S - 24) / gw, (H / S - 150) / gh);
+  ctx.save();
+  ctx.translate(0, -10);
+  ctx.scale(g, g);
+  ctx.globalAlpha = M.alpha;
+  for (let i = 0; i < n; i++) {
+    const col = i % cols, row = Math.floor(i / cols);
+    const x = -gw / 2 + col * (w + gap) + w / 2, y = -gh / 2 + row * (h + gap) + h / 2;
+    ctx.save();
+    ctx.translate(x, y);
+    if (i < M.shown) {
+      const res = M.list[i], r = RARITIES[res.rarity];
+      ctx.scale(M.pop[i] || 1, M.pop[i] || 1);
+      bevelRect(-w / 2, -h / 2, w, h, r.color, false, 3);
+      bevelRect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 46, "#000000", true, 2);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 50); ctx.clip();
+      ctx.translate(0, -h / 2 + 6 + (h - 46) / 2);
+      ctx.scale(0.5, 0.5);
+      drawItem(res.item);
+      ctx.restore();
+      const line = resultLine(res);
+      text(res.item.name.length > 13 ? res.item.name.slice(0, 12) + "…" : res.item.name, 0, h / 2 - 24, 12, "#ffffff", 4);
+      text(line.text.replace(" copies", ""), 0, h / 2 - 9, 10, line.color, 3);
+    } else {
+      bevelRect(-w / 2, -h / 2, w, h, "#3a1a5a", false, 3);
+      ctx.strokeStyle = "rgba(255,120,255,0.35)"; ctx.lineWidth = 2;
+      ctx.strokeRect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16);
+      text("?", 0, 14, 44, "rgba(255,180,255,0.8)", 6);
+    }
+    ctx.restore();
+  }
+  if (B.state === "multidone") text("Click to collect everything", 0, gh / 2 + 30, 16, "rgba(255,255,255,0.75)", 4);
+  ctx.restore();
 }
 
 function tick(i) {
@@ -1242,23 +1431,13 @@ function burst() {
   B.shake = 0;
   trauma = Math.min(0.5 + rarity * 0.17, 1);
 
-  save.counts[r.id] = (save.counts[r.id] || 0) + 1;
-  if (IS_DEV) { DEBUG.pulls[r.id] = (DEBUG.pulls[r.id] || 0) + 1; renderDebugStats(); }
-  save.found[B.item.id] = (save.found[B.item.id] || 0) + 1;
-  save.last = B.item.id;
-  const isNew = !unique.has(B.item.id);
-  unique.add(B.item.id);
-  if (isNew) {
-    tip(`<b>New item: ${esc(B.item.name)}!</b> Your card bonus went up by ${r.bonus || 0}.`);
-    popEl($bonus);
-  } else {
-    const sell = r.dupeCoins || 0;
-    save.coins += sell;
-    tip(`Duplicate <b>${esc(B.item.name)}</b> sold for ${sell} coins.`);
-    popEl($coins);
-  }
+  const res = grantItem(B.item, rarity);
   persist();
   showFind(B.item, r);
+  B.sub = resultLine(res);
+  tip(resultTip(res));
+  if (res.isNew || res.levelUp) popEl($bonus);
+  if (res.sold) popEl($coins);
 
   flash.color = r.color;
   flash.a = Math.min(0.55 + rarity * 0.13, 0.95);
@@ -1285,11 +1464,44 @@ function burst() {
   for (let n = 0; n <= Math.min(rarity, NOTES.length - 1); n++) sfx("chime", NOTES[n], 0.05 + n * 0.09);
 }
 
+// Add one found item to the player's save. New items join the collection; duplicates
+// level the item up; once an item is max level, extra copies sell for coins.
+function grantItem(item, ri) {
+  const r = RARITIES[ri];
+  const before = save.found[item.id] || 0;
+  const isNew = !unique.has(item.id);
+  const wasMax = !isNew && levelFromCount(before) >= MAX_LEVEL;
+  save.found[item.id] = before + 1;
+  save.counts[r.id] = (save.counts[r.id] || 0) + 1;
+  save.last = item.id;
+  unique.add(item.id);
+  if (IS_DEV) { DEBUG.pulls[r.id] = (DEBUG.pulls[r.id] || 0) + 1; renderDebugStats(); }
+  const level = levelFromCount(before + 1);
+  const levelUp = !isNew && level > levelFromCount(before);
+  const sold = wasMax ? (r.dupeCoins || 0) : 0;
+  save.coins += sold;
+  return { item, rarity: ri, isNew, levelUp, level, sold, count: before + 1, bonus: r.bonus || 0 };
+}
+// Short line under the item on the reveal screen, and the tooltip text.
+function resultLine(res) {
+  if (res.isNew) return { text: "NEW!", color: "#7dff8a" };
+  if (res.levelUp) return { text: `LEVEL UP! Lv ${res.level}`, color: "#ffe600" };
+  if (res.sold) return { text: `MAX LEVEL · +${res.sold} coins`, color: "#ffd34d" };
+  return { text: `Lv ${res.level} · ${res.count}/${nextLevelAt(res.level)} copies`, color: "#cfc8e6" };
+}
+function resultTip(res) {
+  const n = `<b>${esc(res.item.name)}</b>`;
+  if (res.isNew) return `<b>New item: ${esc(res.item.name)}!</b> Card bonus +${res.bonus}.`;
+  if (res.levelUp) return `${n} reached <b>Lv ${res.level}</b>! Card bonus +${res.bonus}.`;
+  if (res.sold) return `${n} is already max level. The extra sold for ${res.sold} coins.`;
+  return `${n}: ${res.count}/${nextLevelAt(res.level)} copies toward Lv ${res.level + 1}.`;
+}
+
 // Clear the revealed item, its rays and labels completely.
 function hideReveal() {
   stopTweens(B, ["itemScale", "itemX", "itemY", "rays", "labelA", "labelScale", "nameA"]);
   B.itemScale = 0; B.rays = 0; B.labelA = 0; B.nameA = 0;
-  B.itemX = 0; B.itemY = -40;
+  B.itemX = 0; B.itemY = -40; B.sub = null;
 }
 
 async function collect() {
@@ -1327,11 +1539,12 @@ function updateBox(dt) {
   else if (B.state === "opening") {
     B.shx = rand(-1, 1) * B.shake; B.shy = rand(-1, 1) * B.shake;
     B.rot = rand(-1, 1) * B.shake * 0.006;
-  } else if (B.state === "revealed") B.revealTime += dt;
+  } else if (B.state === "revealed" || B.state === "multidone") B.revealTime += dt;
 
   if (mode === "box" && keys.space) {
     if (B.state === "idle") openBox();
     else if (B.state === "revealed" && B.revealTime > 0.7) collect();
+    else if (B.state === "multidone" && B.revealTime > 0.9) collectMulti();
   }
 }
 
@@ -1433,6 +1646,9 @@ function drawBox() {
     ctx.globalAlpha = 1;
   }
 
+  // multi-open card grid
+  if (M.list.length && (B.state === "multi" || B.state === "multidone" || B.state === "resetting")) drawMultiGrid();
+
   // item (only after the burst, so the prize can never show early)
   if (B.itemScale > 0.01 && B.item && (B.state === "revealed" || B.state === "resetting")) {
     ctx.save();
@@ -1454,6 +1670,7 @@ function drawBox() {
     ctx.restore();
     ctx.globalAlpha = B.nameA;
     text(B.item.name, 0, 182, 26, "#ffffff", 7);
+    if (B.sub) text(B.sub.text, 0, 212, 17, B.sub.color, 5);
     ctx.globalAlpha = 1;
   }
 
