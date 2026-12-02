@@ -4,15 +4,15 @@
       "id": "common",
       "name": "Common",
       "color": "#dfe6ee",
-      "weight": 60,
+      "weight": 70,
       "bonus": 0.5,
-      "dupeCoins": 2
+      "dupeCoins": 10
     },
     {
       "id": "rare",
       "name": "Rare",
       "color": "#4aa3ff",
-      "weight": 25,
+      "weight": 20,
       "bonus": 1,
       "dupeCoins": 5
     },
@@ -20,7 +20,7 @@
       "id": "epic",
       "name": "Epic",
       "color": "#b65cff",
-      "weight": 11,
+      "weight": 7,
       "bonus": 5,
       "dupeCoins": 15
     },
@@ -28,7 +28,7 @@
       "id": "legendary",
       "name": "Legendary",
       "color": "#ffc23a",
-      "weight": 4,
+      "weight": 3,
       "bonus": 10,
       "dupeCoins": 50
     }
@@ -41,12 +41,7 @@
       "image": "art/picnic-basket-qd8m.png",
       "lidSplit": 0.49,
       "width": 500,
-      "weights": {
-        "common": 70.9,
-        "rare": 15.29,
-        "epic": 12.6,
-        "legendary": 1.21
-      },
+      "weights": {},
       "collections": [
         "fruits"
       ]
@@ -58,12 +53,7 @@
       "image": "art/new-box-holj.png",
       "lidSplit": 0.41,
       "width": 230,
-      "weights": {
-        "common": 70,
-        "rare": 15,
-        "epic": 11.9,
-        "legendary": 3.1
-      },
+      "weights": {},
       "collections": [
         "collection-9p9i"
       ]

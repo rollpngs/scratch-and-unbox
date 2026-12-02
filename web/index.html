@@ -623,7 +623,12 @@
   .album-hint { margin: 6px 0 0; font: italic 11px var(--serif); color: #7a6040; max-width: none; }
 
   /* ---------- holographic inspect card (item page) ---------- */
-  .inspect { display: grid; gap: 8px; justify-items: center; align-content: start; }
+  /* item page: centred, with room around the card so zooming and flipping never clip it */
+  .item-view { max-width: 940px; margin: 0 auto; }
+  .item-view > h2, .item-view > .lead { text-align: center; max-width: none; }
+  .item-view .article { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px 36px; align-items: center; justify-items: center; }
+  .item-view .article > div:last-child { width: 100%; max-width: 420px; }
+  .inspect { position: relative; z-index: 2; display: grid; gap: 8px; justify-items: center; align-content: start; padding: 34px 0 10px; width: 100%; }
   .holo-stage { width: min(270px, 100%); aspect-ratio: 5 / 7; perspective: 900px; touch-action: none; cursor: grab; user-select: none; }
   .holo-stage.grabbing { cursor: grabbing; }
   .holo-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.08s linear; --mx: 50%; --my: 50%; }
@@ -1596,7 +1601,7 @@ function showItemPage(id, shinyView = null) {
   const onShelf = save.shelf.includes(id), shinyN = save.shiny[id] || 0;
   const foil = inspectShiny ? 0.7 : FOIL[Math.max(0, Math.min(ri, FOIL.length - 1))];
   $strip.textContent = `Sticker Album: ${it.name}`;
-  $pageCollection.innerHTML = `
+  $pageCollection.innerHTML = `<div class="item-view">
     <div class="article-nav">
       <button type="button" data-back>◄ Back to Album</button>
       <span class="grow"></span>
@@ -1647,7 +1652,7 @@ function showItemPage(id, shinyView = null) {
           <tr><th>Drop chance</th><td>${pctText(perItem)} per box</td></tr>
         </tbody></table>
       </div>
-    </div>`;
+    </div></div>`;
   $pageCollection.scrollTop = 0;
   setupInspect();
 }
@@ -1656,7 +1661,22 @@ function setupInspect() {
   const stage = $pageCollection.querySelector(".holo-stage"), card = stage && stage.querySelector(".holo-card");
   if (!card) return;
   const st = { rx: 0, ry: 0, spin: 0, zoom: 1, vel: 0, drag: null };
-  const apply = () => { card.style.transform = `scale(${st.zoom}) rotateX(${st.rx}deg) rotateY(${st.spin + st.ry}deg)`; };
+  // Keep the whole card on screen: zoom no bigger than the visible page, and slide it back in if it would poke out.
+  const fit = () => {
+    const pr = $pageCollection.getBoundingClientRect(), sr = stage.getBoundingClientRect(), m = 16;
+    const vw = $pageCollection.clientWidth, vh = $pageCollection.clientHeight;
+    const maxZ = Math.max(1, Math.min(1.6, (vw - m * 2) / sr.width, (vh - m * 2) / sr.height));
+    st.zoom = Math.min(st.zoom, maxZ);
+    const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2, hw = sr.width * st.zoom / 2, hh = sr.height * st.zoom / 2;
+    const L = pr.left + m, R = pr.left + vw - m, T = pr.top + m, Bm = pr.top + vh - m;
+    const dx = cx - hw < L ? L - (cx - hw) : cx + hw > R ? R - (cx + hw) : 0;
+    const dy = cy - hh < T ? T - (cy - hh) : cy + hh > Bm ? Bm - (cy + hh) : 0;
+    return st.zoom > 1 ? [dx, dy] : [0, 0];
+  };
+  const apply = () => {
+    const [dx, dy] = fit();
+    card.style.transform = `translate(${dx}px, ${dy}px) scale(${st.zoom}) rotateX(${st.rx}deg) rotateY(${st.spin + st.ry}deg)`;
+  };
   const ease = () => { card.classList.add("ease"); clearTimeout(card._t); card._t = setTimeout(() => card.classList.remove("ease"), 550); };
   stage.addEventListener("pointermove", e => {
     const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -1684,7 +1704,7 @@ function setupInspect() {
   };
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
-  stage.addEventListener("wheel", e => { e.preventDefault(); st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 0.7, 1.9); apply(); }, { passive: false });
+  stage.addEventListener("wheel", e => { e.preventDefault(); st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 0.7, 1.6); apply(); }, { passive: false });
   const reset = () => { st.rx = st.ry = 0; st.spin = 0; st.zoom = 1; st.vel = 0; ease(); apply(); };
   stage.addEventListener("dblclick", reset);
   $pageCollection.querySelectorAll("[data-insp]").forEach(b => b.addEventListener("click", () => {
