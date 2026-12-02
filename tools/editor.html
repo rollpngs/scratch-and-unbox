@@ -642,7 +642,7 @@ async function saveAll() {
   if (problems.length) { setStatus(problems[0], "err"); return false; }
 
   // Only upload images that are still used
-  const used = new Set([...data.items.map(i => i.image), ...data.boxes.map(b => b.image)].filter(Boolean));
+  const used = new Set([...data.items.map(i => i.image), ...data.boxes.map(b => b.image), data.secretBox && data.secretBox.image].filter(Boolean));
   const uploads = {};
   for (const [p, d] of Object.entries(pending)) if (used.has(p)) uploads[p] = d;
 
