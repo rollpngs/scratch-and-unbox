@@ -248,7 +248,8 @@
     background: repeating-conic-gradient(var(--ray) 0 8deg, transparent 8deg 30deg);
     opacity: 0.22; animation: spin 24s linear infinite;
   }
-  .viewer .screen img { position: relative; max-width: 72%; max-height: 72%; animation: bob 3s ease-in-out infinite; }
+  .viewer .float { position: absolute; inset: 0; display: grid; place-items: center; animation: bob 3s ease-in-out infinite; }
+  .viewer .screen img { max-width: 72%; max-height: 72%; }
   .viewer .screen img.pixel { min-width: 55%; }
   .viewer figcaption { display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; font: bold 11px var(--chrome-font); }
   .flavor-name { font: bold 15px Verdana, Tahoma, sans-serif; margin: 0 0 2px; }
@@ -260,7 +261,7 @@
   .facts td { font-weight: bold; font-variant-numeric: tabular-nums; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
-  @media (prefers-reduced-motion: reduce) { .viewer .rays, .viewer .screen img { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .viewer .rays, .viewer .float { animation: none; } }
   @media (max-width: 720px) { .article { grid-template-columns: 1fr; } .viewer { max-width: 320px; } }
   .meter { height: 14px; background: #fff; padding: 2px; max-width: 320px; margin-bottom: 8px; }
   .meter i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--title-a) 0 8px, transparent 8px 10px); }
@@ -687,6 +688,15 @@ function shapePath(c, kind, r) {
 
 // Picture of an item for the HTML panels (its image, or its shape drawn once)
 const thumbCache = {};
+// Per-item zoom/nudge set in the editor ("Fit in Collection tile"). Offsets are % of the picture's size.
+function itemFit(item) {
+  const f = item.image && item.fit ? item.fit : null;
+  return { zoom: f && +f.zoom > 0 ? +f.zoom : 1, x: f ? +f.x || 0 : 0, y: f ? +f.y || 0 : 0 };
+}
+function fitStyle(item) {
+  const f = itemFit(item);
+  return f.zoom === 1 && !f.x && !f.y ? "" : `transform:translate(${f.x}%,${f.y}%) scale(${f.zoom})`;
+}
 function itemThumb(item) {
   if (item.image) return item.image;
   if (thumbCache[item.id]) return thumbCache[item.id];
@@ -746,6 +756,10 @@ const shopButtons = BOXES.map(box => {
   const b = document.createElement("button");
   b.type = "button";
   b.innerHTML = `<span>Buy ${esc(box.name)}</span><span class="price">${box.price} ¢</span>`;
+  const cols = Array.isArray(box.collections) && box.collections.length
+    ? box.collections.map(id => (COLLECTIONS.find(c => c.id === id) || { name: id ? "" : "No collection" }).name).filter(Boolean)
+    : null;
+  b.title = cols ? `Contains: ${cols.join(", ")}` : "Contains items from every collection";
   b.addEventListener("click", () => buyBox(box, b));
   $shop.appendChild(b);
   return { box, el: b };
@@ -777,7 +791,7 @@ function setMode(m) {
 menuButtons.forEach(b => b.addEventListener("click", () => { initAudio(); sfx("click"); b.blur(); setMode(b.dataset.mode); }));
 
 function showFind(item, r) {
-  $findView.innerHTML = `<img src="${esc(itemThumb(item))}" alt="${esc(item.name)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
+  $findView.innerHTML = `<img src="${esc(itemThumb(item))}" alt="${esc(item.name)}" style="${fitStyle(item)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
   $findCap.innerHTML = `<span class="chip" style="background:${esc(r.color)}"></span><span>${esc(item.name)}</span>`;
 }
 if (save.last) {
@@ -803,7 +817,7 @@ function renderCollection() {
       const owned = unique.has(it.id);
       const rr = RARITIES[rarityIndex(it.rarity)] || { color: "#ccc", name: "" };
       const pic = owned || it.image
-        ? `<img src="${esc(itemThumb(it))}" alt="" class="${owned ? "" : "locked"}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`
+        ? `<img src="${esc(itemThumb(it))}" alt="" class="${owned ? "" : "locked"}" style="${fitStyle(it)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`
         : `<span class="q">?</span>`;
       const inner = `<div class="pic sunken">${pic}</div>
         <div class="name" title="${esc(rr.name)}"><span><span class="chip" style="display:inline-block;vertical-align:-1px;background:${esc(rr.color)}"></span> ${owned ? esc(it.name) : "???"}</span></div>
@@ -855,7 +869,7 @@ function showItemPage(id) {
       <figure class="viewer raised">
         <div class="screen sunken" style="--ray:${esc(r.color)}">
           <div class="rays"></div>
-          <img src="${esc(itemThumb(it))}" alt="${esc(it.name)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">
+          <div class="float"><img src="${esc(itemThumb(it))}" alt="${esc(it.name)}" style="${fitStyle(it)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')"></div>
         </div>
         <figcaption><span class="chip" style="background:${esc(r.color)}"></span>${esc(it.name)}</figcaption>
       </figure>
@@ -1151,10 +1165,18 @@ function boxPress() {
   else if (B.state === "revealed" && B.revealTime > 0.25) collect();
 }
 
+// Items of one rarity this box can give out (boxes can be limited to certain collections).
+function boxPool(box, ri) {
+  const list = itemsByRarity[ri] || [];
+  const cols = box && Array.isArray(box.collections) && box.collections.length ? box.collections : null;
+  if (!cols) return list;
+  const valid = new Set(COLLECTIONS.map(c => c.id));
+  return list.filter(it => cols.includes(valid.has(it.collection) ? it.collection : ""));
+}
 function weightsFor(box) {
-  // Only rarities that actually have items can be rolled.
+  // Only rarities that actually have items (in this box's collections) can be rolled.
   const weights = RARITIES.map((r, i) => {
-    if (!itemsByRarity[i].length) return 0;
+    if (!boxPool(box, i).length) return 0;
     if (IS_DEV && DEBUG.weights && DEBUG.weights[r.id] != null) return Math.max(0, +DEBUG.weights[r.id] || 0);
     const w = box && box.weights && box.weights[r.id] != null && box.weights[r.id] !== "" ? +box.weights[r.id] : r.weight;
     return Math.max(0, +w || 0);
@@ -1182,7 +1204,8 @@ async function openBox() {
   B.state = "opening";
   B.box = box;
   B.rarity = rarity;
-  const pool = itemsByRarity[rarity];
+  let pool = boxPool(box, rarity);
+  if (!pool.length) pool = itemsByRarity[rarity]; // only possible when a debug "force" picks outside the box
   B.item = forcedItem || pool[Math.floor(Math.random() * pool.length)];
   B.glowColor = RARITIES[0].color;
 
@@ -1354,8 +1377,13 @@ function drawItem(item) {
   if (im) {
     const k = 160 / Math.max(im.naturalWidth, im.naturalHeight);
     const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    const f = itemFit(item); // same zoom/nudge as the Collection tiles
+    ctx.save();
+    ctx.translate(f.x / 100 * w, f.y / 100 * h);
+    ctx.scale(f.zoom, f.zoom);
     ctx.imageSmoothingEnabled = im.naturalWidth > 160; // keep small pixel art crisp
     ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
     ctx.imageSmoothingEnabled = true;
     return;
   }

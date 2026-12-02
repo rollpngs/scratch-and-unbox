@@ -120,7 +120,12 @@
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/new-item-5dxi.png",
-      "description": "How do I make a phone call on these things!?"
+      "description": "How the hell do I send an email on these?",
+      "fit": {
+        "zoom": 1.4,
+        "x": 0,
+        "y": 13
+      }
     },
     {
       "id": "item-j8hb",
@@ -130,7 +135,12 @@
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/new-item-ljm6.png",
-      "description": "Waiter, I think somebody spiked my fruit!"
+      "description": "Waiter, I think somebody spiked my fruit!",
+      "fit": {
+        "zoom": 0.8,
+        "x": 0,
+        "y": -14
+      }
     },
     {
       "id": "item-t445",
@@ -140,7 +150,12 @@
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/dragonfruit-16xe.png",
-      "description": "Dragon these fruits across the floor."
+      "description": "Dragon these fruits across the floor.",
+      "fit": {
+        "zoom": 1.2,
+        "x": 0,
+        "y": 0
+      }
     },
     {
       "id": "item-3fas",
@@ -149,8 +164,13 @@
       "collection": "fruits",
       "shape": 0,
       "color": "#9fd3ff",
-      "image": "art/new-item-s2ml.png",
-      "description": "The best name and the best fruit."
+      "image": "art/jackfruit-19z7.png",
+      "description": "The best name and the best fruit.",
+      "fit": {
+        "zoom": 0.65,
+        "x": 0,
+        "y": -25
+      }
     }
   ]
 }
