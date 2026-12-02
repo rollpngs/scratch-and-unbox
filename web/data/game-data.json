@@ -45,6 +45,18 @@
       "collections": [
         "fruits"
       ]
+    },
+    {
+      "id": "box-35v6",
+      "name": "Toon Crate",
+      "price": 25,
+      "image": "art/new-box-holj.png",
+      "lidSplit": 0.41,
+      "width": 230,
+      "weights": {},
+      "collections": [
+        "collection-9p9i"
+      ]
     }
   ],
   "collections": [
@@ -55,7 +67,7 @@
     },
     {
       "id": "collection-9p9i",
-      "name": "Cartoon Icons",
+      "name": "Cartoon Critters",
       "description": ""
     }
   ],
@@ -473,16 +485,161 @@
     {
       "id": "mickey-mouse-onsy",
       "name": "Mickey Mouse",
-      "rarity": "legendary",
+      "rarity": "epic",
       "collection": "collection-9p9i",
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/item-evzq.png",
-      "description": "He's made for you and me.",
+      "description": "Michael Mus Musculus himself.",
+      "fit": {
+        "zoom": 0.8,
+        "x": 0,
+        "y": -20
+      }
+    },
+    {
+      "id": "chip-n-dale-1un6",
+      "name": "Chip 'n' Dale",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-7vd0.png",
+      "description": "...Rescue Rangers!"
+    },
+    {
+      "id": "snoopy-3tm9",
+      "name": "Snoopy",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-iqy5.png",
+      "description": "He has a wild imagination."
+    },
+    {
+      "id": "chase-unsg",
+      "name": "Chase",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-v8gj.png",
+      "description": "Does ACAB include him?",
       "fit": {
         "zoom": 0.75,
         "x": 0,
-        "y": -20
+        "y": -24
+      }
+    },
+    {
+      "id": "bugs-bunny-ciis",
+      "name": "Bugs Bunny",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-1h4i.png",
+      "description": "What's up, doc?",
+      "fit": {
+        "zoom": 0.9,
+        "x": 0,
+        "y": -17
+      }
+    },
+    {
+      "id": "oswald-the-lucky-rabbit-1znq",
+      "name": "Oswald the Lucky Rabbit",
+      "rarity": "legendary",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-iwyp.png",
+      "description": "The forgotten child of Walt Disney.",
+      "fit": {
+        "zoom": 1.15,
+        "x": 0,
+        "y": -3
+      }
+    },
+    {
+      "id": "minnie-mouse-p1t6",
+      "name": "Minnie Mouse",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-ojgc.png",
+      "description": "Oh, Minnie!",
+      "fit": {
+        "zoom": 1,
+        "x": -3,
+        "y": -6
+      }
+    },
+    {
+      "id": "agent-p-8wz3",
+      "name": "Agent P",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-mlcp.png",
+      "description": "Dooby dooby dooba"
+    },
+    {
+      "id": "donald-duck-xszb",
+      "name": "Donald Duck",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-nmtu.png",
+      "description": "He fought against the Nazis in World War II."
+    },
+    {
+      "id": "daisy-duck-f6wy",
+      "name": "Daisy Duck",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-85ch.png",
+      "description": "The fashionista of the fab five.",
+      "fit": {
+        "zoom": 0.7,
+        "x": -5,
+        "y": -21
+      }
+    },
+    {
+      "id": "simba-ihhc",
+      "name": "Simba",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-6s1y.png",
+      "description": "I just can't wait to be king!",
+      "fit": {
+        "zoom": 1.3,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "alex-the-lion-7fka",
+      "name": "Alex the Lion",
+      "rarity": "legendary",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-jkko.png",
+      "description": "The KING of New York.",
+      "fit": {
+        "zoom": 1,
+        "x": 0,
+        "y": -7
       }
     }
   ]

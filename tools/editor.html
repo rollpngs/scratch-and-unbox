@@ -229,7 +229,7 @@
   <section>
     <header>
       <h2>Rarities</h2>
-      <p class="help">Top is most common. Weight sets how often each rarity rolls; the odds column shows the result. Card bonus is the coins every scratch card pays extra once you own an item of that rarity. Duplicate coins is what a repeat sells for.</p>
+      <p class="help">Top is most common. Weight sets how often each rarity rolls; the odds column shows the result. Card bonus is the dollars every scratch ticket pays extra once you own an item of that rarity (times the item's level). Max-level sell price is what an extra copy sells for once the item is max level.</p>
     </header>
     <div class="rar-table" id="rarities"></div>
     <p><button type="button" id="add-rarity">+ Add rarity</button></p>
@@ -451,7 +451,7 @@ function renderRarities() {
       <label class="field">Colour<input id="r-color-${i}" type="color" data-f="color" value="${esc(r.color)}"></label>
       <label class="field">Weight<input id="r-weight-${i}" class="num" type="number" min="0" step="0.1" data-f="weight" value="${r.weight}"></label>
       <label class="field">Card bonus<input id="r-bonus-${i}" class="num" type="number" min="0" data-f="bonus" value="${r.bonus ?? 0}"></label>
-      <label class="field">Duplicate coins<input id="r-dupe-${i}" class="num" type="number" min="0" data-f="dupeCoins" value="${r.dupeCoins ?? 0}"></label>
+      <label class="field">Max-level sell ($)<input id="r-dupe-${i}" class="num" type="number" min="0" data-f="dupeCoins" value="${r.dupeCoins ?? 0}"></label>
       <div class="odds num" style="color:${esc(r.color)}" data-odds="${i}">${fmtPct(odds[i])}</div>
       <button type="button" class="danger" data-act="del">Delete</button>
     </div>`).join("");
@@ -514,7 +514,7 @@ function renderBoxes() {
       </div>
       <label class="field">Name<input id="b-name-${bi}" data-f="name" value="${esc(b.name)}"></label>
       <div class="row">
-        <label class="field">Price (coins)<input id="b-price-${bi}" class="num" type="number" min="0" data-f="price" value="${b.price}"></label>
+        <label class="field">Price ($)<input id="b-price-${bi}" class="num" type="number" min="0" data-f="price" value="${b.price}"></label>
         <label class="field">Size on screen<input id="b-width-${bi}" class="num" type="number" min="80" max="400" data-f="width" value="${b.width ?? 230}"></label>
       </div>
       <label class="field">Lid split<input id="b-split-${bi}" type="range" min="0" max="80" step="0.5" data-f="lidSplit" value="${split}"></label>

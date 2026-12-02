@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scratch &amp; Unbox</title>
-<meta name="description" content="Scratch cards to earn coins, open mystery boxes, and collect every item.">
+<meta name="description" content="Scratch lottery tickets for cash, open mystery boxes, and collect every item.">
 <meta property="og:title" content="Scratch &amp; Unbox">
-<meta property="og:description" content="Scratch cards to earn coins, open mystery boxes, and collect every item.">
+<meta property="og:description" content="Scratch lottery tickets for cash, open mystery boxes, and collect every item.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
@@ -92,7 +92,7 @@
   .tb-btns span:last-child { margin-left: 2px; }
 
   .menubar { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px 2px; background: var(--face); }
-  button {
+  button:where(:not(.mk)) { /* .mk = ticket machine buttons, styled on their own */
     font: bold 12px var(--chrome-font);
     color: var(--dk);
     padding: 4px 12px;
@@ -104,14 +104,14 @@
     box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
     border-radius: 0;
   }
-  button:active:not(:disabled), button[aria-pressed="true"] {
+  button:where(:not(.mk)):active:not(:disabled), button:where(:not(.mk))[aria-pressed="true"] {
     border-color: var(--dk) var(--hi) var(--hi) var(--dk);
     box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--mid);
     padding: 5px 11px 3px 13px;
   }
-  button[aria-pressed="true"] { background: repeating-conic-gradient(#c3c3c3 0 25%, #e8e8e8 0 50%) 0 0 / 2px 2px; }
-  button:focus-visible { outline: 1px dotted var(--dk); outline-offset: -5px; }
-  button:disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); cursor: default; }
+  button:where(:not(.mk))[aria-pressed="true"] { background: repeating-conic-gradient(#c3c3c3 0 25%, #e8e8e8 0 50%) 0 0 / 2px 2px; }
+  button:where(:not(.mk)):focus-visible { outline: 1px dotted var(--dk); outline-offset: -5px; }
+  button:where(:not(.mk)):disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); cursor: default; }
   .menubar button { min-width: 84px; }
   .menubar u { text-decoration: underline; }
 
@@ -165,7 +165,7 @@
     position: relative;
   }
   .lcd::before {
-    content: "COINS"; position: absolute; left: 7px; top: 5px;
+    content: "CASH"; position: absolute; left: 7px; top: 5px;
     font: 15px/1 var(--lcd-font); color: #2f9a41; text-shadow: none;
   }
   .stats { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 0; }
@@ -271,7 +271,8 @@
   .statusbar span { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .statusbar .grow { flex: 1; min-width: 0; }
 
-  .page[hidden], .tip[hidden], .debug[hidden], .multibar[hidden], .modal[hidden] { display: none !important; }
+  .page[hidden], .tip[hidden], .debug[hidden], .multibar[hidden], .modal[hidden],
+  .machine[hidden], .to-machine[hidden], .courtesy[hidden] { display: none !important; }
   .modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0,0,0,0.45); padding: 12px; }
   .dialog { width: min(360px, 100%); padding: 3px; }
   .dialog-body { display: flex; gap: 12px; align-items: flex-start; padding: 14px 12px 6px; font-size: 12px; }
@@ -288,6 +289,181 @@
     border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
     box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid), 3px 3px 0 rgba(0,0,0,0.5);
   }
+  /* ---------- ticket machine (a blue enamel lottery dispenser) ---------- */
+  .machine { position: absolute; inset: 0; overflow-y: auto; padding: 14px 10px 22px; display: flex; justify-content: center; align-items: flex-start; }
+  .mk { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 0; }
+  .mk:focus-visible { outline: 2px dashed #fff36b; outline-offset: 2px; }
+  .mk:disabled { cursor: default; }
+  .cab {
+    position: relative; width: min(620px, 100%); padding: 14px 16px 16px;
+    background: linear-gradient(90deg, #08143f 0%, #1f44b0 7%, #3a66dc 13%, #2a52c4 24%, #1d3fa6 60%, #183590 82%, #0d1f5c 95%, #060d2e 100%);
+    border: 2px solid #030820; border-radius: 52px 52px 14px 14px;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), inset 0 -8px 14px rgba(0,0,0,0.5), 0 22px 34px rgba(0,0,0,0.75), 0 0 0 1px rgba(140,170,255,0.25);
+    color: #fff; font: 12px var(--chrome-font);
+  }
+  .cab::before { /* enamel highlight */
+    content: ""; position: absolute; left: 7%; top: 18px; bottom: 40px; width: 6%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); border-radius: 40px;
+  }
+  .mq {
+    margin: 0 28px 10px; padding: 7px; border-radius: 12px;
+    background: linear-gradient(#e6ebf2, #7d8796 45%, #f4f7fa 55%, #8c96a5);
+    box-shadow: inset 0 1px 0 #fff, 0 3px 5px rgba(0,0,0,0.6);
+  }
+  .mq-screen {
+    position: relative; height: 48px; overflow: hidden; border: 2px solid #000;
+    background: #140500 radial-gradient(rgba(255,90,0,0.16) 1px, transparent 1.5px) 0 0 / 4px 4px;
+    box-shadow: inset 0 0 16px #000;
+  }
+  .mq-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.12), transparent 40%); pointer-events: none; }
+  .mq-text {
+    position: absolute; top: 50%; left: 0; white-space: nowrap; padding-left: 100%;
+    font: 40px/1 var(--lcd-font); color: #ff6a1a; letter-spacing: 2px;
+    text-shadow: 0 0 6px #ff3c00, 0 0 16px rgba(255,60,0,0.7);
+    animation: mq 22s linear infinite;
+  }
+  @keyframes mq { from { transform: translate(0, -50%); } to { transform: translate(-100%, -50%); } }
+  .qp {
+    display: table; margin: 0 auto 10px; padding: 2px 22px; border: 2px solid #111; border-radius: 999px;
+    background: linear-gradient(#fffbb0, #ffd400 55%, #e0a800); color: #111;
+    font: 900 13px "Arial Black", Arial, sans-serif; letter-spacing: 2px; box-shadow: 0 3px 0 #0a1440, inset 0 1px 0 #fff;
+  }
+  .cab-body { display: grid; grid-template-columns: 1fr 172px; gap: 10px; }
+  .bins {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px; border-radius: 10px; align-items: start;
+    background: linear-gradient(#060a1c, #151b3a); box-shadow: inset 0 4px 10px #000, 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .bin {
+    display: grid; gap: 6px; padding: 5px; border-radius: 7px; text-align: center;
+    background: linear-gradient(#eef1f6, #9aa4b3 50%, #d3d9e2); border: 1px solid #000;
+    box-shadow: inset 0 1px 0 #fff, 0 3px 6px rgba(0,0,0,0.6);
+    transition: transform 0.1s;
+  }
+  .bin:hover { transform: translateY(-2px); }
+  .bin-win {
+    position: relative; display: block; overflow: hidden; border-radius: 3px; border: 2px solid #1a1a1a;
+    background: radial-gradient(circle at 50% 30%, #fffbe0, #d6cfa8 60%, #8f876a);
+    padding: 6px 8px 0; aspect-ratio: 4 / 4.4;
+  }
+  .bin-win img { display: block; width: 100%; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.5)); }
+  .bin-win::after { /* glass */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,0.45) 0 14%, rgba(255,255,255,0) 26% 62%, rgba(255,255,255,0.12) 70%, rgba(255,255,255,0) 80%);
+  }
+  .bin-name { font: bold 11px/1.15 var(--chrome-font); color: #0a1440; min-height: 2.3em; display: grid; place-items: center; }
+  .bin-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .bin-price {
+    font: 26px/1 var(--lcd-font); color: #ff3b3b; background: #0a0000; padding: 0 6px; border: 1px solid #000;
+    text-shadow: 0 0 6px rgba(255,40,40,0.8); box-shadow: inset 0 0 6px #000;
+  }
+  .bin-key {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #fff, #c9cfd8 45%, #6d7685); border: 1px solid #222;
+    font: bold 11px var(--chrome-font); color: #222; box-shadow: 0 2px 0 #333;
+  }
+  .bin[aria-pressed="true"] { background: linear-gradient(#fffbb0, #ffd400 50%, #ffe873); box-shadow: 0 0 0 3px #fff36b, 0 0 18px #ffe600, inset 0 1px 0 #fff; }
+  .bin[aria-pressed="true"] .bin-key { background: radial-gradient(circle at 35% 30%, #fff, #7dff9a 45%, #0d8a2e); }
+  .pay {
+    display: grid; gap: 7px; align-content: start; padding: 8px; border-radius: 6px; color: #111;
+    background: linear-gradient(90deg, #d99a00, #ffd21a 18%, #ffe45a 50%, #f2b600);
+    border: 2px solid #5a3e00; box-shadow: inset 0 1px 0 #fff6b0, inset 0 -3px 6px rgba(120,70,0,0.4);
+  }
+  .pay-lcd {
+    min-height: 74px; padding: 4px 7px; border: 4px solid #1a1a1a; border-radius: 4px;
+    background: linear-gradient(#123a9c, #2a62e6); color: #e4f0ff;
+    font: 19px/1.05 var(--lcd-font); text-shadow: 0 0 5px rgba(180,220,255,0.8);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.6), 0 1px 0 #fff6b0;
+  }
+  .pay-lcd b { font-weight: normal; color: #fff36b; }
+  .pay-lcd .warn { color: #ff9a9a; }
+  .pay-label { font: 900 10px "Arial Black", Arial, sans-serif; letter-spacing: 1px; color: #7a0000; text-align: center; }
+  .qty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .key {
+    padding: 5px 0; border: 2px solid #222; border-radius: 6px; text-align: center;
+    font: 900 15px "Arial Black", Arial, sans-serif; color: #222;
+    background: linear-gradient(#ffffff, #c4c9d2); box-shadow: 0 3px 0 #444, inset 0 1px 0 #fff;
+  }
+  .key:active, .key[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 1px 0 #444, inset 0 2px 3px rgba(0,0,0,0.25); }
+  .key[aria-pressed="true"] { background: linear-gradient(#fffbe0, #7dff9a); }
+  .print {
+    padding: 8px 0; border: 2px solid #043d16; border-radius: 9px; text-align: center;
+    font: 900 18px "Arial Black", Arial, sans-serif; letter-spacing: 2px; color: #fff; text-shadow: 0 2px 0 #064d1c;
+    background: linear-gradient(#8dffa3, #21c24c 45%, #0f8a32); box-shadow: 0 4px 0 #064d1c, inset 0 1px 0 #d6ffe0;
+  }
+  .print:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #064d1c; }
+  .print:disabled { background: linear-gradient(#d8d8d8, #9a9a9a); border-color: #555; text-shadow: none; color: #eee; box-shadow: 0 4px 0 #555; }
+  .courtesy {
+    padding: 5px 4px; border: 2px dashed #7a0000; border-radius: 6px; background: #fff8d0;
+    font: bold 11px var(--chrome-font); color: #7a0000; text-align: center;
+  }
+  .credit {
+    display: flex; justify-content: space-between; align-items: baseline; padding: 2px 7px; border: 2px solid #1a1a1a;
+    background: var(--lcd); color: var(--lcd-ink); font: 22px/1 var(--lcd-font); text-shadow: 0 0 6px rgba(93,255,122,0.55);
+  }
+  .credit span { font-size: 14px; color: #2f9a41; text-shadow: none; }
+  .bill { display: grid; gap: 3px; padding: 4px; border-radius: 4px; background: #0a8a3a; border: 1px solid #043d16; text-align: center; }
+  .bill span { font: 900 9px "Arial Black", Arial, sans-serif; color: #fff; letter-spacing: 0.5px; }
+  .bill i { height: 7px; margin: 0 10px 2px; background: #000; border-radius: 3px; box-shadow: inset 0 2px 2px #000, 0 1px 0 rgba(255,255,255,0.4); }
+  .notice { padding: 3px; border: 2px solid #c00000; background: #fff; text-align: center; font: 900 9px/1.2 "Arial Black", Arial, sans-serif; color: #c00000; }
+  .slotbar {
+    position: relative; height: 30px; margin: 12px 18px 0; border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(#f4f7fa, #9aa4b3 45%, #6d7685 55%, #c9d0db); border: 1px solid #222;
+    box-shadow: inset 0 1px 0 #fff, 0 3px 5px rgba(0,0,0,0.5);
+  }
+  .slit { position: absolute; left: 18%; right: 18%; top: 11px; height: 8px; background: #000; border-radius: 4px; box-shadow: inset 0 3px 3px #000, 0 1px 0 rgba(255,255,255,0.6); }
+  .slot-led { position: absolute; right: 12px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: #3a0000; border: 1px solid #000; }
+  .slot-led.on { background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+  .tray-wrap { position: relative; margin: 0 26px; }
+  .papers { position: absolute; left: 50%; top: 0; width: 0; height: 0; z-index: 2; }
+  .paper {
+    position: absolute; left: -34px; top: -10px; width: 68px; border-radius: 3px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.6); animation: print-out 0.75s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  }
+  @keyframes print-out {
+    0% { clip-path: inset(100% 0 0 0); transform: translateY(-84px); }
+    55% { clip-path: inset(0 0 0 0); transform: translateY(0); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); transform: translateY(46px) rotate(10deg) scale(0.9); opacity: 0; }
+  }
+  .tray {
+    min-height: 136px; padding: 16px 12px 14px; border-radius: 0 0 26px 26px;
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; align-items: flex-end;
+    background: linear-gradient(#02040f, #121a40 70%, #1d2860); box-shadow: inset 0 12px 16px #000, 0 2px 0 rgba(255,255,255,0.2);
+  }
+  .tray-empty { align-self: center; color: #8ea0d8; font: italic 12px var(--chrome-font); text-align: center; max-width: 260px; }
+  .stack { position: relative; width: 78px; display: grid; gap: 5px; justify-items: center; transition: transform 0.12s; }
+  .stack:hover { transform: translateY(-4px) rotate(-2deg); }
+  .stack img { width: 100%; display: block; border-radius: 3px; box-shadow: 0 4px 8px rgba(0,0,0,0.7); }
+  .stack.many img { box-shadow: 3px 3px 0 #d9d2b8, 6px 6px 0 #a8a189, 0 6px 12px rgba(0,0,0,0.7); }
+  .stack .n {
+    position: absolute; top: -8px; right: -10px; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px;
+    display: grid; place-items: center; background: #d4161b; border: 2px solid #fff; color: #fff;
+    font: 900 12px "Arial Black", Arial, sans-serif; box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .stack .go { font: 900 10px "Arial Black", Arial, sans-serif; color: #fff36b; letter-spacing: 1px; text-shadow: 0 1px 0 #000; }
+  .stack.resume .n { background: #0f8a32; }
+  .cab-foot { margin-top: 10px; text-align: center; font: bold 9px var(--chrome-font); letter-spacing: 1.5px; color: rgba(200,215,255,0.6); }
+  .to-machine { position: absolute; left: 8px; top: 8px; z-index: 5; }
+  @media (max-width: 560px) {
+    .cab { border-radius: 30px 30px 10px 10px; padding: 10px; }
+    .cab-body { grid-template-columns: 1fr; }
+    .mq { margin: 0 10px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mq-text { animation-duration: 60s; } .paper { animation-duration: 0.01s; } }
+  /* box type picker (Boxes screen, top-left) */
+  .boxbar {
+    position: absolute; left: 8px; top: 8px; z-index: 4; display: grid; gap: 3px; padding: 3px; width: 168px;
+    background: var(--face); border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid), 3px 3px 0 rgba(0,0,0,0.5);
+  }
+  .boxbar-head { background: var(--title-a); color: #fff; font: bold 11px var(--chrome-font); padding: 2px 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .boxbar button { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 6px; padding: 2px 6px 2px 3px; text-align: left; min-height: 0; }
+  .boxbar button[aria-pressed="true"] { padding: 3px 5px 1px 4px; }
+  .boxbar .bb-pic { width: 30px; height: 26px; display: grid; place-items: center; background: #000; overflow: hidden; }
+  .boxbar .bb-pic img { max-width: 100%; max-height: 100%; }
+  .boxbar .bb-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .boxbar .bb-n { font-weight: normal; font-variant-numeric: tabular-nums; }
+  .boxbar[hidden] { display: none !important; }
+  @media (max-width: 720px) { .boxbar { width: 140px; } }
   .shop-row { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
   .shop-row .x5 { padding-inline: 8px; }
 
@@ -335,6 +511,7 @@
           <div class="lcd sunken" id="coins">0</div>
           <dl class="stats">
             <dt>Card bonus</dt><dd id="bonus">+0</dd>
+            <dt>Tickets</dt><dd id="tickets-n">0</dd>
             <dt>Boxes owned</dt><dd id="owned">0</dd>
           </dl>
           <div class="shop" id="shop"></div>
@@ -350,7 +527,7 @@
       <section class="panel debug raised" id="debug" hidden>
         <div class="panel-head"><span>Debug</span><span>localhost only</span></div>
         <div class="panel-body">
-          <label class="check"><input type="checkbox" id="dbg-infinite"> Infinite coins (free boxes)</label>
+          <label class="check"><input type="checkbox" id="dbg-infinite"> Infinite cash (free boxes &amp; tickets)</label>
           <div class="row"><span>Boxes</span>
             <button type="button" data-dbg-boxes="1">+1</button>
             <button type="button" data-dbg-boxes="10">+10</button>
@@ -394,24 +571,57 @@
     <div class="viewport">
       <div class="stage sunken" id="stage">
         <canvas id="game"></canvas>
+        <div class="machine" id="machine" hidden>
+          <div class="cab">
+            <div class="mq" aria-hidden="true"><div class="mq-screen"><span class="mq-text" id="mq-text"></span></div></div>
+            <div class="qp">★ INSTANT PLAY ★</div>
+            <div class="cab-body">
+              <div class="bins" id="bins" role="group" aria-label="Choose a ticket"></div>
+              <div class="pay">
+                <div class="pay-lcd" id="pay-lcd" aria-live="polite"></div>
+                <div class="pay-label">HOW MANY?</div>
+                <div class="qty" id="qty" role="group" aria-label="How many tickets">
+                  <button type="button" class="mk key" data-qty="1" aria-pressed="true">1</button>
+                  <button type="button" class="mk key" data-qty="5" aria-pressed="false">5</button>
+                  <button type="button" class="mk key" data-qty="10" aria-pressed="false">10</button>
+                </div>
+                <button type="button" class="mk print" id="print">PRINT ▼</button>
+                <div class="credit"><span>CREDIT</span><b id="credit">$0</b></div>
+                <div class="bill" aria-hidden="true"><span>INSERT MONEY HERE</span><i></i></div>
+                <div class="notice" aria-hidden="true">THIS MACHINE DOES NOT GIVE CHANGE</div>
+              </div>
+            </div>
+            <div class="slotbar" aria-hidden="true"><span class="slit"></span><span class="slot-led" id="slot-led"></span></div>
+            <div class="tray-wrap">
+              <div class="papers" id="papers" aria-hidden="true"></div>
+              <div class="tray" id="tray" aria-label="Your printed tickets"></div>
+            </div>
+            <div class="cab-foot">SCRATCH &amp; UNBOX LOTTERY CO. · PLAY RESPONSIBLY · NO REFUNDS</div>
+          </div>
+        </div>
+        <button type="button" class="to-machine" id="to-machine" hidden>◄ Ticket Machine</button>
         <div class="page" id="page-collection" hidden></div>
         <div class="page" id="page-help" hidden>
           <h2>How to Play</h2>
-          <p class="lead">Scratch cards for coins, spend coins on mystery boxes, and collect every item.</p>
-          <h3>Scratch Cards</h3>
-          <p><b>Scratch cards,</b> the main source of coins. Drag across the silver foil to reveal nine coin values. Three matching values win that many coins. Every card also pays your <b>card bonus</b>, which grows with each new item you collect.</p>
+          <p class="lead">Scratch tickets for cash, spend cash on mystery boxes, and collect every item.</p>
+          <h3>The Ticket Machine</h3>
+          <p><b>The ticket machine,</b> on the Scratch screen. Pick a ticket, choose how many (1, 5 or 10), then press <b>Print</b>. Printed tickets drop into the tray; click one to scratch it. Drag across the foil to scratch. Every paid ticket also pays your <b>card bonus</b>, which grows with each item you collect. Rule of Three is free, so you can always play.</p>
+          <p><b>Rule of Three (free).</b> Nine prizes under the foil. Match three of the same prize to win it. Top prize $500.</p>
+          <p><b>Hold Them Close ($10).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from $5 for a high card up to $2,000 for a royal flush.</p>
+          <p><b>Landmine ($10).</b> Twelve tiles, one mine. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit the mine and you lose the lot. Clear all eleven safe tiles to win everything (up to $1,000).</p>
           <h3>Mystery Boxes</h3>
           <p><b>Mystery boxes,</b> bought from the Wallet panel. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
           <h3>Rarities</h3>
           <p id="help-rarities"></p>
           <h3>Duplicates</h3>
-          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Every level adds the item's card bonus again, so a Lv 3 Rare pays three times a Lv 1 Rare. Copies of max-level items sell for coins.</p>
+          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Every level adds the item's card bonus again, so a Lv 3 Rare pays three times a Lv 1 Rare. Copies of max-level items sell for cash.</p>
           <h3>Opening Many</h3>
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
           <p>Your progress saves automatically in this browser. Clearing your browser data erases it.</p>
           <p><button type="button" id="reset-open">Reset Progress…</button></p>
         </div>
+        <div class="boxbar" id="boxbar" hidden aria-label="Choose a box type"></div>
         <div class="multibar" id="multibar" hidden>
           <button type="button" data-multi="5" id="multi-5">Open ×5</button>
           <button type="button" data-multi="10" id="multi-10">Open ×10</button>
@@ -422,7 +632,7 @@
             <div class="titlebar"><span class="title" id="reset-title">Reset Progress</span></div>
             <div class="dialog-body">
               <div class="warn-icon" aria-hidden="true">!</div>
-              <p id="reset-text">This erases all your coins, boxes and collection on this browser and starts the game over.<br><b>This can't be undone.</b></p>
+              <p id="reset-text">This erases all your cash, tickets, boxes and collection on this browser and starts the game over.<br><b>This can't be undone.</b></p>
             </div>
             <div class="dialog-buttons">
               <button type="button" id="reset-confirm">Reset</button>
@@ -472,9 +682,7 @@ function collectionGroups() {
 }
 const collectionName = it => (COLLECTIONS.find(c => c.id === it.collection) || {}).name || "";
 
-const VALUES = [1, 2, 5, 10, 25, 100];
-const WIN_TABLE = [[0, 40], [2, 25], [5, 18], [10, 11], [25, 5], [100, 1]]; // ~4.75 coins per card
-const VALUE_COLORS = { 1: "#9aa0a6", 2: "#c0763b", 5: "#3f9d3a", 10: "#1f6fe0", 25: "#9b30e0", 100: "#e0a400" };
+const fmt = n => "$" + Math.round(n).toLocaleString("en-US"); // all money is dollars
 const NOTES = [1, 1.26, 1.5, 2, 2.52, 3, 3.78, 4];
 
 const DISPLAY = '"Arial Black", "Arial Bold", Gadget, Verdana, sans-serif';
@@ -492,8 +700,10 @@ ITEMS.forEach(i => img(i.image));
 
 // ============================================================ save
 const SAVE_KEY = "scratch-unbox-v1";
-const save = { coins: 0, unique: [], counts: {}, boxes: [], found: {}, last: null };
+// coins = cash in dollars; tickets = printed, unscratched tickets; current = the ticket being scratched
+const save = { coins: 20, unique: [], counts: {}, boxes: [], found: {}, last: null, tickets: [], current: null };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) {}
+if (!Array.isArray(save.tickets)) save.tickets = [];
 // migrate older saves
 if (typeof save.boxes === "number") save.boxes = Array(save.boxes).fill(BOXES[0] ? BOXES[0].id : "");
 if (Array.isArray(save.counts)) {
@@ -693,7 +903,7 @@ function sfx(name, pitch = 1, delay = 0) {
 
 // ============================================================ canvas
 const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+let ctx = canvas.getContext("2d"); // swapped briefly while drawing into offscreen canvases
 const stage = document.getElementById("stage");
 let W = 0, H = 0, DPR = 1, S = 1;
 function resize() {
@@ -839,7 +1049,7 @@ function addCoins(n) { save.coins += n; persist(); popEl($coins); }
 const shopButtons = BOXES.map(box => {
   const b = document.createElement("button");
   b.type = "button";
-  b.innerHTML = `<span>Buy ${esc(box.name)}</span><span class="price">${box.price} ¢</span>`;
+  b.innerHTML = `<span>Buy ${esc(box.name)}</span><span class="price">${fmt(box.price)}</span>`;
   const cols = Array.isArray(box.collections) && box.collections.length
     ? box.collections.map(id => (COLLECTIONS.find(c => c.id === id) || { name: id ? "" : "No collection" }).name).filter(Boolean)
     : null;
@@ -849,7 +1059,7 @@ const shopButtons = BOXES.map(box => {
   x5.type = "button";
   x5.className = "x5";
   x5.textContent = "×5";
-  x5.title = `Buy 5 ${box.name}s for ${box.price * 5} coins`;
+  x5.title = `Buy 5 ${box.name}s for ${fmt(box.price * 5)}`;
   x5.addEventListener("click", () => buyBox(box, x5, 5));
   const row = document.createElement("div");
   row.className = "shop-row";
@@ -867,9 +1077,46 @@ function buyBox(box, el, qty = 1) {
   for (let k = 0; k < qty; k++) save.boxes.push(box.id);
   persist();
   popEl($coins);
-  if (B.state === "empty") dropBox();
+  if (B.state === "empty") { selectBoxType(box.id); dropBox(); }
+  else selectBoxType(box.id); // show the box you just bought
   setMode("box");
 }
+
+// ---- box type picker: switch which kind of box is on screen
+// Boxes open from the front of save.boxes, so switching moves that type to the front.
+const $boxbar = $("boxbar");
+let boxbarKey = "";
+function ownedBoxTypes() {
+  const counts = new Map();
+  for (const id of save.boxes) counts.set(id, (counts.get(id) || 0) + 1);
+  return BOXES.filter(b => counts.has(b.id)).map(b => ({ box: b, n: counts.get(b.id) }));
+}
+function canSwitchBox() { return B.state === "idle" || B.state === "revealed" || B.state === "multidone"; }
+function selectBoxType(id) {
+  if (!save.boxes.includes(id) || save.boxes[0] === id) return;
+  save.boxes = [...save.boxes.filter(x => x === id), ...save.boxes.filter(x => x !== id)];
+  persist();
+  if (B.state === "idle") dropBox(); // swap the box on screen
+}
+function renderBoxbar() {
+  const types = ownedBoxTypes(), cur = save.boxes[0], show = mode === "box" && types.length > 1;
+  const key = show ? types.map(x => x.box.id + x.n).join() + cur + canSwitchBox() : "";
+  if (key === boxbarKey) return;
+  boxbarKey = key;
+  $boxbar.hidden = !show;
+  if (!show) return;
+  $boxbar.innerHTML = `<div class="boxbar-head">Your boxes</div>` + types.map(({ box, n }, i) =>
+    `<button type="button" data-boxtype="${esc(box.id)}" aria-pressed="${box.id === cur}" ${canSwitchBox() ? "" : "disabled"}
+      title="Open your ${esc(box.name)}s${i < 9 ? ` (key ${i + 1})` : ""}">
+      <span class="bb-pic">${box.image ? `<img src="${esc(box.image)}" alt="">` : ""}</span>
+      <span class="bb-name">${esc(box.name)}</span><span class="bb-n">×${n}</span></button>`).join("");
+}
+$boxbar.addEventListener("click", e => {
+  const b = e.target.closest("[data-boxtype]");
+  if (!b || b.disabled) return;
+  initAudio(); sfx("click"); b.blur();
+  selectBoxType(b.dataset.boxtype);
+});
 
 function setMode(m) {
   if (m === mode) return;
@@ -878,6 +1125,7 @@ function setMode(m) {
   $strip.textContent = STRIP[m];
   $pageCollection.hidden = m !== "collection";
   $pageHelp.hidden = m !== "help";
+  syncScratchView();
   if (m === "collection") { collectionScroll = 0; renderCollection(); }
   if (m === "help") renderHelp();
 }
@@ -985,8 +1233,8 @@ function showItemPage(id) {
           <tr><th>Times found</th><td>${save.found[id] || 1}</td></tr>
           <tr><th>Level</th><td>${itemLevel(id)} of ${MAX_LEVEL}${itemLevel(id) < MAX_LEVEL
             ? ` <span style="font-weight:normal">(${save.found[id] || 1}/${nextLevelAt(itemLevel(id))} copies to Lv ${itemLevel(id) + 1})</span>` : " (max)"}</td></tr>
-          <tr><th>Card bonus</th><td>+${(r.bonus || 0) * itemLevel(id)} coins per card <span style="font-weight:normal">(${r.bonus || 0} × Lv ${itemLevel(id)})</span></td></tr>
-          <tr><th>Extra copies</th><td>${itemLevel(id) < MAX_LEVEL ? "Level this item up" : `Sell for ${r.dupeCoins || 0} coins`}</td></tr>
+          <tr><th>Card bonus</th><td>+${fmt((r.bonus || 0) * itemLevel(id))} per ticket <span style="font-weight:normal">(${fmt(r.bonus || 0)} × Lv ${itemLevel(id)})</span></td></tr>
+          <tr><th>Extra copies</th><td>${itemLevel(id) < MAX_LEVEL ? "Level this item up" : `Sell for ${fmt(r.dupeCoins || 0)}`}</td></tr>
           <tr><th>Drop chance</th><td>${pctText(perItem)} per box</td></tr>
         </tbody></table>
       </div>
@@ -1016,9 +1264,20 @@ function renderHelp() {
 
 function hintText() {
   if (mode === "scratch") {
-    if (C.state === "done") return "Click the card for the next one.";
-    if (C.state === "scratching") return "Drag across the foil to scratch. Match three values to win.";
-    return "Dealing a new card…";
+    if (scratchView === "machine") {
+      if (printing) return "Printing…";
+      if (save.current) return "Click your ticket in the tray to keep scratching it.";
+      if (save.tickets.length) return "Click a ticket in the tray to scratch it, or print more.";
+      return "Pick a ticket, choose how many, then press PRINT.";
+    }
+    if (C.state === "done") return save.tickets.length ? "Click the ticket for your next one." : "Click the ticket to go back to the machine.";
+    if (C.state === "scratching") {
+      if (C.type === "landmine") return "Scratch tiles one at a time. Press CASH OUT before you hit the mine.";
+      if (C.type === "hold") return "Scratch all five cards to see your poker hand.";
+      return "Drag across the foil to scratch. Match three prizes to win.";
+    }
+    if (C.state === "resolving") return "Checking your ticket…";
+    return "Dealing your ticket…";
   }
   if (mode === "box") {
     if (B.state === "idle") return `Click the ${B.box ? B.box.name : "box"} to open it. Hold Space to auto-open.`;
@@ -1026,7 +1285,7 @@ function hintText() {
     if (B.state === "revealed") return "Click to add it to your collection.";
     if (B.state === "multi") return "Revealing… click to skip to the end.";
     if (B.state === "multidone") return "Click to collect everything. Hold Space to keep going.";
-    if (B.state === "empty") return "No boxes left. Buy one from the Wallet, or scratch cards for coins.";
+    if (B.state === "empty") return "No boxes left. Buy one from the Wallet, or scratch tickets for cash.";
     return "";
   }
   if (mode === "collection") return "Items you haven't found yet show as silhouettes.";
@@ -1037,15 +1296,19 @@ function updateHud(dt) {
   const diff = save.coins - shownCoins;
   const step = Math.max(4, Math.abs(diff) * 6) * dt;
   shownCoins = Math.abs(diff) <= step ? save.coins : shownCoins + Math.sign(diff) * step;
-  $coins.textContent = IS_DEV && DEBUG.infinite ? "INF" : Math.round(shownCoins);
-  $bonus.textContent = `+${cardBonus()}`;
+  $coins.textContent = IS_DEV && DEBUG.infinite ? "INF" : fmt(shownCoins);
+  $bonus.textContent = `+${fmt(cardBonus())}`;
+  $("tickets-n").textContent = save.tickets.length + (save.current ? 1 : 0);
+  if (mode === "scratch" && scratchView === "machine") updateMachine();
   $owned.textContent = save.boxes.length;
   $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
   for (const s of shopButtons) {
     s.el.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price;
     s.x5.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price * 5;
   }
-  const nBoxes = save.boxes.length;
+  renderBoxbar();
+  // multi-open only opens the box type currently on screen
+  const nBoxes = save.boxes.length ? save.boxes.filter(id => id === save.boxes[0]).length : 0;
   $multibar.hidden = !(mode === "box" && B.state === "idle" && nBoxes >= 2);
   if (!$multibar.hidden) {
     $multi5.textContent = nBoxes >= 5 ? "Open ×5" : `Open all (${nBoxes})`;
@@ -1062,134 +1325,915 @@ function updateHud(dt) {
   $opened.textContent = `Opened ${Object.values(save.counts).reduce((a, b) => a + b, 0)}`;
 }
 
-// ============================================================ scratch card
-const GRID = 3, CELL = 108, PIX = 4, FOIL = 81, CELL_PX = 27, BRUSH = 5;
-const GX = -162, GY = -150; // grid top-left, card space
-const foil = document.createElement("canvas");
-foil.width = foil.height = FOIL;
-const fctx = foil.getContext("2d");
-const foilData = fctx.createImageData(FOIL, FOIL);
-let foilDirty = false;
+// ============================================================ scratch tickets
+// Three kinds of ticket, bought from the ticket machine. Each has a printed body
+// (drawn once and cached), scratch panels (foil art that gets erased as you
+// scratch) and live bits drawn on top every frame. Money is dollars.
+const CW = 400, CH = 500;                     // ticket size in card units
+const ART = 2;                                // resolution of cached art
+const PIX = 4, MW = CW / PIX, MH = CH / PIX;  // scratch-progress grid
+const BRUSH = 17;                             // scratch radius (card units)
+const SERIF = 'Georgia, "Times New Roman", Times, serif';
+const STENCIL = 'Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function seeded(seed) {
+  return () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let q = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q;
+    return ((q ^ q >>> 14) >>> 0) / 4294967296;
+  };
+}
+function withCtx(g, fn) { const prev = ctx; ctx = g; try { fn(); } finally { ctx = prev; } }
 
-const C = {
-  state: "sliding", cells: [], revealed: [], cleared: [], pop: [],
-  win: 0, winCells: [], ox: 0, rot: 0, resultA: 0, last: null, soundCd: 0, bonus: 0,
-};
-const cardCenter = () => ({ x: W / 2, y: H / 2 - 20 * S });
-
-function generateCard() {
-  C.win = WIN_TABLE[weightedIndex(WIN_TABLE.map(r => r[1]))][0];
-  const pool = [];
-  for (const v of VALUES) if (v !== C.win) pool.push(v, v); // max 2 of each => only one triple
-  pool.sort(() => Math.random() - 0.5);
-  const cells = C.win ? [C.win, C.win, C.win] : [];
-  while (cells.length < 9) cells.push(pool.pop());
-  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
-  C.cells = cells;
-  C.winCells = C.win ? cells.map((v, i) => v === C.win ? i : -1).filter(i => i >= 0) : [];
+// ---- drawing kit: metal, gems, ribbons, engraving, security print
+const GOLD = ["#6b4306", "#c9952b", "#fff1b0", "#d8a840", "#8a5a0c", "#f2d27a", "#7a4d06"];
+const SILVER = ["#5f646b", "#b9bec6", "#ffffff", "#a3a9b2", "#6f747c", "#e4e7eb", "#70757d"];
+const GUNMETAL = ["#2b2f32", "#6d757b", "#c3cacd", "#596166", "#30363a", "#9aa3a8", "#3a4044"];
+function rrPath(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function grad(x0, y0, x1, y1, stops) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach((s, i) => Array.isArray(s) ? g.addColorStop(s[0], s[1]) : g.addColorStop(i / (stops.length - 1), s));
+  return g;
+}
+function rgrad(x, y, r0, r1, stops, fx = x, fy = y) {
+  const g = ctx.createRadialGradient(fx, fy, r0, x, y, r1);
+  stops.forEach((s, i) => Array.isArray(s) ? g.addColorStop(s[0], s[1]) : g.addColorStop(i / (stops.length - 1), s));
+  return g;
+}
+// Text with optional drop shadow, outline, glow and letter spacing.
+function label(str, x, y, o = {}) {
+  const { size = 14, font = DISPLAY, weight = "", italic = false, fill = "#fff", stroke = null, sw = 0,
+    shadow = null, align = "center", spacing = 0, glow = null } = o;
+  str = String(str);
+  ctx.font = `${italic ? "italic " : ""}${weight ? weight + " " : ""}${size}px ${font}`;
+  ctx.textBaseline = "alphabetic";
+  ctx.lineJoin = "round";
+  const chars = [...str];
+  const widths = spacing ? chars.map(ch => ctx.measureText(ch).width) : null;
+  const total = spacing ? widths.reduce((a, b) => a + b, 0) + spacing * (chars.length - 1) : 0;
+  const run = (fn, dx = 0, dy = 0) => {
+    if (!spacing) { ctx.textAlign = align; return fn(str, x + dx, y + dy); }
+    ctx.textAlign = "left";
+    let cx = x - (align === "center" ? total / 2 : align === "right" ? total : 0);
+    chars.forEach((ch, i) => { fn(ch, cx + dx, y + dy); cx += widths[i] + spacing; });
+  };
+  const F = (s, a, b) => ctx.fillText(s, a, b), S2 = (s, a, b) => ctx.strokeText(s, a, b);
+  if (shadow) {
+    ctx.fillStyle = ctx.strokeStyle = shadow[2];
+    if (stroke) { ctx.lineWidth = sw; run(S2, shadow[0], shadow[1]); }
+    run(F, shadow[0], shadow[1]);
+  }
+  if (glow) { ctx.shadowColor = glow[0]; ctx.shadowBlur = glow[1]; }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = sw; run(S2); ctx.shadowBlur = 0; }
+  ctx.fillStyle = fill; run(F);
+  ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+  return total || ctx.measureText(str).width;
+}
+function starPath(x, y, r1, r2, n = 5, rot = -Math.PI / 2) {
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? r2 : r1, a = rot + i * Math.PI / n;
+    i ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  ctx.closePath();
+}
+function guilloche(x, y, R, amp, waves, lines, color, lw = 0.6) {
+  ctx.strokeStyle = color; ctx.lineWidth = lw;
+  for (let k = 0; k < lines; k++) {
+    const ph = k / lines * Math.PI * 2 / waves;
+    ctx.beginPath();
+    for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 120) {
+      const r = R + amp * Math.sin(waves * (a + ph));
+      a ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    ctx.stroke();
+  }
+}
+function waveBand(x, y, w, h, lines, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 0.6;
+  for (let k = 0; k < lines; k++) {
+    ctx.beginPath();
+    for (let px = 0; px <= w; px += 2) {
+      const py = y + h / 2 + Math.sin(px / 9 + k * 0.9) * h * 0.42;
+      px ? ctx.lineTo(x + px, py) : ctx.moveTo(x + px, py);
+    }
+    ctx.stroke();
+  }
+}
+function jewel(x, y, r, col) {
+  ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+  ctx.fillStyle = grad(x - r, y - r, x + r, y + r, GOLD); ctx.fill();
+  ctx.strokeStyle = "#3a2200"; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = rgrad(x, y, r * 0.1, r * 1.1, [lightHex(col, 0.55), col, shade(col, -0.65)], x - r * 0.3, y - r * 0.3); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 0.6; ctx.beginPath();
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.moveTo(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.38, r * 0.26, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fill();
+}
+function rivet(x, y, r = 3.5) {
+  ctx.beginPath(); ctx.arc(x + 0.8, y + 1, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = rgrad(x, y, 0.3, r, ["#f4f6f7", "#9aa3a8", "#3a4044"], x - r * 0.4, y - r * 0.4); ctx.fill();
+}
+function crown(x, y, w, h, gems = true) { // base centre at (x, y)
+  ctx.beginPath();
+  ctx.moveTo(x - w / 2, y);
+  ctx.lineTo(x - w / 2, y - h * 0.78);
+  ctx.lineTo(x - w / 4, y - h * 0.38);
+  ctx.lineTo(x, y - h);
+  ctx.lineTo(x + w / 4, y - h * 0.38);
+  ctx.lineTo(x + w / 2, y - h * 0.78);
+  ctx.lineTo(x + w / 2, y);
+  ctx.closePath();
+  ctx.fillStyle = grad(x - w / 2, y - h, x + w / 2, y, GOLD); ctx.fill();
+  ctx.strokeStyle = "#3a2200"; ctx.lineWidth = Math.max(0.8, w / 40); ctx.stroke();
+  ctx.fillStyle = grad(x, y - h * 0.22, x, y, ["#fff1b0", "#b07a12"]);
+  ctx.fillRect(x - w / 2, y - h * 0.22, w, h * 0.22);
+  ctx.strokeRect(x - w / 2, y - h * 0.22, w, h * 0.22);
+  if (!gems) return;
+  for (const [px, py] of [[x - w / 2, y - h * 0.78], [x, y - h], [x + w / 2, y - h * 0.78]]) {
+    ctx.beginPath(); ctx.arc(px, py, w * 0.07, 0, Math.PI * 2); ctx.fillStyle = "#fffbe8"; ctx.fill(); ctx.stroke();
+  }
+  [["#e0245e", -0.28], ["#2f6bff", 0], ["#1fbf6a", 0.28]].forEach(([c, k]) => {
+    ctx.beginPath(); ctx.arc(x + w * k, y - h * 0.11, w * 0.06, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+  });
+}
+function suitPath(s, x, y, size) { // 0 spade, 1 heart, 2 diamond, 3 club
+  const k = size / 2;
+  ctx.beginPath();
+  if (s === 1) {
+    ctx.moveTo(x, y + k * 0.95);
+    ctx.bezierCurveTo(x - k * 1.5, y - k * 0.1, x - k * 0.6, y - k * 1.2, x, y - k * 0.42);
+    ctx.bezierCurveTo(x + k * 0.6, y - k * 1.2, x + k * 1.5, y - k * 0.1, x, y + k * 0.95);
+  } else if (s === 2) {
+    ctx.moveTo(x, y - k); ctx.lineTo(x + k * 0.74, y); ctx.lineTo(x, y + k); ctx.lineTo(x - k * 0.74, y); ctx.closePath();
+  } else if (s === 0) {
+    ctx.moveTo(x, y - k);
+    ctx.bezierCurveTo(x + k * 1.5, y + k * 0.1, x + k * 0.55, y + k * 0.9, x + k * 0.08, y + k * 0.35);
+    ctx.lineTo(x + k * 0.35, y + k); ctx.lineTo(x - k * 0.35, y + k); ctx.lineTo(x - k * 0.08, y + k * 0.35);
+    ctx.bezierCurveTo(x - k * 0.55, y + k * 0.9, x - k * 1.5, y + k * 0.1, x, y - k);
+  } else {
+    const r = k * 0.4;
+    ctx.moveTo(x + r, y - k * 0.5); ctx.arc(x, y - k * 0.5, r, 0, Math.PI * 2);
+    ctx.moveTo(x - k * 0.45 + r, y + k * 0.08); ctx.arc(x - k * 0.45, y + k * 0.08, r, 0, Math.PI * 2);
+    ctx.moveTo(x + k * 0.45 + r, y + k * 0.08); ctx.arc(x + k * 0.45, y + k * 0.08, r, 0, Math.PI * 2);
+    ctx.moveTo(x - k * 0.1, y); ctx.lineTo(x - k * 0.35, y + k); ctx.lineTo(x + k * 0.35, y + k); ctx.lineTo(x + k * 0.1, y); ctx.closePath();
+  }
+}
+function barcode(x, y, w, h, seed) {
+  const r = seeded(seed);
+  ctx.fillStyle = "#fbf8ee"; ctx.fillRect(x - 4, y - 3, w + 8, h + 13);
+  ctx.fillStyle = "#111";
+  let cx = x;
+  while (cx < x + w - 3) { const bw = 1 + Math.floor(r() * 3); if (r() > 0.3) ctx.fillRect(cx, y, bw, h); cx += bw + 1; }
+  label(String(Math.floor(r() * 9e11 + 1e11)).replace(/(\d{3})(?=\d)/g, "$1 "), x + w / 2, y + h + 8, { size: 7, font: "Courier New, monospace", fill: "#111" });
+}
+function hazard(x, y, w, h) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = "#ffcc00"; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "#151515";
+  for (let px = x - h; px < x + w + h; px += 20) {
+    ctx.beginPath(); ctx.moveTo(px, y + h); ctx.lineTo(px + 10, y + h); ctx.lineTo(px + 10 + h, y); ctx.lineTo(px + h, y); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.fillRect(x, y, w, 1.5);
+  ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(x, y + h - 1.5, w, 1.5);
+  ctx.restore();
+}
+// A scratch-off foil panel: brushed metal, a printed pattern, a sheen and a bevel.
+function foilPanel(c, stops, pattern, seed = 1, r = 6) {
+  const rnd = seeded(seed);
+  ctx.save();
+  rrPath(c.x, c.y, c.w, c.h, r); ctx.clip();
+  ctx.fillStyle = grad(c.x, c.y, c.x + c.w, c.y + c.h, stops); ctx.fillRect(c.x, c.y, c.w, c.h);
+  for (let i = 0; i < c.h; i += 1.5) {
+    ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.08)";
+    ctx.fillRect(c.x, c.y + i, c.w, 0.75);
+  }
+  if (pattern) pattern(c, rnd);
+  ctx.fillStyle = grad(c.x, c.y, c.x + c.w, c.y + c.h, [[0, "rgba(255,255,255,0)"], [0.4, "rgba(255,255,255,0)"],
+    [0.5, "rgba(255,255,255,0.5)"], [0.6, "rgba(255,255,255,0)"], [1, "rgba(255,255,255,0)"]]);
+  ctx.fillRect(c.x, c.y, c.w, c.h);
+  ctx.restore();
+  rrPath(c.x + 0.75, c.y + 0.75, c.w - 1.5, c.h - 1.5, r);
+  ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1.5; ctx.stroke();
+  rrPath(c.x + 2, c.y + 2, c.w - 4, c.h - 4, r - 1.5);
+  ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1; ctx.stroke();
+}
+function embossed(fn, light = "rgba(255,255,255,0.45)", dark = "rgba(0,0,0,0.3)") {
+  ctx.save(); ctx.translate(1, 1); fn(dark); ctx.restore();
+  ctx.save(); ctx.translate(-0.8, -0.8); fn(light); ctx.restore();
+}
+function finePrint(str, y, color = "rgba(255,255,255,0.6)", size = 7) {
+  label(str, 0, y, { size, font: "Verdana, Tahoma, sans-serif", fill: color, spacing: 0.4 });
 }
 
-async function newCard() {
-  generateCard();
-  C.revealed = Array(9).fill(false);
-  C.cleared = Array(9).fill(0);
-  C.pop = Array(9).fill(1);
-  const d = foilData.data;
-  for (let y = 0; y < FOIL; y++) for (let x = 0; x < FOIL; x++) {
-    let l = (x + y) % 11 < 2 ? 0.18 : 0;
-    l += Math.random() * 0.06;
-    const i = (y * FOIL + x) * 4;
-    d[i] = 184 + (255 - 184) * l; d[i + 1] = 188 + (255 - 188) * l; d[i + 2] = 198 + (255 - 198) * l; d[i + 3] = 255;
+// ---- ticket 1: Rule of Three (royal, match three prizes)
+const R3_VALUES = [5, 10, 20, 50, 100, 500];
+const R3_TABLE = [[0, 62], [5, 20], [10, 10], [20, 5], [50, 2], [100, 0.8], [500, 0.2]]; // ~$5.80 per ticket (free)
+const R3_COIN = {
+  5: ["#5a3210", "#c98a4a", "#ffd9b0"], 10: ["#3e434a", "#b9c0c9", "#ffffff"], 20: ["#6b4306", "#e2b448", "#fff3b8"],
+  50: ["#0b4a2c", "#2fbf7a", "#c4ffe2"], 100: ["#0b2a6b", "#3a7bff", "#d6e4ff"], 500: ["#4a0624", "#e0245e", "#ffc9dc"],
+};
+function r3Coin(x, y, r, v) {
+  const [dk, md, lt] = R3_COIN[v];
+  ctx.beginPath(); ctx.arc(x + 2, y + 3, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(70,35,0,0.35)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = grad(x - r, y - r, x + r, y + r, [lt, md, dk, md, lt]); ctx.fill();
+  ctx.strokeStyle = rgba(dk, 0.8); ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; ctx.moveTo(x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4)); ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
+  ctx.fillStyle = rgrad(x, y, 1, r, [lt, md, dk], x - r * 0.3, y - r * 0.35); ctx.fill();
+  ctx.strokeStyle = shade(dk, -0.3); ctx.lineWidth = 1.2; ctx.stroke();
+  if (v >= 100) crown(x, y - r * 0.3, r * 0.55, r * 0.32, false);
+  label(fmt(v), x, y + r * (v >= 100 ? 0.48 : 0.27), { size: v >= 100 ? r * 0.5 : r * 0.72, font: SERIF, weight: "bold", fill: "#fff", stroke: shade(dk, -0.5), sw: 3, shadow: [1, 1.5, "rgba(0,0,0,0.5)"] });
+}
+const RULE3 = {
+  id: "rule3", name: "Rule of Three", price: 0, theme: "royal",
+  blurb: "Match 3 prizes, win that prize", top: 500, dust: "#e7c45a",
+  cells: Array.from({ length: 9 }, (_, i) => ({ x: -157 + (i % 3) * 108, y: -110 + Math.floor(i / 3) * 90, w: 98, h: 80 })),
+  generate() {
+    const win = R3_TABLE[weightedIndex(R3_TABLE.map(r => r[1]))][0];
+    const pool = [];
+    for (const v of R3_VALUES) if (v !== win) pool.push(v, v); // max 2 of each, so only one triple
+    shuffle(pool);
+    const cells = win ? [win, win, win] : [];
+    while (cells.length < 9) cells.push(pool.pop());
+    return { cells: shuffle(cells), win };
+  },
+  body() {
+    const X = -CW / 2, Y = -CH / 2;
+    ctx.save(); rrPath(X, Y, CW, CH, 12); ctx.clip();
+    ctx.fillStyle = rgrad(0, -40, 20, 430, ["#c0174a", "#74082c", "#2a0313"]); ctx.fillRect(X, Y, CW, CH);
+    ctx.fillStyle = rgrad(0, 0, 150, 340, [[0, "rgba(70,0,110,0)"], [1, "rgba(70,0,110,0.6)"]]); ctx.fillRect(X, Y, CW, CH);
+    // velvet damask of tiny crowns and lozenges
+    ctx.globalAlpha = 0.1;
+    for (let row = 0; row < 17; row++) for (let col = 0; col < 11; col++) {
+      const px = X + 10 + col * 40 + (row % 2) * 20, py = Y + 22 + row * 30;
+      if (row % 2) crown(px, py, 16, 12, false);
+      else { ctx.fillStyle = "#ffd98a"; ctx.beginPath(); ctx.moveTo(px, py - 6); ctx.lineTo(px + 4, py); ctx.lineTo(px, py + 6); ctx.lineTo(px - 4, py); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    // sunburst behind the crown
+    ctx.save(); ctx.translate(0, -185);
+    for (let i = 0; i < 36; i++) {
+      ctx.rotate(Math.PI * 2 / 36);
+      ctx.fillStyle = i % 2 ? "rgba(255,214,120,0.13)" : "rgba(255,214,120,0.03)";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-18, -460); ctx.lineTo(18, -460); ctx.fill();
+    }
+    ctx.restore();
+    guilloche(0, 25, 168, 14, 14, 7, "rgba(255,214,130,0.16)", 0.7);
+    guilloche(0, 25, 120, 10, 20, 6, "rgba(255,214,130,0.12)", 0.6);
+    waveBand(X + 20, Y + 254 + 170, CW - 40, 16, 5, "rgba(255,214,130,0.22)");
+    ctx.restore();
+    // gold frame, beads and corner gems
+    rrPath(X + 4, Y + 4, CW - 8, CH - 8, 10); ctx.lineWidth = 8; ctx.strokeStyle = grad(X, Y, X + CW, Y + CH, GOLD); ctx.stroke();
+    rrPath(X + 1, Y + 1, CW - 2, CH - 2, 12); ctx.lineWidth = 1.5; ctx.strokeStyle = "#2a0a00"; ctx.stroke();
+    rrPath(X + 13, Y + 13, CW - 26, CH - 26, 6); ctx.lineWidth = 1.5; ctx.strokeStyle = "#f2d27a"; ctx.stroke();
+    ctx.fillStyle = "#e9c35a";
+    for (let px = X + 30; px <= X + CW - 30; px += 9) for (const py of [Y + 19, Y + CH - 19]) { ctx.beginPath(); ctx.arc(px, py, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    for (let py = Y + 30; py <= Y + CH - 30; py += 9) for (const px of [X + 19, X + CW - 19]) { ctx.beginPath(); ctx.arc(px, py, 1.7, 0, Math.PI * 2); ctx.fill(); }
+    jewel(X + 20, Y + 20, 7, "#e0245e"); jewel(X + CW - 20, Y + 20, 7, "#2f6bff");
+    jewel(X + 20, Y + CH - 20, 7, "#2f6bff"); jewel(X + CW - 20, Y + CH - 20, 7, "#e0245e");
+    // crown + ribbon title
+    crown(0, -204, 70, 40);
+    const rw = 330, ry = -175, rh = 44;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(s * (rw / 2 - 16), ry - rh / 2 + 12); ctx.lineTo(s * (rw / 2 + 30), ry - rh / 2 + 12);
+      ctx.lineTo(s * (rw / 2 + 16), ry + 8); ctx.lineTo(s * (rw / 2 + 30), ry + rh / 2 + 12); ctx.lineTo(s * (rw / 2 - 16), ry + rh / 2 + 12);
+      ctx.closePath(); ctx.fillStyle = "#5c0620"; ctx.fill(); ctx.strokeStyle = "#e9c35a"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s * rw / 2, ry + rh / 2); ctx.lineTo(s * (rw / 2 - 16), ry + rh / 2 + 12); ctx.lineTo(s * (rw / 2 - 16), ry + rh / 2);
+      ctx.closePath(); ctx.fillStyle = "#2a020d"; ctx.fill();
+    }
+    ctx.fillStyle = grad(0, ry - rh / 2, 0, ry + rh / 2, ["#e0245e", "#9c0b36", "#6a0522"]);
+    ctx.fillRect(-rw / 2, ry - rh / 2, rw, rh);
+    ctx.strokeStyle = "#f2d27a"; ctx.lineWidth = 2; ctx.strokeRect(-rw / 2, ry - rh / 2, rw, rh);
+    ctx.strokeStyle = "rgba(242,210,122,0.6)"; ctx.lineWidth = 0.8; ctx.strokeRect(-rw / 2 + 4, ry - rh / 2 + 4, rw - 8, rh - 8);
+    label("RULE OF THREE", 0, ry + 11, { size: 29, font: SERIF, weight: "bold", spacing: 1.5,
+      fill: grad(0, ry - 14, 0, ry + 12, ["#fff6c4", "#f2d27a", "#b07a12", "#ffe9a0"]), stroke: "#2a0a00", sw: 5, shadow: [0, 3, "rgba(0,0,0,0.55)"] });
+    rrPath(-128, -146, 256, 20, 10); ctx.fillStyle = "rgba(20,0,10,0.55)"; ctx.fill(); ctx.strokeStyle = "#c9952b"; ctx.lineWidth = 1; ctx.stroke();
+    label("✦ MATCH 3 PRIZES · WIN THAT PRIZE ✦", 0, -132, { size: 10.5, font: SERIF, weight: "bold", fill: "#ffe9b0", spacing: 0.8 });
+    // grid plate
+    rrPath(-166, -118, 332, 278, 8); ctx.fillStyle = "#1c020b"; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = grad(-166, -118, 166, 160, GOLD); ctx.stroke();
+    // footer: wax seal, barcode, price medallion
+    const sx = -142, sy = 203;
+    ctx.beginPath();
+    for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 2, r = 31 + (k % 2 ? 2.5 : 0) + Math.sin(k * 1.7) * 1.2; k ? ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r) : ctx.moveTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r); }
+    ctx.closePath(); ctx.fillStyle = rgrad(sx, sy, 2, 34, ["#ff5a5a", "#b0101e", "#5c0008"], sx - 10, sy - 10); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.strokeStyle = "rgba(255,160,160,0.5)"; ctx.lineWidth = 1.2; ctx.stroke();
+    label("TOP PRIZE", sx, sy - 5, { size: 7.5, font: SERIF, weight: "bold", fill: "#ffd6d6" });
+    label("$500", sx, sy + 11, { size: 16, font: SERIF, weight: "bold", fill: "#fff0f0", shadow: [1, 1, "rgba(0,0,0,0.5)"] });
+    label("No. RT-" + String(4187).padStart(6, "0"), 0, 186, { size: 8, font: "Courier New, monospace", fill: "#ffe9b0" });
+    barcode(-62, 192, 124, 18, 7);
+    finePrint("ODDS OF WINNING 1 IN 2.6 · BY ROYAL DECREE · VOID IF ALTERED", 234, "rgba(255,233,176,0.7)", 6.5);
+    const px = 142, py = 203;
+    ctx.beginPath(); ctx.arc(px, py, 30, 0, Math.PI * 2); ctx.fillStyle = grad(px - 30, py - 30, px + 30, py + 30, GOLD); ctx.fill();
+    ctx.strokeStyle = "#3a2200"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.strokeStyle = "rgba(58,34,0,0.6)"; ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
+    label("PRICE", px, py - 8, { size: 7, font: SERIF, weight: "bold", fill: "#3a2200" });
+    label("FREE", px, py + 11, { size: 15, font: SERIF, weight: "bold", fill: "#4a2a00", shadow: [0.8, 0.8, "rgba(255,255,255,0.6)"] });
+  },
+  foil(c, i) {
+    foilPanel(c, GOLD.slice(1, 6), (c2, rnd) => {
+      ctx.strokeStyle = "rgba(120,80,10,0.22)"; ctx.lineWidth = 0.7;
+      for (let d = -c2.h; d < c2.w; d += 7) { ctx.beginPath(); ctx.moveTo(c2.x + d, c2.y); ctx.lineTo(c2.x + d + c2.h, c2.y + c2.h); ctx.stroke(); }
+      embossed(col => { ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.strokeStyle = col; ctx.save(); ctx.translate(c2.x + c2.w / 2, c2.y + c2.h / 2 + 12); ctx.beginPath();
+        const w = 34, h = 26; ctx.moveTo(-w / 2, 0); ctx.lineTo(-w / 2, -h * 0.78); ctx.lineTo(-w / 4, -h * 0.38); ctx.lineTo(0, -h); ctx.lineTo(w / 4, -h * 0.38); ctx.lineTo(w / 2, -h * 0.78); ctx.lineTo(w / 2, 0); ctx.closePath(); ctx.fill(); ctx.restore(); });
+      label("SCRATCH", c2.x + c2.w / 2, c2.y + c2.h - 9, { size: 7, font: SERIF, weight: "bold", fill: "rgba(90,55,5,0.55)", spacing: 1.5 });
+    }, 11 + i, 6);
+  },
+  cell(i, c) {
+    rrPath(c.x, c.y, c.w, c.h, 6); ctx.fillStyle = grad(c.x, c.y, c.x, c.y + c.h, ["#fff8e2", "#f1dfb0", "#e2c585"]); ctx.fill();
+    rrPath(c.x + 4, c.y + 4, c.w - 8, c.h - 8, 4); ctx.strokeStyle = "#a87b25"; ctx.lineWidth = 1.2; ctx.stroke();
+    const p = C.pop[i];
+    ctx.save(); ctx.translate(c.x + c.w / 2, c.y + c.h / 2 - 1); ctx.scale(p, p);
+    r3Coin(0, 0, 29, C.data.cells[i]);
+    ctx.restore();
+  },
+  top() {
+    if (C.state !== "done" || !C.data.win) return;
+    C.data.cells.forEach((v, i) => {
+      if (v !== C.data.win) return;
+      const c = this.cells[i];
+      rrPath(c.x - 3, c.y - 3, c.w + 6, c.h + 6, 8);
+      ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,${200 + Math.round(55 * Math.sin(t * 8))},60,1)`;
+      ctx.shadowColor = "#ffd34d"; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+      starPath(c.x + c.w - 6, c.y + 6, 7 + Math.sin(t * 6 + i) * 2, 2.5, 4, t * 2); ctx.fillStyle = "#fffbe0"; ctx.fill();
+    });
+  },
+  onReveal(i) { sfx("reveal", 0.8 + R3_VALUES.indexOf(C.data.cells[i]) * 0.12); afterReveal(); },
+  complete() { finishCard(C.data.win, C.data.win ? `WINNER! ${fmt(C.data.win)}` : "NO MATCH"); },
+};
+
+// ---- ticket 2: Hold Them Close (casino, five-card poker hand)
+const HANDS = [
+  { id: "royal", name: "Royal Flush", pay: 2000 }, { id: "sflush", name: "Straight Flush", pay: 1000 },
+  { id: "quads", name: "Four of a Kind", pay: 400 }, { id: "full", name: "Full House", pay: 150 },
+  { id: "flush", name: "Flush", pay: 100 }, { id: "straight", name: "Straight", pay: 75 },
+  { id: "trips", name: "Three of a Kind", pay: 40 }, { id: "twopair", name: "Two Pair", pay: 20 },
+  { id: "pair", name: "One Pair", pay: 10 }, { id: "high", name: "High Card", pay: 5 },
+]; // dealt from a real shuffled deck: ~$9.35 back per $10
+const RANK_TXT = r => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[r] || String(r));
+function pokerHand(cards) {
+  const ranks = cards.map(c => c[0]);
+  const counts = {};
+  ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
+  const groups = Object.values(counts).sort((a, b) => b - a);
+  const flush = cards.every(c => c[1] === cards[0][1]);
+  const sorted = [...ranks].sort((a, b) => b - a);
+  let straight = false, high = sorted[0];
+  if (groups.length === 5) {
+    if (sorted[0] - sorted[4] === 4) straight = true;
+    else if (sorted.join() === "14,5,4,3,2") { straight = true; high = 5; }
   }
-  foilDirty = true;
-  C.resultA = 0; C.last = null;
+  let id;
+  if (straight && flush) id = high === 14 ? "royal" : "sflush";
+  else if (groups[0] === 4) id = "quads";
+  else if (groups[0] === 3 && groups[1] === 2) id = "full";
+  else if (flush) id = "flush";
+  else if (straight) id = "straight";
+  else if (groups[0] === 3) id = "trips";
+  else if (groups[0] === 2 && groups[1] === 2) id = "twopair";
+  else if (groups[0] === 2) id = "pair";
+  else id = "high";
+  let used;
+  if (["royal", "sflush", "full", "flush", "straight"].includes(id)) used = [0, 1, 2, 3, 4];
+  else if (id === "high") used = [ranks.indexOf(sorted[0])];
+  else used = ranks.map((r, i) => counts[r] >= 2 ? i : -1).filter(i => i >= 0);
+  return { id, used };
+}
+const PT = { x: -176, y: -32, w: 352, head: 22, row: 26 }; // paytable layout
+function ptRow(id) {
+  const n = HANDS.findIndex(h => h.id === id), col = n < 5 ? 0 : 1, row = n % 5;
+  return { x: PT.x + 6 + col * (PT.w / 2), y: PT.y + PT.head + 4 + row * PT.row, w: PT.w / 2 - 12, h: PT.row - 3 };
+}
+function chip(x, y, r, col, txt) {
+  ctx.beginPath(); ctx.arc(x + 1.5, y + 2.5, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+  ctx.fillStyle = "#fff";
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillRect(r * 0.72, -r * 0.12, r * 0.28, r * 0.24); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(x, y, r * 0.66, 0, Math.PI * 2); ctx.fillStyle = shade(col, -0.15); ctx.fill();
+  ctx.setLineDash([2, 2]); ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.strokeStyle = "rgba(0,0,0,0.4)"; ctx.stroke();
+  ctx.fillStyle = rgrad(x, y, 0, r, [[0, "rgba(255,255,255,0.25)"], [1, "rgba(255,255,255,0)"]], x - r * 0.4, y - r * 0.5);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  if (txt) label(txt, x, y + r * 0.22, { size: r * 0.62, font: DISPLAY, fill: "#fff", stroke: "rgba(0,0,0,0.6)", sw: 2.5 });
+}
+function chipStack(x, y, n, col) {
+  for (let k = 0; k < n; k++) {
+    const yy = y - k * 5;
+    ctx.beginPath(); ctx.ellipse(x, yy + 3, 17, 6, 0, 0, Math.PI * 2); ctx.fillStyle = shade(col, -0.45); ctx.fill();
+    ctx.fillStyle = shade(col, -0.2); ctx.fillRect(x - 17, yy - 1, 34, 4);
+    ctx.fillStyle = "#fff"; for (let s = -12; s <= 12; s += 8) ctx.fillRect(x + s - 1.5, yy - 1, 3, 4);
+    ctx.beginPath(); ctx.ellipse(x, yy - 1, 17, 6, 0, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, yy - 1, 11, 3.8, 0, 0, Math.PI * 2); ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function bulbPositions() {
+  const pts = [], x = -174, y = -238, w = 348, h = 74, step = 14.5;
+  for (let px = x + 7; px <= x + w - 7; px += step) { pts.push([px, y + 5]); pts.push([px, y + h - 5]); }
+  for (let py = y + 5 + step; py < y + h - 10; py += step) { pts.push([x + 5, py]); pts.push([x + w - 5, py]); }
+  return pts.sort((a, b) => Math.atan2(a[1] + 201, a[0]) - Math.atan2(b[1] + 201, b[0]));
+}
+const BULBS = bulbPositions();
+const HOLD = {
+  id: "hold", name: "Hold Them Close", price: 10, theme: "casino",
+  blurb: "Scratch 5 cards, best poker hand wins", top: 2000, dust: "#c9ccd4",
+  cells: Array.from({ length: 5 }, (_, i) => ({ x: -171 + i * 70, y: -136, w: 62, h: 90 })),
+  generate() {
+    const deck = [];
+    for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) deck.push([r, s]);
+    return { cards: shuffle(deck).slice(0, 5) };
+  },
+  body() {
+    const X = -CW / 2, Y = -CH / 2, rnd = seeded(77);
+    ctx.save(); rrPath(X, Y, CW, CH, 16); ctx.clip();
+    ctx.fillStyle = rgrad(0, -20, 20, 380, ["#22a35a", "#0f6a35", "#053019"]); ctx.fillRect(X, Y, CW, CH);
+    for (let k = 0; k < 4200; k++) { ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.08)"; ctx.fillRect(X + rnd() * CW, Y + rnd() * CH, 1, 1); }
+    ctx.globalAlpha = 0.07;
+    for (let row = 0; row < 12; row++) for (let col = 0; col < 9; col++) {
+      suitPath((row + col) % 4, X + 22 + col * 46 + (row % 2) * 23, Y + 30 + row * 42, 16); ctx.fillStyle = "#000"; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    guilloche(0, 80, 150, 10, 16, 5, "rgba(255,236,170,0.10)", 0.6);
+    ctx.restore();
+    // padded leather rail with stitching
+    rrPath(X + 6, Y + 6, CW - 12, CH - 12, 14); ctx.lineWidth = 14;
+    ctx.strokeStyle = grad(X, Y, X + CW, Y + CH, ["#7a1d14", "#3a0905", "#8e2a1c", "#2a0603", "#6e1a12"]); ctx.stroke();
+    rrPath(X + 1, Y + 1, CW - 2, CH - 2, 16); ctx.lineWidth = 2; ctx.strokeStyle = "#140200"; ctx.stroke();
+    ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+    rrPath(X + 4, Y + 4, CW - 8, CH - 8, 15); ctx.strokeStyle = "#e7c27d"; ctx.stroke();
+    rrPath(X + 10, Y + 10, CW - 20, CH - 20, 12); ctx.stroke();
+    ctx.setLineDash([]);
+    rrPath(X + 14, Y + 14, CW - 28, CH - 28, 10); ctx.lineWidth = 2; ctx.strokeStyle = grad(X, Y, X + CW, Y + CH, GOLD); ctx.stroke();
+    // marquee sign
+    rrPath(-174, -238, 348, 74, 10); ctx.fillStyle = grad(0, -238, 0, -164, ["#2a0b0b", "#080202", "#1c0606"]); ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = grad(-174, -238, 174, -164, GOLD); ctx.stroke();
+    rrPath(-162, -226, 324, 50, 6); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(255,60,60,0.75)"; ctx.shadowColor = "#ff2a2a"; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+    for (const [bx, by] of BULBS) { ctx.beginPath(); ctx.arc(bx, by, 3.3, 0, Math.PI * 2); ctx.fillStyle = "#6b4a10"; ctx.fill(); ctx.strokeStyle = "#2a1a00"; ctx.lineWidth = 0.8; ctx.stroke(); }
+    label("Hold Them", 0, -204, { size: 19, font: SERIF, italic: true, weight: "bold", fill: grad(0, -220, 0, -200, ["#fff6c4", "#e2b448"]), stroke: "#2a0a00", sw: 3, spacing: 1 });
+    label("CLOSE", 0, -174, { size: 30, font: DISPLAY, spacing: 4, fill: grad(0, -200, 0, -172, ["#ff8a8a", "#e0101e", "#8a0010"]), stroke: "#ffd34d", sw: 3, shadow: [0, 3, "rgba(0,0,0,0.8)"] });
+    suitPath(0, -138, -194, 22); ctx.fillStyle = "#f4f4f4"; ctx.fill();
+    suitPath(1, 138, -194, 22); ctx.fillStyle = "#e0101e"; ctx.fill();
+    label("SCRATCH ALL 5 CARDS · BEST POKER HAND WINS", 0, -146, { size: 9.5, font: DISPLAY, fill: "#fff3c4", spacing: 0.6, shadow: [0, 1.5, "rgba(0,0,0,0.6)"] });
+    // card spots printed on the felt
+    for (const c of this.cells) { rrPath(c.x - 3, c.y - 3, c.w + 6, c.h + 6, 8); ctx.strokeStyle = "rgba(255,243,196,0.55)"; ctx.lineWidth = 1.2; ctx.stroke(); }
+    // paytable: black lacquer with gold rules
+    rrPath(PT.x, PT.y, PT.w, PT.head + PT.row * 5 + 8, 8);
+    ctx.fillStyle = grad(0, PT.y, 0, PT.y + 150, ["#151515", "#050505"]); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = grad(PT.x, PT.y, PT.x + PT.w, PT.y + 150, GOLD); ctx.stroke();
+    ctx.fillStyle = grad(0, PT.y, 0, PT.y + PT.head, ["#b0101e", "#5c0008"]);
+    ctx.save(); rrPath(PT.x, PT.y, PT.w, PT.head + 8, 8); ctx.clip(); ctx.fillRect(PT.x, PT.y, PT.w, PT.head); ctx.restore();
+    label("★ PAYTABLE ★", 0, PT.y + 15.5, { size: 12, font: DISPLAY, fill: "#ffe9a0", spacing: 2 });
+    ctx.strokeStyle = "rgba(233,195,90,0.45)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, PT.y + PT.head + 3); ctx.lineTo(0, PT.y + PT.head + PT.row * 5 + 4); ctx.stroke();
+    HANDS.forEach((h, n) => {
+      const r = ptRow(h.id);
+      if (n % 5) { ctx.beginPath(); ctx.setLineDash([1, 2]); ctx.moveTo(r.x, r.y - 1.5); ctx.lineTo(r.x + r.w, r.y - 1.5); ctx.stroke(); ctx.setLineDash([]); }
+      const big = n < 2;
+      label(h.name.toUpperCase(), r.x + 4, r.y + 16, { size: 10, font: "Verdana, Tahoma, sans-serif", weight: "bold", align: "left", fill: big ? "#ffd34d" : "#f4f4f4" });
+      label(fmt(h.pay), r.x + r.w - 3, r.y + 16, { size: 12.5, font: DISPLAY, align: "right", fill: big ? "#ffd34d" : "#7dff9a" });
+    });
+    // footer: chips, serial, price chip
+    chipStack(-150, 205, 5, "#1d4fd8"); chipStack(-118, 215, 3, "#111111"); chipStack(-130, 230, 2, "#e0101e");
+    label("No. HTC-" + String(77215).padStart(6, "0"), 0, 152, { size: 8, font: "Courier New, monospace", fill: "#fff3c4" });
+    barcode(-58, 158, 116, 16, 3);
+    finePrint("THE HOUSE SHUFFLES · ONE HAND PER TICKET · PLAY RESPONSIBLY", 198, "rgba(255,243,196,0.75)", 6.2);
+    chip(150, 206, 30, "#c8102e", "$10");
+  },
+  foil(c, i) {
+    foilPanel(c, SILVER, (c2) => {
+      ctx.strokeStyle = "rgba(60,65,75,0.25)"; ctx.lineWidth = 0.7;
+      for (let d = -c2.h; d < c2.w + c2.h; d += 6) {
+        ctx.beginPath(); ctx.moveTo(c2.x + d, c2.y); ctx.lineTo(c2.x + d + c2.h, c2.y + c2.h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c2.x + d, c2.y + c2.h); ctx.lineTo(c2.x + d + c2.h, c2.y); ctx.stroke();
+      }
+      rrPath(c2.x + 6, c2.y + 6, c2.w - 12, c2.h - 12, 4); ctx.strokeStyle = "rgba(80,85,95,0.5)"; ctx.lineWidth = 1; ctx.stroke();
+      embossed(col => { suitPath(i % 4, c2.x + c2.w / 2, c2.y + c2.h / 2, 24); ctx.fillStyle = col; ctx.fill(); }, "rgba(255,255,255,0.7)", "rgba(0,0,0,0.35)");
+    }, 40 + i, 6);
+  },
+  cell(i, c) {
+    const [rank, suit] = C.data.cards[i], red = suit === 1 || suit === 2, col = red ? "#c8102e" : "#111";
+    ctx.save();
+    ctx.translate(c.x + c.w / 2, c.y + c.h / 2); ctx.scale(C.pop[i], C.pop[i]); ctx.translate(-c.w / 2, -c.h / 2);
+    rrPath(0, 0, c.w, c.h, 6); ctx.fillStyle = grad(0, 0, c.w, c.h, ["#ffffff", "#f3f1ea", "#e6e3da"]); ctx.fill();
+    ctx.strokeStyle = "#7a7a7a"; ctx.lineWidth = 1; ctx.stroke();
+    const corner = () => {
+      label(RANK_TXT(rank), 7, 18, { size: rank === 10 ? 14 : 16, font: SERIF, weight: "bold", fill: col, align: "left" });
+      suitPath(suit, 12, 28, 10); ctx.fillStyle = col; ctx.fill();
+    };
+    corner();
+    ctx.save(); ctx.translate(c.w, c.h); ctx.rotate(Math.PI); corner(); ctx.restore();
+    if (rank >= 11 && rank <= 13) {
+      rrPath(17, 14, c.w - 34, c.h - 28, 3); ctx.fillStyle = grad(0, 14, 0, c.h - 14, ["#fff3c4", "#f2d27a"]); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+      if (rank === 13) crown(c.w / 2, c.h / 2 - 8, 18, 12, false);
+      label(RANK_TXT(rank), c.w / 2, c.h / 2 + 15, { size: 24, font: SERIF, weight: "bold", fill: col });
+    } else {
+      suitPath(suit, c.w / 2, c.h / 2, rank === 14 ? 36 : 28);
+      ctx.fillStyle = rank === 14 ? grad(c.w / 2 - 16, c.h / 2 - 16, c.w / 2 + 16, c.h / 2 + 16, red ? ["#ff5a6a", "#a00010"] : ["#555", "#000"]) : col; ctx.fill();
+      if (rank === 14) { ctx.strokeStyle = "#d8a840"; ctx.lineWidth = 1.2; ctx.stroke(); }
+    }
+    ctx.restore();
+  },
+  top(still) {
+    // chasing marquee lights
+    BULBS.forEach(([bx, by], k) => {
+      const on = still ? k % 2 === 0 : (k + Math.floor(t * 9)) % 3 === 0;
+      if (!on) return;
+      ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = rgrad(bx, by, 0.2, 3.3, ["#ffffff", "#ffe27a", "#ffb000"], bx - 1, by - 1);
+      ctx.shadowColor = "#ffcf40"; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0;
+    });
+    if (still || C.state !== "done" || !C.hand) return;
+    this.cells.forEach((c, i) => {
+      if (C.hand.used.includes(i)) {
+        rrPath(c.x - 3, c.y - 3, c.w + 6, c.h + 6, 8); ctx.lineWidth = 3.5; ctx.strokeStyle = "#ffd34d";
+        ctx.shadowColor = "#ffd34d"; ctx.shadowBlur = 10 + Math.sin(t * 7) * 5; ctx.stroke(); ctx.shadowBlur = 0;
+      } else { rrPath(c.x, c.y, c.w, c.h, 6); ctx.fillStyle = "rgba(0,20,10,0.5)"; ctx.fill(); }
+    });
+    const r = ptRow(C.hand.id);
+    rrPath(r.x, r.y, r.w, r.h + 1, 4);
+    ctx.fillStyle = `rgba(255,211,77,${0.25 + 0.15 * Math.sin(t * 8)})`; ctx.fill();
+    ctx.strokeStyle = "#ffd34d"; ctx.lineWidth = 1.5; ctx.stroke();
+  },
+  onReveal(i) { sfx("reveal", 0.85 + C.data.cards[i][0] * 0.03); afterReveal(); },
+  complete() {
+    C.hand = pokerHand(C.data.cards);
+    const h = HANDS.find(x => x.id === C.hand.id);
+    finishCard(h.pay, `${h.name.toUpperCase()} · ${fmt(h.pay)}`);
+  },
+};
+
+// ---- ticket 3: Landmine (military push-your-luck: 12 tiles, 1 mine)
+const LM_VALUES = [[1, 35], [2, 28], [3, 15], [5, 12], [10, 6], [20, 2.5], [50, 1], [100, 0.4], [500, 0.1]];
+const LM_MAX = 1000;
+const LM_BTN = { x: 10, y: 128, w: 158, h: 50 };
+const lmSafe = () => C.data.values.reduce((n, v, i) => n + (C.revealed[i] && !C.auto[i] && i !== C.data.bomb ? 1 : 0), 0);
+const lmPot = () => C.revealed[C.data.bomb] && !C.auto[C.data.bomb] ? 0 : Math.min(LM_MAX,C.data.values.reduce((a, v, i) => a + (C.revealed[i] && !C.auto[i] && i !== C.data.bomb ? v : 0), 0));
+const LANDMINE = {
+  id: "landmine", name: "Landmine", price: 10, theme: "military", manual: true, hideUnder: true,
+  blurb: "12 tiles, 1 mine. Cash out any time", top: 1000, dust: "#9aa38a",
+  cells: Array.from({ length: 12 }, (_, i) => ({ x: -168 + (i % 4) * 86, y: -112 + Math.floor(i / 4) * 78, w: 78, h: 70 })),
+  generate() {
+    const bomb = Math.floor(Math.random() * 12);
+    return { bomb, values: Array.from({ length: 12 }, (_, i) => i === bomb ? 0 : LM_VALUES[weightedIndex(LM_VALUES.map(v => v[1]))][0]) };
+  },
+  body() {
+    const X = -CW / 2, Y = -CH / 2, rnd = seeded(1944);
+    ctx.save(); rrPath(X, Y, CW, CH, 8); ctx.clip();
+    ctx.fillStyle = "#4b5320"; ctx.fillRect(X, Y, CW, CH);
+    const camo = ["#6b7436", "#2f3518", "#8a7d55", "#3d4422", "#5a6130"];
+    for (let k = 0; k < 90; k++) {
+      ctx.fillStyle = camo[k % camo.length];
+      const bx = X + rnd() * CW, by = Y + rnd() * CH;
+      ctx.beginPath();
+      for (let s = 0; s < 4; s++) ctx.ellipse(bx + (rnd() - 0.5) * 30, by + (rnd() - 0.5) * 20, 10 + rnd() * 22, 6 + rnd() * 12, rnd() * 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let k = 0; k < 2500; k++) { ctx.fillStyle = rnd() > 0.5 ? "rgba(255,255,230,0.06)" : "rgba(0,0,0,0.1)"; ctx.fillRect(X + rnd() * CW, Y + rnd() * CH, 1.2, 1.2); }
+    ctx.restore();
+    // steel frame with rivets
+    rrPath(X + 6, Y + 6, CW - 12, CH - 12, 6); ctx.lineWidth = 12; ctx.strokeStyle = grad(X, Y, X + CW, Y + CH, GUNMETAL); ctx.stroke();
+    rrPath(X + 0.5, Y + 0.5, CW - 1, CH - 1, 8); ctx.lineWidth = 1.5; ctx.strokeStyle = "#111"; ctx.stroke();
+    rrPath(X + 12.5, Y + 12.5, CW - 25, CH - 25, 4); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.stroke();
+    for (let px = X + 16; px <= X + CW - 16; px += 32) { rivet(px, Y + 6); rivet(px, Y + CH - 6); }
+    for (let py = Y + 38; py <= Y + CH - 38; py += 32) { rivet(X + 6, py); rivet(X + CW - 6, py); }
+    hazard(X + 13, Y + 14, CW - 26, 14);
+    hazard(X + 13, Y + CH - 28, CW - 26, 14);
+    // stencilled title with overspray
+    label("LANDMINE", -8, -165, { size: 56, font: STENCIL, spacing: 3, fill: "#d9c99a", stroke: "#1b1f0c", sw: 6,
+      shadow: [3, 4, "rgba(0,0,0,0.55)"] });
+    ctx.save(); ctx.globalAlpha = 0.35;
+    for (let k = 0; k < 260; k++) { ctx.fillStyle = rnd() > 0.5 ? "#1b1f0c" : "#4b5320"; ctx.fillRect(-150 + rnd() * 300, -212 + rnd() * 52, 1.5, 1.5); }
+    ctx.restore();
+    // "CLASSIFIED" rubber stamp
+    ctx.save(); ctx.translate(146, -168); ctx.rotate(0.28); ctx.scale(0.78, 0.78); ctx.globalAlpha = 0.85;
+    rrPath(-46, -12, 92, 24, 3); ctx.strokeStyle = "#d4161b"; ctx.lineWidth = 2.5; ctx.stroke();
+    rrPath(-42, -8.5, 84, 17, 2); ctx.lineWidth = 0.8; ctx.stroke();
+    label("CLASSIFIED", 0, 5, { size: 12, font: STENCIL, fill: "#d4161b", spacing: 1.5 });
+    ctx.restore();
+    // masking-tape subtitle
+    ctx.save(); ctx.translate(0, -141); ctx.rotate(-0.015);
+    ctx.fillStyle = "rgba(233,220,170,0.95)";
+    ctx.beginPath(); ctx.moveTo(-160, -10);
+    for (let k = 0; k <= 8; k++) ctx.lineTo(-160 + (k % 2) * 3, -10 + k * 2.5);
+    for (let k = 0; k <= 8; k++) ctx.lineTo(160 - (k % 2) * 3, 10 - k * 2.5);
+    ctx.closePath(); ctx.fill();
+    label("12 TILES · 1 MINE · CASH OUT ANY TIME", 0, 4, { size: 11, font: STENCIL, fill: "#2b2b1a", spacing: 1.2 });
+    ctx.restore();
+    // armoured grid plate
+    rrPath(-176, -120, 352, 240, 6); ctx.fillStyle = grad(0, -120, 0, 120, ["#2b2f32", "#16191b"]); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#0c0e0f"; ctx.stroke();
+    rivet(-170, -114, 3); rivet(170, -114, 3); rivet(-170, 114, 3); rivet(170, 114, 3);
+    // payout readout housing
+    rrPath(-168, 128, 168, 50, 6); ctx.fillStyle = grad(0, 128, 0, 178, GUNMETAL); ctx.fill(); ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.stroke();
+    rrPath(-162, 134, 156, 38, 3); ctx.fillStyle = "#140c02"; ctx.fill();
+    // cash-out button housing (hazard ring)
+    ctx.save(); rrPath(LM_BTN.x - 4, LM_BTN.y - 4, LM_BTN.w + 8, LM_BTN.h + 8, 10); ctx.clip();
+    hazard(LM_BTN.x - 4, LM_BTN.y - 4, LM_BTN.w + 8, LM_BTN.h + 8); ctx.restore();
+    rrPath(LM_BTN.x - 4, LM_BTN.y - 4, LM_BTN.w + 8, LM_BTN.h + 8, 10); ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.stroke();
+    // footer: dog tag, top prize, barcode
+    ctx.save(); ctx.translate(-128, 205); ctx.rotate(-0.12);
+    ctx.strokeStyle = "#b9c0c4"; ctx.lineWidth = 1.5; ctx.setLineDash([2, 1.5]);
+    ctx.beginPath(); ctx.moveTo(-30, -6); ctx.quadraticCurveTo(-46, -40, -10, -34); ctx.stroke(); ctx.setLineDash([]);
+    rrPath(-30, -16, 62, 34, 12); ctx.fillStyle = grad(-30, -16, 32, 18, SILVER); ctx.fill(); ctx.strokeStyle = "#555"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(-22, 0, 3, 0, Math.PI * 2); ctx.fillStyle = "#2a2e30"; ctx.fill();
+    label("PRICE", 6, -3, { size: 7, font: "Courier New, monospace", weight: "bold", fill: "#333" });
+    label("$10", 6, 12, { size: 15, font: "Courier New, monospace", weight: "bold", fill: "#222", shadow: [0.6, 0.6, "rgba(255,255,255,0.8)"] });
+    ctx.restore();
+    label("WIN UP TO", 40, 196, { size: 10, font: STENCIL, fill: "#d9c99a", spacing: 2 });
+    label("$1,000", 40, 220, { size: 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
+    label("UNIT LM-" + String(1187).padStart(5, "0"), 140, 192, { size: 7, font: "Courier New, monospace", fill: "#d9c99a" });
+    barcode(108, 198, 64, 12, 19);
+  },
+  foil(c, i) {
+    foilPanel(c, ["#5b6266", "#a7b0b4", "#e8edef", "#8a9398", "#5b6266"], (c2) => {
+      // raised diamond tread plate
+      for (let gy = c2.y + 5, row = 0; gy < c2.y + c2.h; gy += 9, row++) for (let gx = c2.x + 5 + (row % 2) * 6; gx < c2.x + c2.w; gx += 12) {
+        const a = ((row + Math.round(gx / 12)) % 2 ? 0.7 : -0.7);
+        ctx.save(); ctx.translate(gx, gy); ctx.rotate(a);
+        ctx.beginPath(); ctx.ellipse(0.6, 0.6, 4.2, 1.3, 0, 0, Math.PI * 2); ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 1.3, 0, 0, Math.PI * 2); ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fill();
+        ctx.restore();
+      }
+      label(String(i + 1).padStart(2, "0"), c2.x + c2.w - 5, c2.y + 12, { size: 8, font: "Courier New, monospace", weight: "bold", align: "right", fill: "rgba(30,30,30,0.6)" });
+    }, 90 + i, 4);
+  },
+  cell(i, c) {
+    const p = C.pop[i];
+    ctx.save();
+    ctx.translate(c.x + c.w / 2, c.y + c.h / 2); ctx.scale(p, p); ctx.translate(-c.w / 2, -c.h / 2);
+    if (!C.revealed[i]) {
+      rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = grad(0, 0, 0, c.h, ["#3a3f42", "#25292b"]); ctx.fill();
+      label("?", c.w / 2, c.h / 2 + 13, { size: 36, font: STENCIL, fill: "#4f565a" });
+    } else if (i === C.data.bomb) {
+      rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = rgrad(c.w / 2, c.h / 2, 4, 60, ["#ff6a00", "#b00000", "#2a0000"]); ctx.fill();
+      const mx = c.w / 2, my = c.h / 2 + 6;
+      ctx.beginPath(); ctx.ellipse(mx, my + 8, 28, 9, 0, 0, Math.PI * 2); ctx.fillStyle = "#1a1d1e"; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(mx, my + 2, 26, 15, 0, Math.PI, 0); ctx.lineTo(mx + 26, my + 8); ctx.ellipse(mx, my + 8, 26, 8, 0, 0, Math.PI); ctx.closePath();
+      ctx.fillStyle = grad(mx - 26, my - 14, mx + 26, my + 14, ["#6b7436", "#3d4422", "#1c2010"]); ctx.fill();
+      for (let k = -2; k <= 2; k++) { ctx.fillStyle = "#c3cacd"; ctx.fillRect(mx + k * 7 - 1, my - 20 + Math.abs(k) * 3, 2, 8); }
+      ctx.beginPath(); ctx.arc(mx, my - 8, 3, 0, Math.PI * 2); ctx.fillStyle = Math.sin(t * 14) > 0 ? "#ff2a2a" : "#550000"; ctx.fill();
+      label("BOOM", mx, 15, { size: 13, font: STENCIL, fill: "#ffe600", stroke: "#000", sw: 3, spacing: 1.5 });
+    } else {
+      const v = C.data.values[i], big = v >= 50;
+      rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = grad(0, 0, 0, c.h, big ? ["#8a7d35", "#5a4f18"] : ["#6b7436", "#3f4620"]); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1;
+      for (let s = 1; s < 4; s++) { ctx.beginPath(); ctx.moveTo(4, s * c.h / 4); ctx.lineTo(c.w - 4, s * c.h / 4); ctx.stroke(); }
+      ctx.strokeStyle = "rgba(255,255,220,0.15)"; ctx.strokeRect(3.5, 3.5, c.w - 7, c.h - 7);
+      if (big) { starPath(c.w / 2, 20, 12, 5); ctx.fillStyle = grad(c.w / 2 - 12, 8, c.w / 2 + 12, 32, GOLD); ctx.fill(); ctx.strokeStyle = "#3a2200"; ctx.lineWidth = 0.8; ctx.stroke(); }
+      label(fmt(v), c.w / 2, big ? 56 : 46, { size: v >= 100 ? 22 : 26, font: STENCIL, fill: big ? "#ffe27a" : "#e6dcb0", stroke: "#1b1f0c", sw: 3.5, spacing: 1 });
+      if (!big) label("SAFE", c.w / 2, 62, { size: 8, font: STENCIL, fill: "rgba(230,220,176,0.6)", spacing: 2 });
+    }
+    if (C.auto[i]) { rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = "rgba(10,12,8,0.55)"; ctx.fill(); }
+    ctx.restore();
+  },
+  top(still) {
+    const pot = still ? 0 : lmPot(), safe = still ? 0 : lmSafe();
+    label("PAYOUT", -156, 146, { size: 9, font: STENCIL, align: "left", fill: "#a06a14", spacing: 1.5 });
+    label(`SAFE ${safe}/11`, -12, 146, { size: 9, font: STENCIL, align: "right", fill: "#a06a14", spacing: 1 });
+    label(fmt(pot).padStart(6, " "), -14, 169, { size: 28, font: 'VT323, "Lucida Console", monospace', align: "right", fill: "#ffb020", glow: ["#ff8a00", 8] });
+    const live = !still && C.state === "scratching" && pot > 0;
+    const b = LM_BTN, dy = C.press * 3;
+    rrPath(b.x + 2, b.y + 4, b.w, b.h, 8); ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fill();
+    rrPath(b.x, b.y + dy, b.w, b.h - 1, 8);
+    ctx.fillStyle = live ? grad(0, b.y, 0, b.y + b.h, ["#ff6a6a", "#d4161b", "#7a0006"]) : grad(0, b.y, 0, b.y + b.h, ["#8a5a5a", "#5a2a2a", "#3a1a1a"]);
+    ctx.fill(); ctx.strokeStyle = "#2a0000"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.save(); rrPath(b.x, b.y + dy, b.w, b.h - 1, 8); ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(b.x, b.y + dy, b.w, b.h * 0.42); ctx.restore();
+    label("CASH OUT", b.x + b.w / 2, b.y + 26 + dy, { size: 20, font: STENCIL, fill: live ? "#fff" : "rgba(255,255,255,0.4)", stroke: live ? "#4a0000" : null, sw: 3, spacing: 2 });
+    label(live ? `TAKE ${fmt(pot)}` : still ? "" : C.state === "scratching" ? "SCRATCH A TILE FIRST" : "", b.x + b.w / 2, b.y + 41 + dy, { size: 8, font: STENCIL, fill: "rgba(255,255,255,0.75)", spacing: 1 });
+  },
+  press(p) {
+    const b = LM_BTN;
+    if (p.x < b.x || p.x > b.x + b.w || p.y < b.y || p.y > b.y + b.h) return false;
+    if (C.state === "scratching" && lmPot() > 0) {
+      const pot = lmPot();
+      C.state = "resolving";
+      sfx("thump", 1.6);
+      C.press = 1; tw(C, { press: 0 }, 0.3);
+      revealRest();
+      wait(0.45).then(() => finishCard(pot, `CASHED OUT · ${fmt(pot)}`));
+    }
+    return true;
+  },
+  onReveal(i) {
+    if (i === C.data.bomb) {
+      C.state = "resolving";
+      const c = this.cells[i], cc = cardCenter();
+      const sx = cc.x + (c.x + c.w / 2 + C.ox) * S, sy = cc.y + (c.y + c.h / 2) * S;
+      emit(sx, sy, 70, { vmin: 150 * S, vmax: 650 * S, up: 120 * S, life: 1, smin: 4 * S, smax: 12 * S, color: "#ff7a00", gravity: 700 * S, damp: 1.2 });
+      emit(sx, sy, 40, { vmin: 80 * S, vmax: 300 * S, up: 200 * S, life: 1.6, smin: 8 * S, smax: 18 * S, color: "#3a3a3a", gravity: -60 * S, damp: 2 });
+      emit(sx, sy, 25, { vmin: 100 * S, vmax: 400 * S, up: 0, life: 0.6, smin: 3 * S, smax: 7 * S, color: "#ffe600", gravity: 300 * S });
+      sfx("burst", 0.6); sfx("thump", 0.7); sfx("burst", 0.4, 0.08);
+      C.shake = 1; tw(C, { shake: 0 }, 0.8);
+      wait(0.6).then(() => { revealRest(); return wait(0.3); }).then(() => finishCard(0, "BOOM! YOU HIT THE MINE"));
+      return;
+    }
+    sfx("reveal", 0.8 + LM_VALUES.findIndex(v => v[0] === C.data.values[i]) * 0.1);
+    if (lmSafe() >= 11) {
+      const pot = lmPot();
+      C.state = "resolving";
+      wait(0.4).then(() => { revealRest(); finishCard(pot, `FULL CLEAR! ${fmt(pot)}`); });
+    }
+  },
+};
+
+const TICKETS = { rule3: RULE3, hold: HOLD, landmine: LANDMINE };
+const TICKET_ORDER = ["rule3", "hold", "landmine"];
+const priceText = p => p ? fmt(p) : "FREE";
+
+// ---- cached printed art + thumbnails for the machine
+function cacheTicketArt(T) {
+  const c = document.createElement("canvas");
+  c.width = CW * ART; c.height = CH * ART;
+  const g = c.getContext("2d");
+  g.setTransform(ART, 0, 0, ART, CW / 2 * ART, CH / 2 * ART);
+  withCtx(g, () => {
+    T.body();
+    // perforated tear-off edges
+    g.globalCompositeOperation = "destination-out";
+    for (let x = -CW / 2 + 8; x < CW / 2; x += 11) for (const y of [-CH / 2, CH / 2]) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+    g.globalCompositeOperation = "source-over";
+  });
+  T.art = c;
+}
+function ticketThumb(T) {
+  const k = 0.6, c = document.createElement("canvas");
+  c.width = CW * k; c.height = CH * k;
+  const g = c.getContext("2d");
+  g.drawImage(T.art, 0, 0, c.width, c.height);
+  g.setTransform(k, 0, 0, k, CW / 2 * k, CH / 2 * k);
+  withCtx(g, () => { T.cells.forEach((cell, i) => T.foil(cell, i)); if (T.top) T.top(true); });
+  return c.toDataURL("image/png");
+}
+
+// ---- the ticket being scratched
+const foil = document.createElement("canvas");
+foil.width = CW * ART; foil.height = CH * ART;
+const fctx = foil.getContext("2d");
+const mask = new Uint8Array(MW * MH), cellOf = new Int16Array(MW * MH);
+let cellTotal = [];
+const C = {
+  type: null, T: null, data: null, state: "none", revealed: [], auto: [], cleared: [], pop: [],
+  ox: 0, rot: 0, shake: 0, press: 0, resultA: 0, last: null, soundCd: 0, bonus: 0, win: 0, title: "", hand: null,
+};
+const cardCenter = () => ({ x: W / 2, y: H / 2 });
+
+function setupCard(cur) {
+  const T = TICKETS[cur.type];
+  Object.assign(C, { type: cur.type, T, data: cur.data, resultA: 0, last: null, win: 0, bonus: 0, title: "", hand: null, shake: 0, press: 0 });
+  const n = T.cells.length;
+  C.revealed = Array(n).fill(false); C.auto = Array(n).fill(false); C.cleared = Array(n).fill(0); C.pop = Array(n).fill(1);
+  mask.fill(0); cellOf.fill(-1); cellTotal = Array(n).fill(0);
+  T.cells.forEach((c, i) => {
+    const x0 = Math.round((c.x + CW / 2) / PIX), x1 = Math.round((c.x + c.w + CW / 2) / PIX);
+    const y0 = Math.round((c.y + CH / 2) / PIX), y1 = Math.round((c.y + c.h + CH / 2) / PIX);
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = y * MW + x; mask[k] = 1; cellOf[k] = i; cellTotal[i]++; }
+  });
+  fctx.setTransform(1, 0, 0, 1, 0, 0);
+  fctx.globalCompositeOperation = "source-over";
+  fctx.clearRect(0, 0, foil.width, foil.height);
+  fctx.setTransform(ART, 0, 0, ART, CW / 2 * ART, CH / 2 * ART);
+  withCtx(fctx, () => T.cells.forEach((c, i) => T.foil(c, i)));
+  for (const i of cur.revealed) revealCell(i, true);
+}
+
+async function dealCard() {
+  setupCard(save.current);
+  syncScratchView();
   C.state = "sliding";
   C.ox = 800; C.rot = 0.15;
   sfx("slide");
   await tw(C, { ox: 0, rot: 0 }, 0.45, E.outBack);
-  C.state = "scratching";
+  if (C.state === "sliding") C.state = "scratching";
 }
 
-async function nextCard() {
+// Take a printed ticket out of the tray and start scratching it.
+function startTicket(type) {
+  const i = save.tickets.indexOf(type);
+  if (i < 0) return;
+  save.tickets.splice(i, 1);
+  save.current = { type, data: TICKETS[type].generate(), revealed: [] };
+  persist();
+  showCardView();
+  dealCard();
+}
+
+async function advance() {
+  if (C.state !== "done") return;
   C.state = "sliding";
   await tw(C, { ox: -900, rot: -0.2 }, 0.3, E.inQuad);
-  newCard();
+  const next = save.tickets.includes(C.type) ? C.type : save.tickets[0];
+  C.type = null; C.state = "none";
+  if (next) startTicket(next);
+  else showMachine();
 }
 
-function scratchAt(px, py) {
-  const cx = Math.floor((px - GX) / PIX), cy = Math.floor((py - GY) / PIX);
-  const d = foilData.data;
+function clearMask(px, py) {
+  const cx = (px + CW / 2) / PIX, cy = (py + CH / 2) / PIX, r = BRUSH / PIX;
   let hit = false;
-  for (let dy = -BRUSH; dy <= BRUSH; dy++) for (let dx = -BRUSH; dx <= BRUSH; dx++) {
-    if (dx * dx + dy * dy > BRUSH * BRUSH) continue;
-    const x = cx + dx, y = cy + dy;
-    if (x < 0 || y < 0 || x >= FOIL || y >= FOIL) continue;
-    const i = (y * FOIL + x) * 4 + 3;
-    if (d[i] > 0) {
-      d[i] = 0;
-      C.cleared[Math.floor(y / CELL_PX) * GRID + Math.floor(x / CELL_PX)]++;
-      hit = true;
+  for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(MH - 1, Math.ceil(cy + r)); y++) {
+    for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(MW - 1, Math.ceil(cx + r)); x++) {
+      if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 > r * r) continue;
+      const k = y * MW + x;
+      if (mask[k]) { mask[k] = 0; C.cleared[cellOf[k]]++; hit = true; }
     }
   }
-  if (hit) foilDirty = true;
   return hit;
 }
 
 function scratchTo(p) {
   if (C.state !== "scratching") return;
-  let hit = false;
-  if (!C.last) hit = scratchAt(p.x, p.y);
-  else {
-    const dist = Math.hypot(p.x - C.last.x, p.y - C.last.y);
-    const steps = Math.max(1, Math.floor(dist / (BRUSH * PIX * 0.5)));
-    for (let i = 1; i <= steps; i++) {
-      const k = i / steps;
-      if (scratchAt(C.last.x + (p.x - C.last.x) * k, C.last.y + (p.y - C.last.y) * k)) hit = true;
-    }
+  const from = C.last || p;
+  // wear the foil away along the stroke, with a ragged edge
+  fctx.globalCompositeOperation = "destination-out";
+  fctx.lineCap = "round"; fctx.lineJoin = "round"; fctx.lineWidth = BRUSH * 2; fctx.strokeStyle = fctx.fillStyle = "#000";
+  fctx.beginPath(); fctx.moveTo(from.x, from.y); fctx.lineTo(p.x + 0.01, p.y); fctx.stroke();
+  for (let k = 0; k < 5; k++) {
+    const a = Math.random() * Math.PI * 2, r = BRUSH * rand(0.85, 1.2);
+    fctx.beginPath(); fctx.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, rand(1, 3.2), 0, Math.PI * 2); fctx.fill();
   }
+  fctx.globalCompositeOperation = "source-over";
+  let hit = false;
+  const steps = Math.max(1, Math.ceil(Math.hypot(p.x - from.x, p.y - from.y) / (PIX * 1.5)));
+  for (let s = 0; s <= steps; s++) if (clearMask(from.x + (p.x - from.x) * s / steps, from.y + (p.y - from.y) * s / steps)) hit = true;
   C.last = p;
   if (!hit) return;
   const cc = cardCenter();
   emit(cc.x + (p.x + C.ox) * S, cc.y + p.y * S, 3,
-    { vmin: 60 * S, vmax: 180 * S, up: 80 * S, life: 0.6, smin: 3 * S, smax: 6 * S, color: "#c9ccd4", gravity: 700 * S });
+    { vmin: 60 * S, vmax: 180 * S, up: 80 * S, life: 0.6, smin: 2 * S, smax: 5 * S, color: C.T.dust, gravity: 700 * S });
   if (C.soundCd <= 0) { sfx("scratch", rand(0.8, 1.4)); C.soundCd = 0.05; }
-  for (let i = 0; i < 9; i++) if (!C.revealed[i] && C.cleared[i] > CELL_PX * CELL_PX * 0.5) revealCell(i);
+  for (let i = 0; i < C.revealed.length; i++) {
+    if (!C.revealed[i] && C.cleared[i] > cellTotal[i] * 0.5) {
+      revealCell(i);
+      if (C.state !== "scratching") break;
+    }
+  }
 }
 
-function revealCell(i) {
+function revealCell(i, silent = false, auto = false) {
+  if (C.revealed[i]) return;
   C.revealed[i] = true;
-  const ox = (i % GRID) * CELL_PX, oy = Math.floor(i / GRID) * CELL_PX, d = foilData.data;
-  for (let y = 0; y < CELL_PX; y++) for (let x = 0; x < CELL_PX; x++) d[((oy + y) * FOIL + ox + x) * 4 + 3] = 0;
-  foilDirty = true;
-  C.pop[i] = 1.45;
+  C.auto[i] = auto;
+  const c = C.T.cells[i];
+  fctx.clearRect(c.x - 2, c.y - 2, c.w + 4, c.h + 4);
+  for (let k = 0; k < mask.length; k++) if (cellOf[k] === i) mask[k] = 0;
+  if (silent) return;
+  C.pop[i] = auto ? 1.12 : 1.35;
   tw(C.pop, { [i]: 1 }, 0.3, E.outBack);
-  sfx("reveal", 0.8 + VALUES.indexOf(C.cells[i]) * 0.12);
-  if (!C.revealed.includes(false)) {
+  if (auto) return;
+  if (save.current) { save.current.revealed.push(i); persist(); }
+  C.T.onReveal(i);
+}
+// Uncover whatever is left (dimmed) once a ticket is decided.
+function revealRest() { C.revealed.forEach((r, i) => { if (!r) revealCell(i, false, true); }); }
+function afterReveal() {
+  if (C.state === "scratching" && !C.revealed.includes(false)) {
     C.state = "resolving";
-    wait(0.3).then(finishCard);
+    wait(0.3).then(() => C.T.complete());
   }
 }
 
-async function finishCard() {
+async function finishCard(win, title) {
   C.state = "done";
-  C.bonus = cardBonus();
-  const payout = C.win + C.bonus;
-  tw(C, { resultA: 1 }, 0.25);
-  addCoins(payout);
-  if (C.win > 0) {
-    const tier = VALUES.indexOf(C.win), cc = cardCenter();
-    emit(cc.x, cc.y + 12 * S, 20 + tier * 30,
-      { vmin: 200 * S, vmax: 550 * S, up: 150 * S, life: 1.2, smin: 4 * S, smax: 10 * S, color: "#ffe600", gravity: 800 * S, damp: 1.5 });
-    for (let n = 0; n <= tier; n++) sfx("chime", NOTES[n], n * 0.08);
-    // little celebratory wiggle (stops if the player already moved on to the next card)
-    await tw(C, { rot: 0.06 }, 0.06);
-    if (C.state !== "done") return;
-    await tw(C, { rot: -0.05 }, 0.08);
-    if (C.state !== "done") return;
-    await tw(C, { rot: 0 }, 0.25, E.outElastic);
-  } else {
-    sfx("lose");
-  }
+  save.current = null;
+  C.win = win; C.title = title; C.bonus = C.T.price > 0 ? cardBonus() : 0; // free tickets don't pay the card bonus
+  addCoins(win + C.bonus);
+  tw(C, { resultA: 1 }, 0.3);
+  if (win <= 0) { sfx("lose"); return; }
+  const ratio = win / Math.max(C.T.price, 5); // free tickets celebrate like a $5 one
+  const tier = ratio >= 40 ? 5 : ratio >= 10 ? 4 : ratio >= 4 ? 3 : ratio >= 1.5 ? 2 : ratio >= 1 ? 1 : 0;
+  const cc = cardCenter();
+  emit(cc.x, cc.y + 40 * S, 12 + tier * 35,
+    { vmin: 200 * S, vmax: (500 + tier * 80) * S, up: 150 * S, life: 1.2 + tier * 0.15, smin: 4 * S, smax: 10 * S, color: "#ffe600", gravity: 800 * S, damp: 1.5 });
+  if (tier >= 3) emit(cc.x, cc.y + 40 * S, tier * 25, { vmin: 150 * S, vmax: 600 * S, up: 250 * S, life: 1.6, smin: 3 * S, smax: 8 * S, color: "#ff5ad8", gravity: 600 * S, damp: 1.2 });
+  for (let n = 0; n <= tier + 1; n++) sfx("chime", NOTES[Math.min(n, NOTES.length - 1)], n * 0.08);
+  await tw(C, { rot: 0.05 }, 0.06);
+  if (C.state !== "done") return;
+  await tw(C, { rot: -0.04 }, 0.08);
+  if (C.state !== "done") return;
+  await tw(C, { rot: 0 }, 0.25, E.outElastic);
 }
 
 // Bevelled rectangle, drawn on the canvas to match the window chrome
@@ -1203,64 +2247,46 @@ function bevelRect(x, y, w, h, face, sunken = false, size = 3) {
 }
 
 function drawCard() {
-  const cc = cardCenter();
+  if (!C.T) return;
+  const T = C.T, cc = cardCenter();
   ctx.save();
   ctx.translate(cc.x, cc.y);
   ctx.scale(S, S);
-  ctx.translate(C.ox, 0);
+  ctx.translate(C.ox + (C.shake ? rand(-1, 1) * C.shake * 10 : 0), C.shake ? rand(-1, 1) * C.shake * 8 : 0);
   ctx.rotate(C.rot);
-
-  // drop shadow + ticket body
-  ctx.fillStyle = "rgba(0,0,0,0.6)";
-  ctx.fillRect(-182, -205, 380, 470);
-  bevelRect(-190, -215, 380, 470, "#1d3fbf", false, 4);
-  // checker band behind the title
-  for (let i = 0; i < 19; i++) {
-    ctx.fillStyle = i % 2 ? "#ffe600" : "#e8001c";
-    ctx.fillRect(-178 + i * (356 / 19), -204, 356 / 19 + 0.5, 10);
-  }
-  ctx.strokeStyle = "#ffe600";
-  ctx.setLineDash([6, 4]);
-  ctx.lineWidth = 2;
-  ctx.strokeRect(-178, -190, 356, 432);
-  ctx.setLineDash([]);
-  text("SCRATCH & WIN", 0, -164, 32, "#ffe600", 7);
-
-  bevelRect(GX - 6, GY - 6, CELL * GRID + 12, CELL * GRID + 12, "#0a1a5c", true, 3);
-  for (let i = 0; i < 9; i++) {
-    const x = GX + (i % GRID) * CELL + 3, y = GY + Math.floor(i / GRID) * CELL + 3, s = CELL - 6;
-    bevelRect(x, y, s, s, "#f4f1e6", false, 2);
-    if (C.state === "done" && C.winCells.includes(i)) {
-      ctx.strokeStyle = `rgba(255,0,${Math.round(128 + 127 * Math.sin(t * 8))},1)`;
-      ctx.lineWidth = 5;
-      ctx.strokeRect(x - 2, y - 2, s + 4, s + 4);
-    }
-    const v = C.cells[i], col = VALUE_COLORS[v], pop = C.pop[i], mx = x + s / 2, my = y + s / 2;
-    ctx.fillStyle = "#000";
-    ctx.beginPath(); ctx.arc(mx + 2, my + 2, 36 * pop, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(mx, my, 34 * pop, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = shade(col, -0.45); ctx.lineWidth = 3; ctx.stroke();
-    const fs = 25 * pop;
-    text(String(v), mx, my + fs * 0.36, fs, "#ffffff", 5);
-  }
-
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(foil, GX, GY, CELL * GRID, CELL * GRID);
-  ctx.imageSmoothingEnabled = true;
-
-  if (C.state === "done") {
-    const won = C.win > 0;
-    ctx.globalAlpha = C.resultA;
-    text(won ? `WINNER! ${C.win} COINS` : "NO MATCH", 0, 212, 28, won ? "#ffe600" : "#d8e2ff", 7);
-    text(`+${C.bonus} card bonus  ·  click for next card`, 0, 236, 14, "#ffffff", 4);
-    ctx.globalAlpha = 1;
-  } else {
-    text("MATCH 3 TO WIN!", 0, 208, 22, "#ffffff", 6);
-    text(`Card bonus: +${cardBonus()} coins`, 0, 232, 14, "#bcd0ff", 4);
-  }
+  // soft drop shadow
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.75)"; ctx.shadowBlur = 24; ctx.shadowOffsetX = 8; ctx.shadowOffsetY = 12;
+  rrPath(-CW / 2 + 4, -CH / 2 + 4, CW - 8, CH - 8, 12); ctx.fillStyle = "#000"; ctx.fill();
+  ctx.restore();
+  ctx.drawImage(T.art, -CW / 2, -CH / 2, CW, CH);
+  T.cells.forEach((c, i) => {
+    if (T.hideUnder && !C.revealed[i] && C.cleared[i] === 0) return; // still fully covered
+    T.cell(i, c);
+  });
+  ctx.drawImage(foil, -CW / 2, -CH / 2, CW, CH);
+  if (T.top) T.top(false);
+  if (C.state === "done") drawResult();
   ctx.restore();
 }
+
+function drawResult() {
+  const a = C.resultA, y = 168, won = C.win > 0;
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.translate(0, (1 - a) * 24);
+  rrPath(-188, y, 376, 68, 10);
+  ctx.fillStyle = "rgba(8,6,18,0.9)"; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = grad(-188, y, 188, y + 68, won ? GOLD : SILVER); ctx.stroke();
+  label(C.title, 0, y + 31, { size: C.title.length > 22 ? 20 : 24, font: DISPLAY, fill: won ? "#ffe600" : "#d8e2ff", stroke: "#000", sw: 5 });
+  const next = save.tickets.length ? "click for your next ticket" : "click to go back to the machine";
+  label(`${C.bonus ? `+${fmt(C.bonus)} card bonus  ·  ` : ""}${next}`, 0, y + 54, { size: 12, font: "Verdana, Tahoma, sans-serif", weight: "bold", fill: "#ffffff" });
+  ctx.restore();
+}
+
+TICKET_ORDER.forEach(id => cacheTicketArt(TICKETS[id]));
+const THUMBS = {};
+TICKET_ORDER.forEach(id => THUMBS[id] = ticketThumb(TICKETS[id]));
 
 // ============================================================ box opener
 const BOX_BODY = "#e0574f", BOX_DARK = "#a83a35", RIBBON = "#ffd34d";
@@ -1354,7 +2380,7 @@ async function openBox() {
 const M = { list: [], pop: [], shown: 0, skip: false, alpha: 1 };
 async function openMany(n) {
   if (B.state !== "idle") return;
-  n = Math.min(n, save.boxes.length);
+  n = Math.min(n, save.boxes.filter(id => id === save.boxes[0]).length); // only the type on screen
   if (n < 2) return openBox();
   const boxes = save.boxes.splice(0, n).map(boxById).filter(Boolean);
   const drops = boxes.map(rollDrop).filter(Boolean);
@@ -1413,7 +2439,7 @@ async function burstMulti(order) {
   B.revealTime = 0;
   const fresh = order.filter(x => x.isNew).length, ups = order.filter(x => x.levelUp).length;
   const coins = order.reduce((a, x) => a + x.sold, 0);
-  tip(`<b>${order.length} items!</b> ${fresh} new · ${ups} level-up${ups === 1 ? "" : "s"}${coins ? ` · +${coins} coins` : ""}`, 3500);
+  tip(`<b>${order.length} items!</b> ${fresh} new · ${ups} level-up${ups === 1 ? "" : "s"}${coins ? ` · +${fmt(coins)}` : ""}`, 3500);
   if (fresh || ups) popEl($bonus);
   if (coins) popEl($coins);
 }
@@ -1546,14 +2572,14 @@ function grantItem(item, ri) {
 function resultLine(res) {
   if (res.isNew) return { text: "NEW!", color: "#7dff8a" };
   if (res.levelUp) return { text: `LEVEL UP! Lv ${res.level}`, color: "#ffe600" };
-  if (res.sold) return { text: `MAX LEVEL · +${res.sold} coins`, color: "#ffd34d" };
+  if (res.sold) return { text: `MAX LEVEL · +${fmt(res.sold)}`, color: "#ffd34d" };
   return { text: `Lv ${res.level} · ${res.count}/${nextLevelAt(res.level)} copies`, color: "#cfc8e6" };
 }
 function resultTip(res) {
   const n = `<b>${esc(res.item.name)}</b>`;
   if (res.isNew) return `<b>New item: ${esc(res.item.name)}!</b> Card bonus +${res.bonus}.`;
   if (res.levelUp) return `${n} reached <b>Lv ${res.level}</b>! Card bonus +${res.bonus}.`;
-  if (res.sold) return `${n} is already max level. The extra sold for ${res.sold} coins.`;
+  if (res.sold) return `${n} is already max level. The extra sold for ${fmt(res.sold)}.`;
   return `${n}: ${res.count}/${nextLevelAt(res.level)} copies toward Lv ${res.level + 1}.`;
 }
 
@@ -1860,7 +2886,7 @@ function setupDebug() {
     $findView.innerHTML = `<span class="none">Nothing yet</span>`;
     $findCap.textContent = "Open a box to discover items.";
     if (mode === "collection") renderCollection();
-    tip("Collection cleared. Coins and boxes were kept.");
+    tip("Collection cleared. Cash, tickets and boxes were kept.");
   }));
   $("dbg-reset").addEventListener("click", e => armButton(e.currentTarget, () => {
     try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
@@ -1871,6 +2897,127 @@ function setupDebug() {
   renderDebugStats();
 }
 setupDebug();
+
+// ============================================================ ticket machine
+// The Scratch screen is either the machine (buy/print tickets, pick one from the
+// tray) or the card view (scratching the ticket you picked).
+const $machine = $("machine"), $bins = $("bins"), $payLcd = $("pay-lcd"), $print = $("print"), $credit = $("credit");
+const $tray = $("tray"), $papers = $("papers"), $slotLed = $("slot-led"), $toMachine = $("to-machine");
+let scratchView = save.current && TICKETS[save.current.type] ? "card" : "machine";
+if (scratchView === "machine") save.current = null;
+let selType = TICKET_ORDER[0], selQty = 1, printing = false, lastLcd = "";
+const trayHold = {}; // printed tickets still sliding out of the slot (not in the tray yet)
+
+$("mq-text").textContent = "★ INSTANT TICKETS ★ " + TICKET_ORDER.map(id => `${TICKETS[id].name.toUpperCase()} ${priceText(TICKETS[id].price)} · TOP PRIZE ${fmt(TICKETS[id].top)}`).join(" ★ ") + " ★ PLAY RESPONSIBLY ★ ";
+$bins.innerHTML = TICKET_ORDER.map((id, n) => {
+  const T = TICKETS[id];
+  return `<button type="button" class="mk bin" data-type="${id}" aria-pressed="${id === selType}" title="${esc(T.name)}: ${esc(T.blurb)}">
+    <span class="bin-win"><img src="${THUMBS[id]}" alt=""></span>
+    <span class="bin-name">${esc(T.name)}</span>
+    <span class="bin-row"><span class="bin-key">${n + 1}</span><span class="bin-price">${priceText(T.price)}</span></span>
+  </button>`;
+}).join("");
+function selectTicket(id) {
+  selType = id;
+  $bins.querySelectorAll(".bin").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.type === id)));
+}
+$bins.addEventListener("click", e => {
+  const b = e.target.closest(".bin");
+  if (!b) return;
+  initAudio(); sfx("click"); selectTicket(b.dataset.type);
+});
+$("qty").addEventListener("click", e => {
+  const b = e.target.closest("[data-qty]");
+  if (!b) return;
+  initAudio(); sfx("click");
+  selQty = +b.dataset.qty;
+  $("qty").querySelectorAll("[data-qty]").forEach(k => k.setAttribute("aria-pressed", String(k === b)));
+});
+
+function updateMachine() {
+  const T = TICKETS[selType], total = T.price * selQty, free = IS_DEV && DEBUG.infinite;
+  const can = free || save.coins >= total;
+  $print.disabled = printing || !can;
+  $credit.textContent = free ? "INF" : fmt(save.coins);
+  const html = `<b>${esc(T.name.toUpperCase())}</b><br>${T.price ? `${selQty} × ${fmt(T.price)} = ${fmt(total)}` : `${selQty} × FREE`}<br>` +
+    (printing ? "PRINTING…" : can ? "PRESS PRINT ▼" : `<span class="warn">NOT ENOUGH CASH</span>`);
+  if (html !== lastLcd) { $payLcd.innerHTML = html; lastLcd = html; }
+}
+
+function renderTray() {
+  const counts = {};
+  for (const id of save.tickets) counts[id] = (counts[id] || 0) + 1;
+  for (const id in trayHold) counts[id] = (counts[id] || 0) - trayHold[id];
+  const stack = (id, n, resume) => `<button type="button" class="mk stack${n > 1 ? " many" : ""}${resume ? " resume" : ""}" data-${resume ? "resume" : "stack"}="${id}"
+      title="${resume ? "Keep scratching your" : "Scratch a"} ${esc(TICKETS[id].name)} ticket">
+      <img src="${THUMBS[id]}" alt="${esc(TICKETS[id].name)}"><span class="n">${resume ? "▶" : "×" + n}</span>
+      <span class="go">${resume ? "RESUME ►" : "SCRATCH ►"}</span></button>`;
+  let html = save.current ? stack(save.current.type, 1, true) : "";
+  for (const id of TICKET_ORDER) if (counts[id] > 0) html += stack(id, counts[id], false);
+  $tray.innerHTML = html || `<span class="tray-empty">Your tickets print here. Pick one above, choose how many, then press PRINT.</span>`;
+}
+$tray.addEventListener("click", e => {
+  const b = e.target.closest(".stack");
+  if (!b) return;
+  initAudio(); sfx("click");
+  if (b.dataset.resume) return resumeTicket();
+  startTicket(b.dataset.stack);
+});
+
+async function printTickets() {
+  const T = TICKETS[selType], n = selQty, total = T.price * n, free = IS_DEV && DEBUG.infinite;
+  if (printing || (!free && save.coins < total)) return;
+  printing = true;
+  if (!free) save.coins -= total;
+  for (let k = 0; k < n; k++) save.tickets.push(T.id);
+  persist();
+  popEl($coins);
+  trayHold[T.id] = (trayHold[T.id] || 0) + n;
+  renderTray();
+  $slotLed.classList.add("on");
+  for (let k = 0; k < n; k++) {
+    const p = document.createElement("img");
+    p.className = "paper"; p.src = THUMBS[T.id]; p.alt = "";
+    $papers.appendChild(p);
+    for (let j = 0; j < 5; j++) sfx("tick", 0.55 + j * 0.04, j * 0.06);
+    sfx("slide", 1.6, 0.25);
+    setTimeout(() => { p.remove(); trayHold[T.id]--; renderTray(); }, 760);
+    await sleep(n > 5 ? 170 : 300);
+  }
+  await sleep(780);
+  $slotLed.classList.remove("on");
+  printing = false;
+  updateMachine();
+}
+$print.addEventListener("click", () => { initAudio(); sfx("click"); printTickets(); });
+
+function syncScratchView() {
+  $machine.hidden = !(mode === "scratch" && scratchView === "machine");
+  $toMachine.hidden = !(mode === "scratch" && scratchView === "card");
+  if (mode === "scratch") $strip.textContent = scratchView === "machine" ? "Ticket Machine" : (C.T ? C.T.name : "Scratch Ticket");
+}
+function showMachine() {
+  scratchView = "machine";
+  renderTray();
+  updateMachine();
+  syncScratchView();
+}
+function showCardView() {
+  scratchView = "card";
+  syncScratchView();
+}
+function resumeTicket() {
+  if (!save.current) return;
+  showCardView();
+  if (C.data !== save.current.data || C.state === "none") dealCard();
+  syncScratchView();
+}
+$toMachine.addEventListener("click", () => {
+  initAudio(); sfx("click"); $toMachine.blur();
+  if (C.state === "sliding" || C.state === "resolving") return;
+  if (C.state === "done") { C.state = "none"; C.type = null; C.T = null; }
+  showMachine();
+});
 
 // ============================================================ input
 const keys = { space: false };
@@ -1888,13 +3035,16 @@ canvas.addEventListener("pointerdown", e => {
   pointerDown = true;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   if (mode === "scratch") {
-    if (C.state === "done") { nextCard(); return; }
+    if (scratchView !== "card") return;
+    if (C.state === "done") { advance(); return; }
+    const p = cardPoint(localPoint(e));
+    if (C.T && C.T.press && C.T.press(p)) { pointerDown = false; return; }
     C.last = null;
-    scratchTo(cardPoint(localPoint(e)));
+    scratchTo(p);
   } else if (mode === "box") boxPress();
 });
 canvas.addEventListener("pointermove", e => {
-  if (!pointerDown || mode !== "scratch") return;
+  if (!pointerDown || mode !== "scratch" || scratchView !== "card") return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   for (const ev of (evs.length ? evs : [e])) scratchTo(cardPoint(localPoint(ev)));
 });
@@ -1921,7 +3071,7 @@ window.addEventListener("keydown", e => {
   initAudio();
   if (e.repeat) return;
   keys.space = true;
-  if (mode === "scratch" && C.state === "done") nextCard();
+  if (mode === "scratch" && scratchView === "card" && C.state === "done") advance();
   else if (mode === "box") boxPress();
 });
 window.addEventListener("keyup", e => { if (e.code === "Space") keys.space = false; });
@@ -1941,8 +3091,6 @@ function frame(now) {
   updateHud(dt);
   trauma = Math.max(trauma - dt * 1.6, 0);
 
-  if (foilDirty) { fctx.putImageData(foilData, 0, 0); foilDirty = false; }
-
   if (mode === "scratch" || mode === "box") {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawBackdrop();
@@ -1951,7 +3099,7 @@ function frame(now) {
       const sh = trauma * trauma * 30;
       ctx.translate(rand(-1, 1) * sh, rand(-1, 1) * sh);
       drawBox();
-    } else {
+    } else if (scratchView === "card") {
       drawCard();
     }
     drawParticles();
@@ -1964,7 +3112,21 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-newCard();
+// Number keys switch box type on the Boxes screen
+window.addEventListener("keydown", e => {
+  if (mode !== "box" || e.altKey || e.ctrlKey || e.metaKey || !$resetDialog.hidden || !canSwitchBox()) return;
+  const t2 = ownedBoxTypes()[+e.key - 1];
+  if (t2) { initAudio(); sfx("click"); selectBoxType(t2.box.id); }
+});
+// The 1–3 keys pick a ticket at the machine
+window.addEventListener("keydown", e => {
+  if (mode !== "scratch" || scratchView !== "machine" || e.altKey || e.ctrlKey || e.metaKey) return;
+  const id = TICKET_ORDER[+e.key - 1];
+  if (id) { initAudio(); sfx("click"); selectTicket(id); }
+});
+
+if (scratchView === "card") { showCardView(); dealCard(); } // a ticket was mid-scratch when the page closed
+else showMachine();
 requestAnimationFrame(frame);
 })();
 </script>
