@@ -185,6 +185,12 @@
   .group { display: grid; gap: 8px; }
   .group + .group { margin-top: 10px; }
   .group-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  /* collection tabs in the Items section (90s property-sheet style) */
+  .tabs { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; margin-bottom: -9px; position: relative; z-index: 1; }
+  .tab { min-height: 0; padding: 3px 10px 4px; border: 1px solid; border-color: var(--hi) var(--dk) transparent var(--hi); border-bottom: none; background: var(--face); box-shadow: none; font-weight: normal; }
+  .tab[aria-selected="true"] { padding: 5px 12px 6px; font-weight: bold; position: relative; top: 1px; }
+  .tab-n { color: #555; font-weight: normal; font-size: 11px; }
+  .tab-panel { padding: 10px; border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); background: var(--face); }
   .pill { padding: 1px 6px; background: var(--field); border: 1px solid var(--lo); }
   .empty-note { color: var(--danger); font-weight: bold; }
   .chars { font-size: 10px; color: #444; text-align: right; }
@@ -610,22 +616,25 @@ function renderItems() {
   const groups = data.collections.map(c => ({ id: c.id, name: c.name }));
   if (!data.collections.length || data.items.some(it => !collectionOf(it))) groups.push({ id: "", name: "No collection" });
   const emptyRarities = data.rarities.filter(r => !itemsIn(r.id).length).map(r => r.name);
+  // Only one collection is shown at a time; tabs switch between them.
+  if (!groups.some(g => g.id === itemTab)) itemTab = groups.length ? groups[0].id : "";
+  const count = id => data.items.filter(it => collectionOf(it) === id).length;
+  const g = groups.find(x => x.id === itemTab);
+  const list = data.items.map((it, ii) => ({ it, ii }))
+    .filter(x => collectionOf(x.it) === itemTab)
+    .sort((a, b) => rOrder(a.it.rarity) - rOrder(b.it.rarity) || a.ii - b.ii);
   $("items").innerHTML =
     (emptyRarities.length ? `<p class="empty-note">No items yet in: ${emptyRarities.map(esc).join(", ")}. Those rarities can't drop until they have an item.</p>` : "") +
-    groups.map(g => {
-      const list = data.items.map((it, ii) => ({ it, ii }))
-        .filter(x => collectionOf(x.it) === g.id)
-        .sort((a, b) => rOrder(a.it.rarity) - rOrder(b.it.rarity) || a.ii - b.ii);
-      return `
-      <div class="group">
-        <div class="group-head">
-          <h3>${esc(g.name)}</h3>
-          <span class="pill">${list.length} item${list.length === 1 ? "" : "s"}</span>
-        </div>
-        <div class="grid">${list.map(({ it, ii }) => itemCard(it, ii)).join("")}</div>
-      </div>`;
-    }).join("");
+    `<div class="tabs" role="tablist">${groups.map(x => `
+      <button type="button" role="tab" class="tab" data-tab="${esc(x.id)}" aria-selected="${x.id === itemTab}">
+        ${esc(x.name)} <span class="tab-n">${count(x.id)}</span></button>`).join("")}
+    </div>
+    <div class="tab-panel">
+      ${list.length ? `<div class="grid">${list.map(({ it, ii }) => itemCard(it, ii)).join("")}</div>`
+        : `<p class="muted">No items in ${esc(g ? g.name : "this collection")} yet. Add one with the New Item panel.</p>`}
+    </div>`;
 }
+let itemTab = null;
 
 // ------------------------------------------------------------ render: collections
 function renderCollections() {
@@ -791,6 +800,8 @@ $("items").addEventListener("change", e => {
   readImage(e.target.files[0], it.name, p => { it.image = p; renderItems(); });
 });
 $("items").addEventListener("click", e => {
+  const tab = e.target.closest("button[data-tab]");
+  if (tab) { itemTab = tab.dataset.tab; renderItems(); return; }
   const add = e.target.closest("button[data-add]");
   if (add) {
     data.items.push({
@@ -881,6 +892,7 @@ $("draft-send").addEventListener("click", () => {
     shape: 0, color: "#9fd3ff", image: draft.image, description: $("draft-desc").value.trim(),
   };
   data.items.push(it);
+  itemTab = collectionOf(it);
   markDirty();
   renderAll();
   // Clear the panel for the next item, but keep the chosen collection and rarity.

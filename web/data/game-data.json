@@ -52,6 +52,11 @@
       "id": "fruits",
       "name": "Fruits",
       "description": ""
+    },
+    {
+      "id": "collection-9p9i",
+      "name": "Cartoon Icons",
+      "description": ""
     }
   ],
   "items": [
@@ -463,6 +468,21 @@
         "zoom": 1.15,
         "x": 0,
         "y": 0
+      }
+    },
+    {
+      "id": "mickey-mouse-onsy",
+      "name": "Mickey Mouse",
+      "rarity": "legendary",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-evzq.png",
+      "description": "He's made for you and me.",
+      "fit": {
+        "zoom": 0.75,
+        "x": 0,
+        "y": -20
       }
     }
   ]
