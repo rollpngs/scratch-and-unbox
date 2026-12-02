@@ -179,7 +179,23 @@
   .box-cols label.check { display: flex; align-items: center; gap: 6px; }
   .box-cols input[type="checkbox"] { width: auto; box-shadow: none; }
   .muted { color: #555; font-size: 11px; }
-  .box-odds { display: grid; gap: 4px; grid-template-columns: 1fr 70px 52px; align-items: center; }
+  .box-odds { display: grid; gap: 4px; grid-template-columns: 1fr 96px; align-items: center; }
+  .pct-in { display: flex; align-items: center; gap: 3px; font-weight: bold; }
+  .pct-in input { width: 100%; }
+  .odds-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .odds-bar {
+    position: relative; display: flex; height: 26px; background: #000; overflow: visible;
+    border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  }
+  .odds-bar .seg { height: 100%; display: grid; place-items: center; overflow: hidden; min-width: 0; box-shadow: inset -1px 0 rgba(0,0,0,0.5); }
+  .odds-bar .seg span { font: bold 10px var(--chrome-font); color: #000; text-shadow: 0 1px 0 rgba(255,255,255,0.6); white-space: nowrap; }
+  .odds-bar .handle {
+    position: absolute; top: -5px; bottom: -5px; width: 9px; margin-left: -4.5px; cursor: ew-resize; touch-action: none;
+    background: var(--face); border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo);
+  }
+  .odds-bar .handle[hidden] { display: none; }
+  .odds-bar .handle.dragging, .odds-bar .handle:hover { background: var(--strip); }
   .box-odds .swatch { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--dk); margin-right: 6px; }
 
   .group { display: grid; gap: 8px; }
@@ -238,7 +254,7 @@
   <section>
     <header>
       <h2>Boxes</h2>
-      <p class="help">Each box is sold in the game for its price. Upload an image, or copy one and press Ctrl+V with your mouse over the box. Drag the dashed line on the image to set where the lid splits off. Leave a box's odds blank to use the rarity's normal weight.</p>
+      <p class="help">Each box is sold in the game for its price. Upload an image, or copy one and press Ctrl+V with your mouse over the box. Drag the dashed line on the image to set where the lid splits off. Each box's odds are percentages that always add up to 100%: type one and the others adjust, or drag the lines on the coloured bar. "Use defaults" goes back to the rarity weights above.</p>
     </header>
     <div class="grid" id="boxes"></div>
     <p><button type="button" id="add-box">+ Add box</button></p>
@@ -488,10 +504,7 @@ $("add-rarity").addEventListener("click", () => {
 function refreshOdds() {
   const odds = oddsFor(gameWeights(null));
   document.querySelectorAll("[data-odds]").forEach(el => { el.textContent = fmtPct(odds[+el.dataset.odds]); });
-  data.boxes.forEach((b, bi) => {
-    const bo = oddsFor(gameWeights(b));
-    document.querySelectorAll(`[data-box-odds="${bi}"]`).forEach(el => { el.textContent = fmtPct(bo[+el.dataset.r]); });
-  });
+  data.boxes.forEach((b, bi) => updateOddsUI(bi, document.activeElement));
 }
 
 // ------------------------------------------------------------ render: boxes
@@ -525,18 +538,98 @@ function renderBoxes() {
           .map(c => `<label class="check"><input type="checkbox" id="b-col-${bi}-${esc(c.id || "none")}" data-f="col" data-col="${esc(c.id)}" ${b.collections.includes(c.id) ? "checked" : ""}> ${esc(c.name)} <span class="muted">(${data.items.filter(it => validCol(it) === c.id).length})</span></label>`).join("") : ""}
         ${boxCols(b) && !data.items.some(it => boxCols(b).includes(validCol(it))) ? `<span class="empty-note">This box has nothing to give out yet.</span>` : ""}
       </div>
-      <div class="field">Odds in this box</div>
-      <div class="box-odds">
-        ${data.rarities.map((r, ri) => `
-          <span><span class="swatch" style="background:${esc(r.color)}"></span>${esc(r.name)}</span>
-          <input id="b-w-${bi}-${r.id}" class="num" type="number" min="0" step="0.1" data-f="weight" data-r="${esc(r.id)}"
-            placeholder="${r.weight}" value="${b.weights && b.weights[r.id] !== undefined && b.weights[r.id] !== "" ? b.weights[r.id] : ""}" aria-label="${esc(r.name)} weight">
-          <span class="num" style="text-align:right" data-box-odds="${bi}" data-r="${ri}">${fmtPct(odds[ri])}</span>`).join("")}
+      <div class="odds-head"><span class="field">Odds in this box</span>
+        <span class="muted" data-odds-mode="${bi}">${hasCustomOdds(b) ? "custom" : "using rarity defaults"}</span></div>
+      <div class="odds-bar" data-odds-bar="${bi}" aria-hidden="true">
+        ${data.rarities.map((r, ri) => `<div class="seg" data-seg="${ri}" style="background:${esc(r.color)};width:${odds[ri]}%"><span>${odds[ri] >= 9 ? fmtPct(odds[ri]) : ""}</span></div>`).join("")}
+        ${data.rarities.map((r, ri) => `<div class="handle" data-handle="${ri}" title="Drag to trade odds between neighbours"></div>`).join("")}
       </div>
+      <div class="box-odds">
+        ${data.rarities.map((r, ri) => {
+          const can = boxItemsIn(b, r.id).length > 0;
+          return `
+          <span><span class="swatch" style="background:${esc(r.color)}"></span>${esc(r.name)}</span>
+          ${can
+            ? `<span class="pct-in"><input id="b-p-${bi}-${r.id}" class="num" type="number" min="0" max="100" step="0.1" data-f="pct" data-ri="${ri}"
+                value="${roundPct(odds[ri])}" aria-label="${esc(r.name)} chance in ${esc(b.name)}, percent">%</span>`
+            : `<span class="muted" style="grid-column:span 1">no items</span>`}`;
+        }).join("")}
+      </div>
+      <div class="row"><span class="muted">Change one and the rest adjust to keep 100%. Drag the lines on the bar to trade between neighbours.</span>
+        <button type="button" class="fixed" data-act="resetodds" ${hasCustomOdds(b) ? "" : "disabled"}>Use defaults</button></div>
       <div class="row"><span></span><button type="button" class="danger fixed" data-act="del">Delete</button></div>
     </div>`;
   }).join("");
+  data.boxes.forEach((b, bi) => updateOddsUI(bi));
 }
+
+// ---- box odds: percentages that always add up to 100
+const roundPct = p => Math.round(p * 100) / 100;
+const hasCustomOdds = b => !!(b.weights && Object.keys(b.weights).length);
+const activeRarities = b => data.rarities.map((r, i) => boxItemsIn(b, r.id).length ? i : -1).filter(i => i >= 0);
+// Set one rarity's percent; the others scale proportionally to fill the rest.
+function rebalance(pcts, i, val, active) {
+  const out = [...pcts], others = active.filter(j => j !== i);
+  val = Math.max(0, Math.min(100, val));
+  if (!others.length) { out[i] = 100; return out; }
+  out[i] = val;
+  const rest = others.reduce((a, j) => a + pcts[j], 0), target = 100 - val;
+  others.forEach(j => { out[j] = rest > 0 ? pcts[j] / rest * target : target / others.length; });
+  return out;
+}
+function setBoxPercents(b, pcts) {
+  b.weights = {};
+  data.rarities.forEach((r, i) => { if (boxItemsIn(b, r.id).length) b.weights[r.id] = roundPct(pcts[i]); });
+  markDirty();
+}
+// Refresh one box's bar, handles and % boxes in place (keeps focus in the box being typed in).
+function updateOddsUI(bi, skip = null) {
+  const b = data.boxes[bi], card = document.querySelector(`.box-card[data-bi="${bi}"]`);
+  if (!card) return;
+  const pcts = oddsFor(gameWeights(b)), active = activeRarities(b);
+  let acc = 0;
+  pcts.forEach((p, ri) => {
+    const seg = card.querySelector(`[data-seg="${ri}"]`);
+    seg.style.width = p + "%";
+    seg.querySelector("span").textContent = p >= 9 ? fmtPct(p) : "";
+    seg.title = `${data.rarities[ri].name}: ${fmtPct(p)}`;
+    acc += p;
+    // a handle sits after every active rarity except the last one
+    const h = card.querySelector(`[data-handle="${ri}"]`), k = active.indexOf(ri);
+    h.hidden = k < 0 || k === active.length - 1;
+    h.style.left = acc + "%";
+    const inp = card.querySelector(`[data-f="pct"][data-ri="${ri}"]`);
+    if (inp && inp !== skip) inp.value = roundPct(p);
+  });
+  card.querySelector(`[data-odds-mode="${bi}"]`).textContent = hasCustomOdds(b) ? "custom" : "using rarity defaults";
+  card.querySelector('[data-act="resetodds"]').disabled = !hasCustomOdds(b);
+}
+// Drag a line on the bar: moves odds between the two rarities either side of it.
+$("boxes").addEventListener("pointerdown", e => {
+  const h = e.target.closest(".handle");
+  if (!h) return;
+  e.preventDefault();
+  const card = h.closest(".box-card"), bi = +card.dataset.bi, b = data.boxes[bi];
+  const bar = card.querySelector(".odds-bar"), active = activeRarities(b);
+  const left = +h.dataset.handle, right = active[active.indexOf(left) + 1];
+  h.setPointerCapture(e.pointerId);
+  h.classList.add("dragging");
+  const move = ev => {
+    const pcts = oddsFor(gameWeights(b));
+    const start = pcts.slice(0, left).reduce((a, p) => a + p, 0); // where the left segment begins
+    const pair = pcts[left] + pcts[right];
+    const r = bar.getBoundingClientRect();
+    let x = (ev.clientX - r.left) / r.width * 100 - start;
+    x = Math.max(0, Math.min(pair, Math.round(x * 10) / 10));
+    pcts[left] = x; pcts[right] = pair - x;
+    setBoxPercents(b, pcts);
+    updateOddsUI(bi);
+  };
+  const up = () => { h.classList.remove("dragging"); h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
+  h.addEventListener("pointermove", move);
+  h.addEventListener("pointerup", up);
+  h.addEventListener("pointercancel", up);
+});
 
 function setSplit(card, pct) {
   const b = data.boxes[+card.dataset.bi];
@@ -552,12 +645,11 @@ $("boxes").addEventListener("input", e => {
   const card = e.target.closest(".box-card"); if (!card) return;
   const b = data.boxes[+card.dataset.bi], f = e.target.dataset.f;
   if (f === "lidSplit") return setSplit(card, +e.target.value);
-  if (f === "weight") {
-    b.weights ||= {};
-    if (e.target.value === "") delete b.weights[e.target.dataset.r];
-    else b.weights[e.target.dataset.r] = +e.target.value;
-    markDirty();
-    return refreshOdds();
+  if (f === "pct") {
+    if (e.target.value === "") return;
+    const ri = +e.target.dataset.ri, pcts = oddsFor(gameWeights(b));
+    setBoxPercents(b, rebalance(pcts, ri, +e.target.value, activeRarities(b)));
+    return updateOddsUI(+card.dataset.bi, e.target);
   }
   if (f === "file" || f === "allCols" || f === "col") return; // handled on "change"
   b[f] = e.target.type === "number" ? (e.target.value === "" ? 0 : +e.target.value) : e.target.value;
@@ -590,6 +682,7 @@ $("boxes").addEventListener("click", e => {
   const bi = +btn.closest(".box-card").dataset.bi;
   if (btn.dataset.act === "paste") return pasteFromClipboard({ kind: "box", id: data.boxes[bi].id });
   if (btn.dataset.act === "noimg") { data.boxes[bi].image = null; markDirty(); renderBoxes(); }
+  if (btn.dataset.act === "resetodds") { data.boxes[bi].weights = {}; markDirty(); updateOddsUI(bi); }
   if (btn.dataset.act === "del") armDelete(btn, () => { data.boxes.splice(bi, 1); markDirty(); renderBoxes(); });
 });
 // Drag the lid line on the image
