@@ -177,6 +177,8 @@
   .shop button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
   .shop .price { font-weight: normal; }
   .shop button.locked { color: #555; font-style: italic; }
+  .shop button.shake { animation: btn-shake 0.4s; }
+  @keyframes btn-shake { 20% { transform: translateX(-4px) rotate(-1deg); } 40% { transform: translateX(4px) rotate(1deg); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
 
   .find .panel-body { flex: 1; }
   .find-view {
@@ -1269,6 +1271,15 @@ function boxLock(box) {
   const name = u.collection ? (COLLECTIONS.find(c => c.id === u.collection) || {}).name || "items" : "items";
   return { have, need, name };
 }
+// A collection stays secret (no name, no silhouettes) while every box that gives it out is
+// still locked and you own none of its items. Returns the lock to show, or null.
+function collectionSecret(cid) {
+  const givers = BOXES.filter(b => !Array.isArray(b.collections) || !b.collections.length || b.collections.includes(cid));
+  if (!givers.length || givers.some(b => !boxLock(b))) return null;
+  if (ITEMS.some(i => i.collection === cid && unique.has(i.id))) return null;
+  return boxLock(givers[0]);
+}
+const lockText = lock => `Find ${lock.need} different ${lock.name} to unlock (${lock.have}/${lock.need})`;
 if (!Array.isArray(save.unlockedBoxes)) { // first run: boxes already earned get no fanfare
   save.unlockedBoxes = BOXES.filter(b => b.unlock && !boxLock(b)).map(b => b.id);
   persist();
@@ -1315,9 +1326,9 @@ function updateShopLock(s2) {
   s2.lockKey = key;
   s2.el.classList.toggle("locked", !!lock);
   s2.el.innerHTML = lock
-    ? `<span>🔒 ${esc(s2.box.name)}</span><span class="price">${lock.have}/${lock.need}</span>`
+    ? `<span>🔒 ??? Box</span><span class="price">${lock.have}/${lock.need}</span>`
     : `<span>Buy ${esc(s2.box.name)}</span><span class="price">${fmt(s2.box.price)}</span>`;
-  if (lock) s2.el.title = `Locked: find ${lock.need} different ${lock.name} items to unlock (${lock.have} so far)`;
+  if (lock) s2.el.title = `Locked box. ${lockText(lock)}.`;
   else s2.el.title = s2.el.dataset.title || s2.el.title;
   return lock;
 }
@@ -1325,7 +1336,14 @@ function buyBox(box, el, qty = 1) {
   initAudio();
   el.blur();
   const free = DEV_ON && DEBUG.infinite;
-  if (boxLock(box)) return;
+  const lock = boxLock(box);
+  if (lock) { // locked: rattle the button and say what's needed
+    const btn = shopButtons.find(x => x.box === box);
+    if (btn) { btn.el.classList.remove("shake"); void btn.el.offsetWidth; btn.el.classList.add("shake"); }
+    sfx("lose", 1.4);
+    tip(`<b>🔒 Locked.</b> ${lockText(lock)}.`, 3000);
+    return;
+  }
   if (!free && save.coins < box.price * qty) return;
   sfx("click");
   if (!free) save.coins -= box.price * qty;
@@ -1428,10 +1446,11 @@ const imgTag = (it, cls = "", extra = "") =>
   `<img src="${esc(itemThumb(it))}" alt="${extra}" class="${cls}" style="${fitStyle(it)}" draggable="false" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
 
 // One sticker slot. `still` = draw unseen stickers as empty (used while a page is turning).
-function slotHTML(it, n, still) {
+function slotHTML(it, n, still, secret = false) {
   const ri = rarityIndex(it.rarity), r = RARITIES[ri] || { color: "#ccc", name: "" };
   const num = `#${String(n).padStart(2, "0")}`;
   const owned = unique.has(it.id), seen = save.seen.includes(it.id);
+  if (secret && !owned) return `<div class="slot empty secret" title="Locked sticker"><span class="num">${num}</span><span class="ghost"><b>?</b></span><span class="nm">???</span></div>`;
   if (!owned || (still && !seen)) {
     return `<div class="slot empty" title="${esc(r.name)} sticker ${num}: not found yet">
       <span class="num">${num}</span>
@@ -1461,19 +1480,19 @@ function pageHTML(p, side, still = false) {
       <div class="meter sunken"><i style="width:${pct}%"></i></div>
       <p class="album-count"><b>${have}</b> of ${ITEMS.length} stickers (${pct}%)${shinies ? ` · <span class="shiny-txt">✦ ${shinies} shiny</span>` : ""}</p>
       <ol class="contents">${collectionGroups().map((g, gi) => {
-        const got = g.items.filter(i => unique.has(i.id)).length;
-        return `<li><button type="button" class="link" data-jump="${esc(g.id)}"><span class="dot" style="background:${TAB_COLORS[gi % TAB_COLORS.length]}"></span>${esc(g.name)}</button>
+        const got = g.items.filter(i => unique.has(i.id)).length, sec = collectionSecret(g.id);
+        return `<li><button type="button" class="link" data-jump="${esc(g.id)}"><span class="dot" style="background:${TAB_COLORS[gi % TAB_COLORS.length]}"></span>${sec ? "🔒 ???" : esc(g.name)}</button>
           <span>${got}/${g.items.length}${got === g.items.length ? " ★" : ""}</span></li>`;
       }).join("")}</ol>
       <p class="album-hint">Click a sticker to inspect it. Drag stickers onto the shelf to show them off.</p>
     </div>`;
   }
-  const g = p.group, got = g.items.filter(i => unique.has(i.id)).length;
+  const g = p.group, got = g.items.filter(i => unique.has(i.id)).length, sec = collectionSecret(g.id);
   return `<div class="leaf ${side}">
-    <div class="page-head"><h3>${esc(g.name)}${p.parts > 1 ? ` <small>(${p.part + 1}/${p.parts})</small>` : ""}</h3>
+    <div class="page-head"><h3>${sec ? "🔒 ???" : esc(g.name)}${p.parts > 1 ? ` <small>(${p.part + 1}/${p.parts})</small>` : ""}</h3>
       <span class="page-got${got === g.items.length ? " done" : ""}">${got}/${g.items.length}</span></div>
-    ${p.part === 0 && g.description ? `<p class="page-desc">${esc(g.description)}</p>` : ""}
-    <div class="slots">${p.items.map((it, k) => slotHTML(it, p.start + k + 1, still)).join("")}</div>
+    ${sec ? `<p class="page-desc">Locked collection. ${esc(lockText(sec))}.</p>` : p.part === 0 && g.description ? `<p class="page-desc">${esc(g.description)}</p>` : ""}
+    <div class="slots">${p.items.map((it, k) => slotHTML(it, p.start + k + 1, still, !!sec)).join("")}</div>
   </div>`;
 }
 
@@ -1512,7 +1531,7 @@ function renderAlbum() {
         <div class="binder-tabs" role="tablist" aria-label="Collections">
           <button type="button" class="btab" data-jumppage="0" aria-current="${albumPage === 0}" style="--tc:#f4efe0">Contents</button>
           ${groups.map((g, gi) => `<button type="button" class="btab" data-jump="${esc(g.id)}" aria-current="${curGroup === g.id}"
-             style="--tc:${TAB_COLORS[gi % TAB_COLORS.length]}">${esc(g.name)}</button>`).join("")}
+             style="--tc:${TAB_COLORS[gi % TAB_COLORS.length]}">${collectionSecret(g.id) ? "🔒 ???" : esc(g.name)}</button>`).join("")}
         </div>
         <div class="spread${per === 1 ? " single" : ""}">
           ${pageHTML(pages[albumPage], per === 1 ? "solo" : "left")}
@@ -1849,7 +1868,7 @@ function updateHud(dt) {
   $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
   for (const s of shopButtons) {
     const locked = updateShopLock(s);
-    s.el.disabled = !!locked || (!(DEV_ON && DEBUG.infinite) && save.coins < s.box.price);
+    s.el.disabled = !locked && !(DEV_ON && DEBUG.infinite) && save.coins < s.box.price; // locked stays clickable (it shakes)
     s.x5.disabled = !!locked || (!(DEV_ON && DEBUG.infinite) && save.coins < s.box.price * 5);
   }
   renderBoxbar();
