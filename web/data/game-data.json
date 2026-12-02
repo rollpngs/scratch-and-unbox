@@ -1205,8 +1205,8 @@
   },
   "secretBox": {
     "name": "Secret Box",
-    "image": null,
-    "lidSplit": 0.35,
+    "image": "art/secret-box-7ag7.png",
+    "lidSplit": 0.27,
     "width": 230
   }
 }
