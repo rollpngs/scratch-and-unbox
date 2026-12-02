@@ -3,112 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scratch &amp; Unbox Editor</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<title>Scratch &amp; Unbox Content Editor</title>
 <style>
+  /* Same late-90s program look as the game: grey bevelled chrome, navy title bar, group boxes. */
   :root {
-    --bg: #1b1726;
-    --panel: #241e33;
-    --panel-2: #2c2540;
-    --line: #3a3150;
-    --fg: #f3eefc;
-    --muted: #a99fc4;
-    --gold: #ffd34d;
-    --gold-ink: #3b2a00;
-    --danger: #ff7b6b;
-    --ok: #7fd88f;
-    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
-    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
-    color-scheme: dark;
+    --desk: #1d6b6b;
+    --face: #c3c3c3;
+    --hi: #ffffff;
+    --mid: #dfdfdf;
+    --lo: #808080;
+    --dk: #0a0a0a;
+    --title-a: #08246b;
+    --title-b: #3a6ea5;
+    --strip: #fff36b;
+    --field: #ffffff;
+    --danger: #b00000;
+    --ok: #006400;
+    --chrome-font: Tahoma, Verdana, "Segoe UI", Geneva, sans-serif;
+    --serif: "Times New Roman", Times, Georgia, serif;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 600 14px/1.45 var(--body); }
-  .bar {
-    position: sticky; top: 0; z-index: 5;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
-    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
-    background: var(--panel); border-bottom: 1px solid var(--line);
+  body { margin: 0; background: var(--desk); color: var(--dk); font: 12px/1.4 var(--chrome-font); }
+  .window {
+    max-width: 1220px; margin: 12px auto 40px; background: var(--face);
+    border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid), 4px 4px 0 rgba(0,0,0,0.35);
+    padding: 3px;
   }
-  .bar h1 { font: 1.5rem var(--display); margin: 0; letter-spacing: 0.02em; }
-  .status { color: var(--muted); font-weight: 800; flex: 1; min-width: 180px; }
-  .status.dirty { color: var(--gold); }
+  .chrome { position: sticky; top: 0; z-index: 5; background: var(--face); padding-bottom: 2px; }
+  .titlebar {
+    display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px;
+    background: linear-gradient(90deg, var(--title-a), var(--title-b)); color: #fff; font-weight: bold; font-size: 13px;
+  }
+  .appicon {
+    width: 16px; height: 16px; flex: none;
+    background:
+      linear-gradient(#a0522d 0 0) 3px 7px / 10px 7px no-repeat,
+      linear-gradient(#d2843f 0 0) 2px 4px / 12px 4px no-repeat,
+      linear-gradient(#ffe600 0 0) 7px 4px / 2px 10px no-repeat;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 2px; }
+  .sep { width: 2px; align-self: stretch; margin: 2px 4px; border-left: 1px solid var(--lo); border-right: 1px solid var(--hi); }
+  .status {
+    flex: 1; min-width: 200px; padding: 4px 8px; background: var(--face); font-weight: bold;
+    border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  }
+  .status.dirty { color: #8a4b00; }
   .status.ok { color: var(--ok); }
   .status.err { color: var(--danger); }
-  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 36px; }
-  section > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
-  h2 { font: 1.35rem var(--display); margin: 0; letter-spacing: 0.02em; }
-  h3 { font: 1.05rem var(--display); margin: 0; letter-spacing: 0.02em; }
-  .help { color: var(--muted); margin: 0; max-width: 70ch; }
+  .strip { background: var(--strip); text-align: center; font: bold 15px var(--chrome-font); padding: 3px; border-top: 1px solid var(--dk); border-bottom: 1px solid var(--dk); }
+
+  main { padding: 10px 8px 16px; display: grid; gap: 18px; }
+  section {
+    position: relative; padding: 16px 10px 10px; margin-top: 6px;
+    border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+    box-shadow: inset 1px 1px var(--hi), 1px 1px var(--lo) inset;
+  }
+  section > header { display: grid; gap: 4px; margin-bottom: 10px; }
+  h2 {
+    position: absolute; top: -9px; left: 10px; margin: 0; padding: 0 5px; background: var(--face);
+    font: bold 13px var(--chrome-font);
+  }
+  h3 { font: bold 14px var(--serif); font-variant: small-caps; letter-spacing: 0.04em; margin: 0; }
+  .help { color: #222; margin: 0; max-width: 90ch; }
+
   button, .btn {
-    font: 800 0.9rem var(--body); color: var(--fg); background: var(--panel-2);
-    border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+    font: bold 12px var(--chrome-font); color: var(--dk); background: var(--face);
+    border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
+    border-radius: 0; padding: 4px 10px; min-height: 26px; cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;
   }
-  button:hover, .btn:hover { border-color: var(--muted); }
-  button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  button.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
-  button.danger { color: var(--danger); }
-  button.danger.armed { background: var(--danger); color: #2a0b06; border-color: var(--danger); }
-  button:disabled { opacity: 0.4; cursor: default; }
-  input, select {
-    font: 700 0.9rem var(--body); color: var(--fg); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; width: 100%;
+  button:active:not(:disabled), .btn:active {
+    border-color: var(--dk) var(--hi) var(--hi) var(--dk);
+    box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--mid);
   }
-  input[type="color"] { padding: 2px; height: 34px; width: 48px; }
-  input[type="range"] { padding: 0; }
+  button:focus-visible, .btn:focus-visible { outline: 1px dotted var(--dk); outline-offset: -4px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--title-b); outline-offset: 0; }
+  button.primary { outline: 1px solid var(--dk); }
+  button.danger { color: var(--danger); }
+  button.danger.armed { background: var(--danger); color: #fff; }
+  button:disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); cursor: default; }
+  input, select, textarea {
+    font: 12px var(--chrome-font); color: var(--dk); background: var(--field);
+    border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+    box-shadow: inset 1px 1px var(--dk); border-radius: 0;
+    padding: 4px 5px; min-width: 0; width: 100%;
+  }
+  textarea { resize: vertical; line-height: 1.4; font-family: Verdana, Tahoma, sans-serif; }
+  input[type="color"] { padding: 1px; height: 26px; width: 44px; }
+  input[type="range"] { padding: 0; border: 0; box-shadow: none; background: transparent; }
   input[type="file"] { display: none; }
-  label.field { display: grid; gap: 4px; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  label.field { display: grid; gap: 2px; font-size: 11px; color: #222; }
   .num { font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--dk); flex: none; }
 
   /* rarities */
-  .rar-table { display: grid; gap: 8px; }
+  .rar-table { display: grid; gap: 6px; }
   .rar-row {
-    display: grid; align-items: end; gap: 10px;
-    grid-template-columns: auto minmax(120px, 1.4fr) auto repeat(3, minmax(70px, 0.6fr)) 70px auto;
-    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    display: grid; align-items: end; gap: 8px;
+    grid-template-columns: auto minmax(120px, 1.4fr) auto repeat(3, minmax(70px, 0.6fr)) 64px auto;
+    padding: 6px 8px;
+    border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
   }
-  .order { display: flex; flex-direction: column; gap: 4px; }
-  .order button { padding: 2px 8px; }
-  .odds { font: 1.15rem var(--display); text-align: right; padding-bottom: 4px; }
-  @media (max-width: 760px) { .rar-row { grid-template-columns: auto 1fr auto; } .rar-row .wide { grid-column: span 3; } }
+  .order { display: flex; flex-direction: column; gap: 2px; }
+  .order button { padding: 0 6px; min-height: 16px; font-size: 9px; }
+  .odds {
+    font: bold 15px var(--chrome-font); text-align: right; padding: 3px 6px; background: #000; color: #5dff7a;
+    border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  }
+  @media (max-width: 760px) { .rar-row { grid-template-columns: auto 1fr auto; } }
 
   /* cards */
-  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; align-content: start; }
-  .card.paste-target { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-  .card .row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .card {
+    display: grid; gap: 8px; align-content: start; padding: 8px; background: var(--face);
+    border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
+  }
+  .card.paste-target { outline: 2px dashed var(--title-a); outline-offset: 2px; }
+  .card .row { display: flex; gap: 6px; align-items: end; flex-wrap: wrap; }
   .card .row > * { flex: 1; }
   .card .row > .fixed { flex: 0 0 auto; }
   .thumb {
-    height: 140px; border-radius: 8px; display: grid; place-items: center; overflow: hidden;
-    background: repeating-conic-gradient(#221c30 0 25%, #1d1829 0 50%) 0 0 / 16px 16px;
+    height: 140px; display: grid; place-items: center; overflow: hidden;
+    background: #000 radial-gradient(circle at 50% 55%, #3a0f4a, #000 70%);
+    border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
   }
-  .thumb img { max-width: 92%; max-height: 92%; object-fit: contain; }
-  .thumb .none { color: var(--muted); font-weight: 800; }
+  .thumb img { max-width: 88%; max-height: 88%; object-fit: contain; }
+  .thumb img.pixel { image-rendering: pixelated; min-width: 64px; }
+  .thumb .none { color: #b9a6c9; font-style: italic; }
 
   .box-card { grid-template-columns: 1fr; }
   .lidprev { position: relative; justify-self: center; cursor: ns-resize; touch-action: none; user-select: none; }
   .lidprev img { display: block; max-width: 100%; max-height: 220px; }
-  .lidline { position: absolute; left: -6px; right: -6px; border-top: 2px dashed var(--gold); pointer-events: none; }
+  .lidline { position: absolute; left: -6px; right: -6px; border-top: 2px dashed var(--strip); pointer-events: none; }
   .lidline span {
-    position: absolute; right: 0; top: -22px; font: 0.72rem var(--body); font-weight: 800;
-    background: var(--gold); color: var(--gold-ink); padding: 1px 6px; border-radius: 4px;
+    position: absolute; right: 0; top: -20px; font: bold 11px var(--chrome-font);
+    background: var(--strip); color: var(--dk); padding: 1px 5px; border: 1px solid var(--dk);
   }
-  .box-odds { display: grid; gap: 6px; grid-template-columns: 1fr 70px 52px; align-items: center; }
-  .box-odds .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .box-odds { display: grid; gap: 4px; grid-template-columns: 1fr 70px 52px; align-items: center; }
+  .box-odds .swatch { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--dk); margin-right: 6px; }
 
-  .group { display: grid; gap: 10px; }
-  .group-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .pill { font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; }
-  .empty-note { color: var(--danger); font-weight: 800; }
+  .group { display: grid; gap: 8px; }
+  .group + .group { margin-top: 10px; }
+  .group-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 1px 6px; background: var(--field); border: 1px solid var(--lo); }
+  .empty-note { color: var(--danger); font-weight: bold; }
+  .chars { font-size: 10px; color: #444; text-align: right; }
 </style>
 </head>
 <body>
-<div class="bar">
-  <h1>Game editor</h1>
-  <span class="status" id="status">Loading…</span>
-  <a class="btn" href="/" target="_blank" rel="noopener">Open game ↗</a>
-  <button class="primary" id="save" type="button">Save changes</button>
+<div class="window">
+<div class="chrome">
+  <div class="titlebar"><span class="appicon" aria-hidden="true"></span><span>Scratch &amp; Unbox: Content Editor</span></div>
+  <div class="toolbar">
+    <button class="primary" id="save" type="button">Save</button>
+    <a class="btn" href="/" target="_blank" rel="noopener">Open Game</a>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="status" id="status">Loading…</span>
+  </div>
+  <div class="strip">Rarities · Boxes · Items</div>
 </div>
 
 <main>
@@ -133,11 +190,12 @@
   <section>
     <header>
       <h2>Items</h2>
-      <p class="help">Upload a PNG with a transparent background for the best look, or copy an image and press Ctrl+V with your mouse over a card (it gets a gold outline). Items without an image use a coloured shape.</p>
+      <p class="help">Upload a PNG with a transparent background for the best look, or copy an image and press Ctrl+V with your mouse over a card (it gets a dashed outline). Items without an image use a coloured shape. Flavor text appears when players click the item in their Collection. Small pixel-art images stay crisp when scaled up.</p>
     </header>
     <div class="group" id="items"></div>
   </section>
 </main>
+</div>
 
 <script>
 const SHAPES = ["Circle", "Diamond", "Hexagon", "Star"];
@@ -414,8 +472,9 @@ function renderItems() {
     return `
     <div class="group">
       <div class="group-head">
-        <h3 style="color:${esc(r.color)}">${esc(r.name)}</h3>
-        <span class="pill" style="color:${esc(r.color)}">${list.length} item${list.length === 1 ? "" : "s"}</span>
+        <span class="chip" style="background:${esc(r.color)}"></span>
+        <h3>${esc(r.name)}</h3>
+        <span class="pill">${list.length} item${list.length === 1 ? "" : "s"}</span>
         <button type="button" data-add="${esc(r.id)}">+ Add ${esc(r.name)} item</button>
         ${list.length ? "" : `<span class="empty-note">Empty: this rarity can't drop until it has an item</span>`}
       </div>
@@ -427,7 +486,7 @@ function renderItems() {
 function itemCard(it, ii) {
   return `
   <div class="card item-card" data-ii="${ii}" data-id="${esc(it.id)}">
-    <div class="thumb"><img src="${esc(it.image ? src(it.image) : shapeThumb(it.shape || 0, it.color))}" alt="${esc(it.name)}"></div>
+    <div class="thumb"><img src="${esc(it.image ? src(it.image) : shapeThumb(it.shape || 0, it.color))}" alt="${esc(it.name)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')"></div>
     <div class="row">
       <label class="btn fixed">Upload image<input id="i-file-${esc(it.id)}" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-f="file"></label>
       <button type="button" class="fixed" data-act="paste">Paste image</button>
@@ -438,6 +497,9 @@ function itemCard(it, ii) {
       <select id="i-rar-${esc(it.id)}" data-f="rarity">
         ${data.rarities.map(r => `<option value="${esc(r.id)}" ${r.id === it.rarity ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
       </select>
+    </label>
+    <label class="field">Flavor text
+      <textarea id="i-desc-${esc(it.id)}" data-f="description" rows="3" maxlength="600" placeholder="A short description players see in their Collection.">${esc(it.description || "")}</textarea>
     </label>
     ${it.image ? "" : `
     <div class="row">

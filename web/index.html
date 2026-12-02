@@ -9,115 +9,332 @@
 <meta property="og:description" content="Scratch cards to earn coins, open mystery boxes, and collect every item.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <style>
-  /* Layout: one-screen game. Slim HUD bar on top, canvas stage fills the rest. Single dark "arcade night" look. */
+  /* Look: a late-90s multimedia CD-ROM. Grey bevelled chrome, navy title bar, yellow section strip,
+     a sidebar of framed panels, and a magenta-framed viewport where the game plays. */
   :root {
-    --bg: #1b1726;
-    --panel: #241e33;
-    --line: #3a3150;
-    --fg: #f3eefc;
-    --muted: #a99fc4;
-    --gold: #ffd34d;
-    --gold-ink: #3b2a00;
-    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
-    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
-    color-scheme: dark;
+    --face: #c3c3c3;      /* window chrome */
+    --hi: #ffffff;        /* bevel highlight */
+    --mid: #dfdfdf;       /* inner highlight */
+    --lo: #808080;        /* bevel shadow */
+    --dk: #0a0a0a;        /* outer shadow / ink */
+    --title-a: #08246b;   /* title bar gradient */
+    --title-b: #3a6ea5;
+    --strip: #fff36b;     /* section title strip */
+    --paper: #fffef4;     /* article pages */
+    --frame: #c21fc2;     /* viewport frame */
+    --frame-glow: #ff6dff;
+    --lcd: #0d2a12;
+    --lcd-ink: #5dff7a;
+    --link: #c00000;
+    --tip: #ffffe1;
+    --chrome-font: Tahoma, Verdana, "Segoe UI", Geneva, sans-serif;
+    --serif: "Times New Roman", Times, Georgia, serif;
+    --lcd-font: "VT323", "Lucida Console", "Courier New", monospace;
+    color-scheme: light;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
     margin: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background: var(--bg);
-    color: var(--fg);
-    font-family: var(--body);
-    display: flex;
-    flex-direction: column;
+    background: #1d6b6b;
+    color: var(--dk);
+    font: 12px/1.35 var(--chrome-font);
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
   }
-  .hud {
+
+  /* ---------- bevels ---------- */
+  .raised {
+    background: var(--face);
+    border: 1px solid;
+    border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
+  }
+  .sunken {
+    border: 1px solid;
+    border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+    box-shadow: inset 1px 1px var(--dk), inset -1px -1px var(--mid);
+  }
+
+  /* ---------- window ---------- */
+  .window {
+    height: 100%;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
-    padding-top: calc(10px + env(safe-area-inset-top, 0px));
-    padding-bottom: 10px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    padding: 3px;
+    padding-top: calc(3px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(3px, env(safe-area-inset-left, 0px));
+    padding-right: max(3px, env(safe-area-inset-right, 0px));
   }
-  .wallet { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .coins {
-    font-family: var(--display);
-    font-size: 1.9rem;
-    line-height: 1;
-    color: var(--gold);
-    font-variant-numeric: tabular-nums;
-    display: inline-block;
-    transform-origin: left center;
+  .titlebar {
+    display: flex; align-items: center; gap: 6px;
+    height: 24px; padding: 0 3px 0 4px;
+    background: linear-gradient(90deg, var(--title-a), var(--title-b));
+    color: #fff; font-weight: bold; font-size: 13px;
   }
-  .bonus { font-size: 0.85rem; color: var(--muted); font-weight: 800; letter-spacing: 0.02em; }
-  .actions, .shop { display: flex; gap: 10px; flex-wrap: wrap; }
+  .appicon {
+    width: 16px; height: 16px; flex: none;
+    background:
+      linear-gradient(#a0522d 0 0) 3px 7px / 10px 7px no-repeat,
+      linear-gradient(#d2843f 0 0) 2px 4px / 12px 4px no-repeat,
+      linear-gradient(#ffe600 0 0) 7px 4px / 2px 10px no-repeat;
+  }
+  .titlebar .title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-btns { display: flex; gap: 2px; }
+  .tb-btns span {
+    width: 18px; height: 16px; display: grid; place-items: center;
+    color: var(--dk); font: bold 11px/1 var(--chrome-font);
+  }
+  .tb-btns span:last-child { margin-left: 2px; }
+
+  .menubar { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px 2px; background: var(--face); }
   button {
-    font-family: var(--display);
-    font-size: 1.05rem;
-    letter-spacing: 0.02em;
-    border-radius: 10px;
-    padding: 10px 16px;
-    min-height: 44px;
+    font: bold 12px var(--chrome-font);
+    color: var(--dk);
+    padding: 4px 12px;
+    min-height: 26px;
     cursor: pointer;
-    border: 2px solid var(--line);
-    background: transparent;
-    color: var(--fg);
-    transition: transform 0.08s ease, opacity 0.15s ease;
+    background: var(--face);
+    border: 1px solid;
+    border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
+    border-radius: 0;
   }
-  button:active:not(:disabled) { transform: translateY(2px); }
-  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-  button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); box-shadow: 0 4px 0 #b38a12; }
-  button:disabled { opacity: 0.4; cursor: default; }
-  .stage { position: relative; flex: 1; min-height: 0; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  .toast {
-    position: absolute;
-    left: 50%;
-    top: 48px;
-    transform: translateX(-50%);
-    max-width: calc(100% - 32px);
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: rgba(20, 16, 30, 0.85);
-    border: 1px solid var(--line);
-    font-weight: 800;
-    font-size: 0.95rem;
+  button:active:not(:disabled), button[aria-pressed="true"] {
+    border-color: var(--dk) var(--hi) var(--hi) var(--dk);
+    box-shadow: inset 1px 1px var(--lo), inset -1px -1px var(--mid);
+    padding: 5px 11px 3px 13px;
+  }
+  button[aria-pressed="true"] { background: repeating-conic-gradient(#c3c3c3 0 25%, #e8e8e8 0 50%) 0 0 / 2px 2px; }
+  button:focus-visible { outline: 1px dotted var(--dk); outline-offset: -5px; }
+  button:disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); cursor: default; }
+  .menubar button { min-width: 84px; }
+  .menubar u { text-decoration: underline; }
+
+  .strip {
+    background: var(--strip);
     text-align: center;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    font: bold 17px var(--chrome-font);
+    padding: 4px 8px;
+    border-top: 1px solid var(--dk);
+    border-bottom: 1px solid var(--dk);
   }
-  .toast.show { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { button, .toast { transition: none; } }
+
+  .main { flex: 1; min-height: 0; display: flex; gap: 6px; padding: 6px 4px; background: var(--face); }
+
+  /* ---------- sidebar ---------- */
+  .side { width: 232px; flex: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .panel { display: flex; flex-direction: column; }
+  .panel-head {
+    background: var(--title-a); color: #fff; font: bold 12px var(--chrome-font);
+    padding: 3px 6px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .panel-body { padding: 8px; display: grid; gap: 8px; background: var(--face); }
+  .lcd {
+    background: var(--lcd); color: var(--lcd-ink);
+    font: 34px/1 var(--lcd-font);
+    padding: 4px 8px 2px; text-align: right;
+    text-shadow: 0 0 6px rgba(93, 255, 122, 0.55);
+    font-variant-numeric: tabular-nums;
+    position: relative;
+  }
+  .lcd::before {
+    content: "COINS"; position: absolute; left: 7px; top: 5px;
+    font: 15px/1 var(--lcd-font); color: #2f9a41; text-shadow: none;
+  }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 0; }
+  .stats dt { color: #333; }
+  .stats dd { margin: 0; font-weight: bold; text-align: right; font-variant-numeric: tabular-nums; }
+  .shop { display: grid; gap: 4px; }
+  .shop button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+  .shop .price { font-weight: normal; }
+
+  .find .panel-body { flex: 1; }
+  .find-view {
+    height: 150px; display: grid; place-items: center; overflow: hidden;
+    background: #000 radial-gradient(circle at 50% 55%, #3a0f4a, #000 70%);
+  }
+  .find-view img { max-width: 80%; max-height: 80%; image-rendering: auto; }
+  .find-view .none { color: #b9a6c9; font-style: italic; }
+  .caption { display: flex; align-items: center; gap: 6px; min-height: 18px; font-weight: bold; }
+  .chip { width: 10px; height: 10px; flex: none; border: 1px solid var(--dk); }
+
+  /* ---------- viewport ---------- */
+  .viewport {
+    flex: 1; min-width: 0; min-height: 0;
+    padding: 6px;
+    background: linear-gradient(135deg, var(--frame-glow), var(--frame) 40%, #6e0b74);
+    border: 2px solid; border-color: #ffb3ff #3d0040 #3d0040 #ffb3ff;
+  }
+  .stage { position: relative; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  .stage.sunken { border-width: 2px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .tip {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+    background: var(--tip); color: var(--dk);
+    border: 1px solid var(--dk); box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    padding: 3px 8px; font: 12px var(--chrome-font); text-align: center;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  }
+  .tip.show { opacity: 1; }
+  .tip b { font-weight: bold; }
+
+  /* article pages (Collection, Help) */
+  .page {
+    position: absolute; inset: 0; overflow-y: auto;
+    background: var(--paper); color: var(--dk);
+    padding: 14px 18px 24px;
+    font: 14px/1.5 Verdana, Tahoma, sans-serif;
+    user-select: text; -webkit-user-select: text;
+  }
+  .page h2 { font: bold 20px var(--chrome-font); margin: 0 0 4px; }
+  .page h3 { font: bold 15px var(--serif); font-variant: small-caps; letter-spacing: 0.04em; margin: 18px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .page p { margin: 0 0 10px; max-width: 64ch; }
+  .page .lead { color: #444; }
+  .page .see { color: var(--link); font-variant: small-caps; text-decoration: underline; cursor: pointer; }
+  .tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .tile { background: var(--face); padding: 4px; display: grid; gap: 4px; }
+  .tile .pic { height: 86px; display: grid; place-items: center; background: #000; overflow: hidden; }
+  .tile .pic img { max-width: 78%; max-height: 78%; }
+  .tile .pic img.locked { filter: brightness(0); opacity: 0.55; }
+  .tile .pic .q { color: #555; font: bold 34px var(--serif); }
+  .tile .name { font: bold 11px var(--chrome-font); text-align: center; min-height: 2.6em; display: grid; place-items: center; }
+  .tile .count { font: 11px var(--chrome-font); text-align: center; color: #333; }
+  button.tile { text-align: inherit; padding: 4px; min-height: 0; font-weight: normal; cursor: pointer; }
+  button.tile:active:not(:disabled) { padding: 5px 3px 3px 5px; }
+  button.tile:hover .name { text-decoration: underline; }
+  img.pixel { image-rendering: pixelated; }
+
+  /* item article */
+  .article-nav { display: flex; gap: 4px; align-items: center; margin-bottom: 10px; }
+  .article-nav .grow { flex: 1; }
+  .article-nav .pos { color: #444; font: 11px var(--chrome-font); margin-right: 4px; }
+  .article { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 18px; align-items: start; }
+  .viewer { background: var(--face); padding: 4px; margin: 0; }
+  .viewer .screen {
+    position: relative; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden;
+    background: #000 radial-gradient(circle at 50% 50%, #3a0f4a, #000 72%);
+  }
+  .viewer .rays {
+    position: absolute; inset: -40%;
+    background: repeating-conic-gradient(var(--ray) 0 8deg, transparent 8deg 30deg);
+    opacity: 0.22; animation: spin 24s linear infinite;
+  }
+  .viewer .screen img { position: relative; max-width: 72%; max-height: 72%; animation: bob 3s ease-in-out infinite; }
+  .viewer .screen img.pixel { min-width: 55%; }
+  .viewer figcaption { display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; font: bold 11px var(--chrome-font); }
+  .flavor { font-size: 14px; }
+  .flavor.empty { color: #666; font-style: italic; }
+  .facts { border-collapse: collapse; font: 12px var(--chrome-font); min-width: 260px; }
+  .facts th, .facts td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px dotted var(--lo); }
+  .facts th { font-weight: normal; color: #333; }
+  .facts td { font-weight: bold; font-variant-numeric: tabular-nums; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
+  @media (prefers-reduced-motion: reduce) { .viewer .rays, .viewer .screen img { animation: none; } }
+  @media (max-width: 720px) { .article { grid-template-columns: 1fr; } .viewer { max-width: 320px; } }
+  .meter { height: 14px; background: #fff; padding: 2px; max-width: 320px; margin-bottom: 8px; }
+  .meter i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--title-a) 0 8px, transparent 8px 10px); }
+
+  /* ---------- status bar ---------- */
+  .statusbar { display: flex; gap: 3px; padding: 3px 2px 1px; background: var(--face); }
+  .statusbar span { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .statusbar .grow { flex: 1; min-width: 0; }
+
+  .page[hidden], .tip[hidden] { display: none !important; }
+
+  /* ---------- phone ---------- */
+  @media (max-width: 720px) {
+    .titlebar .tb-btns { display: none; }
+    .menubar button { min-width: 0; flex: 1; padding-inline: 6px; }
+    .strip { font-size: 15px; padding: 3px 8px; }
+    .main { flex-direction: column; padding: 4px; gap: 4px; }
+    .side { width: auto; flex-direction: row; }
+    .side .panel { flex: 1; }
+    .find { display: none !important; }
+    .wallet .panel-head { display: none; }
+    .wallet .panel-body { grid-template-columns: auto 1fr; align-items: center; padding: 4px; gap: 4px 8px; }
+    .lcd { font-size: 26px; min-width: 120px; }
+    .lcd::before { font-size: 12px; }
+    .stats { font-size: 11px; }
+    .shop { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+    .viewport { padding: 4px; }
+    .statusbar .opt { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
 </style>
 </head>
 <body>
+<div class="window raised">
+  <div class="titlebar">
+    <span class="appicon" aria-hidden="true"></span>
+    <span class="title">Scratch &amp; Unbox: Collector's Edition</span>
+    <span class="tb-btns" aria-hidden="true"><span class="raised">_</span><span class="raised">□</span><span class="raised">×</span></span>
+  </div>
+  <nav class="menubar" aria-label="Sections">
+    <button type="button" data-mode="scratch"><u>S</u>cratch</button>
+    <button type="button" data-mode="box"><u>B</u>oxes <span id="box-count"></span></button>
+    <button type="button" data-mode="collection"><u>C</u>ollection</button>
+    <button type="button" data-mode="help"><u>H</u>elp</button>
+  </nav>
+  <div class="strip" id="strip">Scratch Card</div>
 
-<div class="hud">
-  <div class="wallet">
-    <span class="coins" id="coins">0 coins</span>
-    <span class="bonus" id="bonus">Item bonus: +0 per card</span>
+  <div class="main">
+    <aside class="side">
+      <section class="panel wallet raised">
+        <div class="panel-head">Wallet</div>
+        <div class="panel-body">
+          <div class="lcd sunken" id="coins">0</div>
+          <dl class="stats">
+            <dt>Card bonus</dt><dd id="bonus">+0</dd>
+            <dt>Boxes owned</dt><dd id="owned">0</dd>
+          </dl>
+          <div class="shop" id="shop"></div>
+        </div>
+      </section>
+      <section class="panel find raised">
+        <div class="panel-head">Latest Find</div>
+        <div class="panel-body">
+          <div class="find-view sunken" id="find-view"><span class="none">Nothing yet</span></div>
+          <div class="caption" id="find-cap">Open a box to discover items.</div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="viewport">
+      <div class="stage sunken" id="stage">
+        <canvas id="game"></canvas>
+        <div class="page" id="page-collection" hidden></div>
+        <div class="page" id="page-help" hidden>
+          <h2>How to Play</h2>
+          <p class="lead">Scratch cards for coins, spend coins on mystery boxes, and collect every item.</p>
+          <h3>Scratch Cards</h3>
+          <p><b>Scratch cards,</b> the main source of coins. Drag across the silver foil to reveal nine coin values. Three matching values win that many coins. Every card also pays your <b>card bonus</b>, which grows with each new item you collect.</p>
+          <h3>Mystery Boxes</h3>
+          <p><b>Mystery boxes,</b> bought from the Wallet panel. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
+          <h3>Rarities</h3>
+          <p id="help-rarities"></p>
+          <h3>Duplicates</h3>
+          <p><b>Duplicates,</b> items you already own, sell automatically for coins. Rarer duplicates are worth more.</p>
+          <h3>Saving</h3>
+          <p>Your progress saves automatically in this browser. Clearing your browser data erases it.</p>
+        </div>
+        <div class="tip" id="tip"></div>
+      </div>
+    </div>
   </div>
-  <div class="actions">
-    <div class="shop" id="shop"></div>
-    <button id="switch" type="button">Boxes (0)</button>
+
+  <div class="statusbar">
+    <span class="sunken grow" id="st-hint">Ready</span>
+    <span class="sunken opt" id="st-coll">Collection 0/0</span>
+    <span class="sunken opt" id="st-opened">Opened 0</span>
   </div>
-</div>
-<div class="stage" id="stage">
-  <canvas id="game"></canvas>
-  <div class="toast" id="toast"></div>
 </div>
 
 <script>
@@ -141,10 +358,10 @@ const boxById = id => BOXES.find(b => b.id === id);
 
 const VALUES = [1, 2, 5, 10, 25, 100];
 const WIN_TABLE = [[0, 40], [2, 25], [5, 18], [10, 11], [25, 5], [100, 1]]; // ~4.75 coins per card
-const VALUE_COLORS = { 1: "#9aa0a6", 2: "#c08a5b", 5: "#7fb069", 10: "#4aa3ff", 25: "#b65cff", 100: "#ffc23a" };
+const VALUE_COLORS = { 1: "#9aa0a6", 2: "#c0763b", 5: "#3f9d3a", 10: "#1f6fe0", 25: "#9b30e0", 100: "#e0a400" };
 const NOTES = [1, 1.26, 1.5, 2, 2.52, 3, 3.78, 4];
 
-const DISPLAY = '"Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
+const DISPLAY = '"Arial Black", "Arial Bold", Gadget, Verdana, sans-serif';
 
 // ---- images
 const imgCache = {};
@@ -159,7 +376,7 @@ ITEMS.forEach(i => img(i.image));
 
 // ============================================================ save
 const SAVE_KEY = "scratch-unbox-v1";
-const save = { coins: 0, unique: [], counts: {}, boxes: [] };
+const save = { coins: 0, unique: [], counts: {}, boxes: [], found: {}, last: null };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) {}
 // migrate older saves
 if (typeof save.boxes === "number") save.boxes = Array(save.boxes).fill(BOXES[0] ? BOXES[0].id : "");
@@ -169,7 +386,9 @@ if (Array.isArray(save.counts)) {
   save.counts = c;
 }
 save.boxes = save.boxes.filter(id => boxById(id));
+save.found = save.found || {};
 const unique = new Set(save.unique.map(u => (ITEMS.find(i => i.id === u || i.name === u) || {}).id).filter(Boolean));
+for (const id of unique) if (!save.found[id]) save.found[id] = 1;
 delete save.bonus;
 function persist() {
   save.unique = [...unique];
@@ -189,6 +408,7 @@ function cardBonus() {
 // ============================================================ helpers
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function hexRgb(h) { const n = parseInt(String(h).slice(1, 7), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 function rgba(h, a = 1) { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; }
 function shade(h, k, a = 1) { // k>0 lighten, k<0 darken
@@ -289,6 +509,7 @@ const SOUNDS = {
   reveal:  { f0: 660, f1: 990, dur: 0.1, vol: 0.2 },
   lose:    { f0: 400, f1: 200, dur: 0.35, vol: 0.1, type: "square" },
   slide:   { f0: 500, f1: 900, dur: 0.15, vol: 0.15, noise: 0.7 },
+  click:   { f0: 1800, f1: 1500, dur: 0.025, vol: 0.08, type: "square" },
 };
 function sfx(name, pitch = 1, delay = 0) {
   if (!ac) return;
@@ -329,7 +550,7 @@ function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = stage.clientWidth; H = stage.clientHeight;
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-  S = clamp(Math.min((W - 24) / 400, (H - 16) / 520), 0.45, 1.25);
+  S = clamp(Math.min((W - 24) / 400, (H - 16) / 520), 0.4, 1.25);
 }
 new ResizeObserver(resize).observe(stage);
 resize();
@@ -341,56 +562,87 @@ function text(str, x, y, size, color, outline = 0, align = "center") {
   if (outline) {
     ctx.lineJoin = "round";
     ctx.lineWidth = outline;
-    ctx.strokeStyle = "rgba(0,0,0,0.6)";
+    ctx.strokeStyle = "rgba(0,0,0,0.85)";
     ctx.strokeText(str, x, y);
   }
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
 }
 
-function shapePath(kind, r) {
-  ctx.beginPath();
+function shapePath(c, kind, r) {
+  c.beginPath();
   const pts = kind === 0 ? 28 : kind === 1 ? 4 : kind === 2 ? 6 : 10;
   for (let i = 0; i < pts; i++) {
     let a = -Math.PI / 2 + i * Math.PI * 2 / pts, rr = r;
     if (kind === 1) rr = r * 1.15;
     if (kind === 3) rr = i % 2 === 0 ? r * 1.15 : r * 0.5;
     const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
-    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    i ? c.lineTo(x, y) : c.moveTo(x, y);
   }
-  ctx.closePath();
+  c.closePath();
 }
 
-// ============================================================ HUD
-const $coins = document.getElementById("coins");
-const $bonus = document.getElementById("bonus");
-const $shop = document.getElementById("shop");
-const $switch = document.getElementById("switch");
-const $toast = document.getElementById("toast");
+// Picture of an item for the HTML panels (its image, or its shape drawn once)
+const thumbCache = {};
+function itemThumb(item) {
+  if (item.image) return item.image;
+  if (thumbCache[item.id]) return thumbCache[item.id];
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.translate(64, 64);
+  shapePath(x, item.shape || 0, 46); x.fillStyle = shade(item.color || "#cccccc", -0.6); x.fill();
+  shapePath(x, item.shape || 0, 40); x.fillStyle = item.color || "#cccccc"; x.fill();
+  x.fillStyle = "rgba(255,255,255,0.55)"; x.beginPath(); x.arc(-12, -13, 6, 0, Math.PI * 2); x.fill();
+  return (thumbCache[item.id] = c.toDataURL());
+}
+
+// Backdrop: dark viewport with a faint perspective grid
+function drawBackdrop() {
+  const g = ctx.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H * 0.45, Math.max(W, H) * 0.75);
+  g.addColorStop(0, mode === "box" ? "#2a0d38" : "#0d1f3a");
+  g.addColorStop(1, "#000000");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = mode === "box" ? "rgba(255,80,255,0.10)" : "rgba(80,200,255,0.10)";
+  ctx.lineWidth = 1;
+  const horizon = H * 0.62, cx = W / 2;
+  ctx.beginPath();
+  for (let i = -12; i <= 12; i++) { ctx.moveTo(cx + i * 18, horizon); ctx.lineTo(cx + i * 140, H); }
+  for (let k = 1; k <= 8; k++) { const y = horizon + (H - horizon) * Math.pow(k / 8, 1.8); ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+}
+
+// ============================================================ chrome (HTML)
+const $ = id => document.getElementById(id);
+const $coins = $("coins"), $bonus = $("bonus"), $owned = $("owned"), $shop = $("shop"), $tip = $("tip");
+const $strip = $("strip"), $hint = $("st-hint"), $coll = $("st-coll"), $opened = $("st-opened"), $boxCount = $("box-count");
+const $findView = $("find-view"), $findCap = $("find-cap");
+const $pageCollection = $("page-collection"), $pageHelp = $("page-help");
+const menuButtons = [...document.querySelectorAll(".menubar button")];
+const STRIP = { scratch: "Scratch Card", box: "Mystery Boxes", collection: "Collection", help: "Help" };
+
 let shownCoins = save.coins;
 let mode = "scratch";
 let trauma = 0;
 let t = 0;
 
 function popEl(el) {
-  el.animate([{ transform: "scale(1.3)" }, { transform: "scale(1)" }],
-    { duration: 300, easing: "cubic-bezier(.34,1.56,.64,1)" });
+  el.animate([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 400 });
 }
-let toastTimer = 0;
-function toast(msg, color, ms = 2200) {
-  $toast.textContent = msg;
-  $toast.style.color = color;
-  $toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $toast.classList.remove("show"), ms);
+let tipTimer = 0;
+function tip(html, ms = 2600) {
+  $tip.innerHTML = html;
+  $tip.classList.add("show");
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => $tip.classList.remove("show"), ms);
 }
 function addCoins(n) { save.coins += n; persist(); popEl($coins); }
 
 const shopButtons = BOXES.map(box => {
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "primary";
-  b.textContent = `${box.name} · ${box.price}`;
+  b.innerHTML = `<span>Buy ${esc(box.name)}</span><span class="price">${box.price} ¢</span>`;
   b.addEventListener("click", () => buyBox(box, b));
   $shop.appendChild(b);
   return { box, el: b };
@@ -399,28 +651,177 @@ function buyBox(box, el) {
   initAudio();
   el.blur();
   if (save.coins < box.price) return;
+  sfx("click");
   save.coins -= box.price;
   save.boxes.push(box.id);
   persist();
+  popEl($coins);
   if (B.state === "empty") dropBox();
-  mode = "box";
+  setMode("box");
 }
-$switch.addEventListener("click", () => {
-  initAudio();
-  $switch.blur();
-  if (boxBusy()) return;
-  mode = mode === "box" ? "scratch" : "box";
+
+function setMode(m) {
+  if (m === mode) return;
+  if (boxBusy() && m !== "box") return;
+  mode = m;
+  $strip.textContent = STRIP[m];
+  $pageCollection.hidden = m !== "collection";
+  $pageHelp.hidden = m !== "help";
+  if (m === "collection") { collectionScroll = 0; renderCollection(); }
+  if (m === "help") renderHelp();
+}
+menuButtons.forEach(b => b.addEventListener("click", () => { initAudio(); sfx("click"); b.blur(); setMode(b.dataset.mode); }));
+
+function showFind(item, r) {
+  $findView.innerHTML = `<img src="${esc(itemThumb(item))}" alt="${esc(item.name)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
+  $findCap.innerHTML = `<span class="chip" style="background:${esc(r.color)}"></span><span>${esc(item.name)}</span>`;
+}
+if (save.last) {
+  const it = ITEMS.find(i => i.id === save.last);
+  if (it) showFind(it, RARITIES[rarityIndex(it.rarity)] || { color: "#ccc" });
+}
+
+function renderCollection() {
+  const have = ITEMS.filter(i => unique.has(i.id)).length;
+  const pct = ITEMS.length ? Math.round(have / ITEMS.length * 100) : 0;
+  let html = `<h2>Collection</h2>
+    <p class="lead">${have} of ${ITEMS.length} items discovered (${pct}%). Each new item adds to your card bonus.</p>
+    <div class="meter sunken"><i style="width:${pct}%"></i></div>`;
+  RARITIES.forEach((r, ri) => {
+    const list = itemsByRarity[ri];
+    if (!list.length) return;
+    const got = list.filter(i => unique.has(i.id)).length;
+    html += `<h3><span class="chip" style="background:${esc(r.color)}"></span>${esc(r.name)} <small style="font-weight:normal">${got}/${list.length} · +${r.bonus || 0} per card each</small></h3><div class="tiles">`;
+    for (const it of list) {
+      const owned = unique.has(it.id);
+      const pic = owned || it.image
+        ? `<img src="${esc(itemThumb(it))}" alt="" class="${owned ? "" : "locked"}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`
+        : `<span class="q">?</span>`;
+      const inner = `<div class="pic sunken">${pic}</div>
+        <div class="name">${owned ? esc(it.name) : "???"}</div>
+        <div class="count">${owned ? "Found ×" + (save.found[it.id] || 1) : "Not found"}</div>`;
+      html += owned
+        ? `<button type="button" class="tile" data-item="${esc(it.id)}" title="Look at ${esc(it.name)}">${inner}</button>`
+        : `<div class="tile raised">${inner}</div>`;
+    }
+    html += `</div>`;
+  });
+  $pageCollection.innerHTML = html;
+  $pageCollection.scrollTop = collectionScroll;
+  $strip.textContent = STRIP.collection;
+  viewingItem = null;
+}
+
+// ---- item article: a closer look at one item you own
+let viewingItem = null, collectionScroll = 0;
+function ownedInOrder() {
+  return RARITIES.flatMap((r, ri) => itemsByRarity[ri]).filter(i => unique.has(i.id));
+}
+function rarityChance(ri) {
+  const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0);
+  return total ? RARITIES[ri].weight / total : 0;
+}
+const pctText = p => p >= 0.1 ? Math.round(p * 1000) / 10 + "%" : p >= 0.001 ? (p * 100).toFixed(2) + "%" : "<0.1%";
+
+function showItemPage(id) {
+  const it = ITEMS.find(i => i.id === id);
+  if (!it || !unique.has(id)) return;
+  if (viewingItem === null) collectionScroll = $pageCollection.scrollTop;
+  viewingItem = id;
+  const ri = rarityIndex(it.rarity), r = RARITIES[ri] || { name: "?", color: "#ccc" };
+  const list = ownedInOrder(), pos = list.findIndex(i => i.id === id);
+  const perItem = ri >= 0 && itemsByRarity[ri].length ? rarityChance(ri) / itemsByRarity[ri].length : 0;
+  const desc = (it.description || "").trim();
+  $strip.textContent = `Collection: ${it.name}`;
+  $pageCollection.innerHTML = `
+    <div class="article-nav">
+      <button type="button" data-back>◄ Back to Collection</button>
+      <span class="grow"></span>
+      <span class="pos">${pos + 1} of ${list.length}</span>
+      <button type="button" data-nav="-1" ${list.length < 2 ? "disabled" : ""} aria-label="Previous item">&lt;</button>
+      <button type="button" data-nav="1" ${list.length < 2 ? "disabled" : ""} aria-label="Next item">&gt;</button>
+    </div>
+    <h2>${esc(it.name)}</h2>
+    <p class="lead"><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)} item</p>
+    <div class="article">
+      <figure class="viewer raised">
+        <div class="screen sunken" style="--ray:${esc(r.color)}">
+          <div class="rays"></div>
+          <img src="${esc(itemThumb(it))}" alt="${esc(it.name)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">
+        </div>
+        <figcaption><span class="chip" style="background:${esc(r.color)}"></span>${esc(it.name)}</figcaption>
+      </figure>
+      <div>
+        ${desc
+          ? `<p class="flavor"><b>${esc(it.name)},</b> ${esc(desc)}</p>`
+          : `<p class="flavor empty">No description has been written for this item yet.</p>`}
+        <h3>Facts</h3>
+        <table class="facts"><tbody>
+          <tr><th>Rarity</th><td><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)}</td></tr>
+          <tr><th>Times found</th><td>${save.found[id] || 1}</td></tr>
+          <tr><th>Card bonus</th><td>+${r.bonus || 0} coins per card</td></tr>
+          <tr><th>Duplicate value</th><td>${r.dupeCoins || 0} coins</td></tr>
+          <tr><th>Drop chance</th><td>${pctText(perItem)} per box</td></tr>
+        </tbody></table>
+      </div>
+    </div>`;
+  $pageCollection.scrollTop = 0;
+}
+
+$pageCollection.addEventListener("click", e => {
+  const tileBtn = e.target.closest("[data-item]");
+  if (tileBtn) { sfx("click"); return showItemPage(tileBtn.dataset.item); }
+  if (e.target.closest("[data-back]")) { sfx("click"); return renderCollection(); }
+  const nav = e.target.closest("[data-nav]");
+  if (nav && viewingItem) {
+    const list = ownedInOrder(), i = list.findIndex(x => x.id === viewingItem);
+    const next = list[(i + +nav.dataset.nav + list.length) % list.length];
+    sfx("click");
+    showItemPage(next.id);
+  }
 });
+
+function renderHelp() {
+  const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0) || 1;
+  $("help-rarities").innerHTML = RARITIES.map((r, i) => itemsByRarity[i].length
+    ? `<span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> <b>${esc(r.name)}</b> ${Math.round(r.weight / total * 1000) / 10}%`
+    : "").filter(Boolean).join(" · ") + ". Odds can differ between box types.";
+}
+
+function hintText() {
+  if (mode === "scratch") {
+    if (C.state === "done") return "Click the card for the next one.";
+    if (C.state === "scratching") return "Drag across the foil to scratch. Match three values to win.";
+    return "Dealing a new card…";
+  }
+  if (mode === "box") {
+    if (B.state === "idle") return `Click the ${B.box ? B.box.name : "box"} to open it. Hold Space to auto-open.`;
+    if (B.state === "opening") return "Opening…";
+    if (B.state === "revealed") return "Click to add it to your collection.";
+    if (B.state === "empty") return "No boxes left. Buy one from the Wallet, or scratch cards for coins.";
+    return "";
+  }
+  if (mode === "collection") return "Items you haven't found yet show as silhouettes.";
+  return "Scratch & Unbox: Collector's Edition";
+}
 
 function updateHud(dt) {
   const diff = save.coins - shownCoins;
   const step = Math.max(4, Math.abs(diff) * 6) * dt;
   shownCoins = Math.abs(diff) <= step ? save.coins : shownCoins + Math.sign(diff) * step;
-  $coins.textContent = `${Math.round(shownCoins)} coins`;
-  $bonus.textContent = `Item bonus: +${cardBonus()} per card`;
+  $coins.textContent = Math.round(shownCoins);
+  $bonus.textContent = `+${cardBonus()}`;
+  $owned.textContent = save.boxes.length;
+  $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
   for (const s of shopButtons) s.el.disabled = save.coins < s.box.price;
-  $switch.disabled = boxBusy();
-  $switch.textContent = mode === "box" ? "Scratch cards" : `Boxes (${save.boxes.length})`;
+  const busy = boxBusy();
+  for (const b of menuButtons) {
+    b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    b.disabled = busy && b.dataset.mode !== "box";
+  }
+  $hint.textContent = loadError || hintText();
+  $coll.textContent = `Collection ${unique.size}/${ITEMS.length}`;
+  $opened.textContent = `Opened ${Object.values(save.counts).reduce((a, b) => a + b, 0)}`;
 }
 
 // ============================================================ scratch card
@@ -540,7 +941,7 @@ async function finishCard() {
   if (C.win > 0) {
     const tier = VALUES.indexOf(C.win), cc = cardCenter();
     emit(cc.x, cc.y + 12 * S, 20 + tier * 30,
-      { vmin: 200 * S, vmax: 550 * S, up: 150 * S, life: 1.2, smin: 4 * S, smax: 10 * S, color: "#ffe27a", gravity: 800 * S, damp: 1.5 });
+      { vmin: 200 * S, vmax: 550 * S, up: 150 * S, life: 1.2, smin: 4 * S, smax: 10 * S, color: "#ffe600", gravity: 800 * S, damp: 1.5 });
     for (let n = 0; n <= tier; n++) sfx("chime", NOTES[n], n * 0.08);
     await tw(C, { rot: 0.06 }, 0.06);
     await tw(C, { rot: -0.05 }, 0.08);
@@ -548,6 +949,16 @@ async function finishCard() {
   } else {
     sfx("lose");
   }
+}
+
+// Bevelled rectangle, drawn on the canvas to match the window chrome
+function bevelRect(x, y, w, h, face, sunken = false, size = 3) {
+  ctx.fillStyle = face;
+  ctx.fillRect(x, y, w, h);
+  const hi = sunken ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.85)";
+  const lo = sunken ? "rgba(255,255,255,0.85)" : "rgba(0,0,0,0.55)";
+  ctx.fillStyle = hi; ctx.fillRect(x, y, w, size); ctx.fillRect(x, y, size, h);
+  ctx.fillStyle = lo; ctx.fillRect(x, y + h - size, w, size); ctx.fillRect(x + w - size, y, size, h);
 }
 
 function drawCard() {
@@ -558,34 +969,39 @@ function drawCard() {
   ctx.translate(C.ox, 0);
   ctx.rotate(C.rot);
 
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  // drop shadow + ticket body
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
   ctx.fillRect(-182, -205, 380, 470);
-  ctx.fillStyle = "#2a9d8f";
-  ctx.fillRect(-190, -215, 380, 470);
-  ctx.strokeStyle = "#5fd3c3";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(-180, -205, 360, 450);
-  ctx.lineWidth = 8; ctx.strokeStyle = "#1d6b62"; ctx.lineJoin = "round";
-  ctx.font = `34px ${DISPLAY}`; ctx.textAlign = "center";
-  ctx.strokeText("SCRATCH & WIN", 0, -170);
-  ctx.fillStyle = "#fff3c4"; ctx.fillText("SCRATCH & WIN", 0, -170);
+  bevelRect(-190, -215, 380, 470, "#1d3fbf", false, 4);
+  // checker band behind the title
+  for (let i = 0; i < 19; i++) {
+    ctx.fillStyle = i % 2 ? "#ffe600" : "#e8001c";
+    ctx.fillRect(-178 + i * (356 / 19), -204, 356 / 19 + 0.5, 10);
+  }
+  ctx.strokeStyle = "#ffe600";
+  ctx.setLineDash([6, 4]);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-178, -190, 356, 432);
+  ctx.setLineDash([]);
+  text("SCRATCH & WIN", 0, -164, 32, "#ffe600", 7);
 
+  bevelRect(GX - 6, GY - 6, CELL * GRID + 12, CELL * GRID + 12, "#0a1a5c", true, 3);
   for (let i = 0; i < 9; i++) {
-    const x = GX + (i % GRID) * CELL + 4, y = GY + Math.floor(i / GRID) * CELL + 4, s = CELL - 8;
-    ctx.fillStyle = "#fff8ec";
-    ctx.fillRect(x, y, s, s);
+    const x = GX + (i % GRID) * CELL + 3, y = GY + Math.floor(i / GRID) * CELL + 3, s = CELL - 6;
+    bevelRect(x, y, s, s, "#f4f1e6", false, 2);
     if (C.state === "done" && C.winCells.includes(i)) {
-      ctx.strokeStyle = `rgba(255,217,51,${0.6 + 0.4 * Math.sin(t * 8)})`;
+      ctx.strokeStyle = `rgba(255,0,${Math.round(128 + 127 * Math.sin(t * 8))},1)`;
       ctx.lineWidth = 5;
-      ctx.strokeRect(x - 3, y - 3, s + 6, s + 6);
+      ctx.strokeRect(x - 2, y - 2, s + 4, s + 4);
     }
     const v = C.cells[i], col = VALUE_COLORS[v], pop = C.pop[i], mx = x + s / 2, my = y + s / 2;
-    ctx.fillStyle = shade(col, -0.4);
-    ctx.beginPath(); ctx.arc(mx, my, 37 * pop, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#000";
+    ctx.beginPath(); ctx.arc(mx + 2, my + 2, 36 * pop, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = col;
     ctx.beginPath(); ctx.arc(mx, my, 34 * pop, 0, Math.PI * 2); ctx.fill();
-    const fs = 26 * pop;
-    text(String(v), mx, my + fs * 0.36, fs, "#ffffff", 6);
+    ctx.strokeStyle = shade(col, -0.45); ctx.lineWidth = 3; ctx.stroke();
+    const fs = 25 * pop;
+    text(String(v), mx, my + fs * 0.36, fs, "#ffffff", 5);
   }
 
   ctx.imageSmoothingEnabled = false;
@@ -595,12 +1011,12 @@ function drawCard() {
   if (C.state === "done") {
     const won = C.win > 0;
     ctx.globalAlpha = C.resultA;
-    text(won ? `WIN ${C.win}!` : "No match", 0, 212, 34, won ? "#ffe27a" : "#d8e2e0", 8);
-    text(`+${C.bonus} item bonus  ·  tap for next card`, 0, 240, 16, "rgba(255,255,255,0.85)");
+    text(won ? `WINNER! ${C.win} COINS` : "NO MATCH", 0, 212, 28, won ? "#ffe600" : "#d8e2ff", 7);
+    text(`+${C.bonus} card bonus  ·  click for next card`, 0, 236, 14, "#ffffff", 4);
     ctx.globalAlpha = 1;
   } else {
-    text("Scratch to reveal. Match 3 to win!", 0, 205, 19, "#e8fff9");
-    text(`Item bonus: +${cardBonus()} coins per card`, 0, 235, 16, "rgba(255,255,255,0.7)");
+    text("MATCH 3 TO WIN!", 0, 208, 22, "#ffffff", 6);
+    text(`Card bonus: +${cardBonus()} coins`, 0, 232, 14, "#bcd0ff", 4);
   }
   ctx.restore();
 }
@@ -615,7 +1031,6 @@ const B = {
   rarity: 0, item: null, revealTime: 0, labelA: 0, labelScale: 1, nameA: 0,
 };
 const flash = { a: 0, color: "#ffffff" };
-const counterPop = { s: 1 };
 const boxCenter = () => ({ x: W / 2, y: H / 2 - 30 * S });
 const boxBusy = () => B.state === "opening" || B.state === "resetting";
 
@@ -639,7 +1054,7 @@ async function openBox() {
   const box = boxById(save.boxes.shift());
   persist();
   const rarity = rollRarity(box);
-  if (rarity < 0) { toast("This box has nothing in it yet. Add items in the editor.", "#ff9a8a", 3000); return; }
+  if (rarity < 0) { tip("This box has nothing in it yet. Add items in the editor.", 3000); return; }
   B.state = "opening";
   B.box = box;
   B.rarity = rarity;
@@ -681,18 +1096,21 @@ function burst() {
   trauma = Math.min(0.5 + rarity * 0.17, 1);
 
   save.counts[r.id] = (save.counts[r.id] || 0) + 1;
+  save.found[B.item.id] = (save.found[B.item.id] || 0) + 1;
+  save.last = B.item.id;
   const isNew = !unique.has(B.item.id);
   unique.add(B.item.id);
   if (isNew) {
-    toast(`NEW: ${B.item.name}!  +${r.bonus || 0} coins per card`, r.color);
+    tip(`<b>New item: ${esc(B.item.name)}!</b> Your card bonus went up by ${r.bonus || 0}.`);
     popEl($bonus);
   } else {
     const sell = r.dupeCoins || 0;
     save.coins += sell;
-    toast(`Duplicate ${B.item.name} sold for ${sell} coins`, "#cfc8e6");
+    tip(`Duplicate <b>${esc(B.item.name)}</b> sold for ${sell} coins.`);
     popEl($coins);
   }
   persist();
+  showFind(B.item, r);
 
   flash.color = r.color;
   flash.a = Math.min(0.55 + rarity * 0.13, 0.95);
@@ -722,15 +1140,15 @@ function burst() {
 async function collect() {
   B.state = "resetting";
   const bc = boxCenter();
-  tw(B, { itemX: 0, itemY: (28 - bc.y) / S }, 0.35, E.inQuad);
+  // fly toward the top-left (towards the Latest Find panel)
+  tw(B, { itemX: (-bc.x - 40) / S, itemY: (-bc.y + 40) / S }, 0.35, E.inQuad);
   tw(B, { itemScale: 0.15 }, 0.35, E.inQuad);
   tw(B, { rays: 0 }, 0.2);
   tw(B, { labelA: 0, nameA: 0 }, 0.15);
   await wait(0.35);
   B.itemScale = 0;
   sfx("collect", 1 + B.rarity * 0.1);
-  counterPop.s = 1.25;
-  tw(counterPop, { s: 1 }, 0.25, E.outBack);
+  popEl($findView);
   if (save.boxes.length) dropBox();
   else { B.state = "empty"; B.alpha = 0; }
 }
@@ -764,13 +1182,10 @@ function updateBox(dt) {
 
 function drawBoxSprite(bx, by) {
   const box = B.box, im = box && img(box.image);
-  let bodyH = 120, lidH = 34;
   if (im) {
     const k = (box.width || 230) / im.naturalWidth;
     const split = Math.round(clamp(+box.lidSplit || 0, 0, 1) * im.naturalHeight);
-    bodyH = (im.naturalHeight - split) * k;
-    lidH = split * k;
-    const w = im.naturalWidth * k;
+    const bodyH = (im.naturalHeight - split) * k, lidH = split * k, w = im.naturalWidth * k;
     ctx.save();
     ctx.translate(bx, by); ctx.rotate(B.rot); ctx.scale(B.sx, B.sy);
     ctx.drawImage(im, 0, split, im.naturalWidth, im.naturalHeight - split, -w / 2, -bodyH, w, bodyH);
@@ -807,19 +1222,19 @@ function drawItem(item) {
   if (im) {
     const k = 160 / Math.max(im.naturalWidth, im.naturalHeight);
     const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    ctx.imageSmoothingEnabled = im.naturalWidth > 160; // keep small pixel art crisp
     ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.imageSmoothingEnabled = true;
     return;
   }
-  shapePath(item.shape || 0, 78); ctx.fillStyle = shade(item.color || "#cccccc", -0.6); ctx.fill();
-  shapePath(item.shape || 0, 68); ctx.fillStyle = item.color || "#cccccc"; ctx.fill();
+  shapePath(ctx, item.shape || 0, 78); ctx.fillStyle = shade(item.color || "#cccccc", -0.6); ctx.fill();
+  shapePath(ctx, item.shape || 0, 68); ctx.fillStyle = item.color || "#cccccc"; ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath(); ctx.arc(-20, -22, 10, 0, Math.PI * 2); ctx.fill();
 }
 
 function drawBox() {
   const bc = boxCenter();
-  const opened = Object.values(save.counts).reduce((a, b) => a + b, 0);
-
   ctx.save();
   ctx.translate(bc.x, bc.y);
   ctx.scale(S, S);
@@ -829,7 +1244,7 @@ function drawBox() {
     const rc = RARITIES[B.rarity].color;
     ctx.save();
     ctx.translate(B.itemX, B.itemY);
-    ctx.fillStyle = rgba(rc, B.rays * (0.12 + Math.min(B.rarity, 4) * 0.05));
+    ctx.fillStyle = rgba(rc, B.rays * (0.14 + Math.min(B.rarity, 4) * 0.05));
     for (let i = 0; i < 12; i++) {
       const a = B.raysRot + i * Math.PI * 2 / 12;
       ctx.beginPath();
@@ -875,28 +1290,18 @@ function drawBox() {
     ctx.save();
     ctx.translate(0, 138);
     ctx.scale(B.labelScale, B.labelScale);
-    text(r.name.toUpperCase(), 0, 0, 44, r.color, 10);
+    text(r.name.toUpperCase(), 0, 0, 40, r.color, 9);
     ctx.restore();
     ctx.globalAlpha = B.nameA;
-    text(B.item.name, 0, 185, 30, "#ffffff", 8);
+    text(B.item.name, 0, 182, 26, "#ffffff", 7);
     ctx.globalAlpha = 1;
   }
 
-  if (B.state === "empty") text("No boxes", 0, 10, 40, "rgba(243,238,252,0.35)");
+  if (B.state === "empty") {
+    text("NO BOXES", 0, -10, 34, "rgba(255,120,255,0.55)");
+    text("Buy one from the Wallet panel", 0, 22, 15, "rgba(255,255,255,0.45)");
+  }
   ctx.restore();
-
-  // counter (top) and hint (bottom), screen space
-  ctx.save();
-  ctx.translate(W / 2, 30);
-  ctx.scale(counterPop.s, counterPop.s);
-  text(`Opened ${opened}  ·  Collection ${unique.size}/${ITEMS.length}`, 0, 0, Math.max(13, 18 * S), "#cfc8e6", 6);
-  ctx.restore();
-
-  let hint = "";
-  if (B.state === "idle") hint = `Tap or press Space to open ${B.box ? B.box.name : "box"}  (${save.boxes.length} left)`;
-  else if (B.state === "revealed") hint = "Tap to collect  ·  hold Space to auto-roll";
-  else if (B.state === "empty") hint = "Buy a box, or go scratch for coins";
-  if (hint) text(hint, W / 2, H - 22, Math.max(13, 18 * S), "rgba(255,255,255,0.5)");
 }
 
 // ============================================================ input
@@ -918,7 +1323,7 @@ canvas.addEventListener("pointerdown", e => {
     if (C.state === "done") { nextCard(); return; }
     C.last = null;
     scratchTo(cardPoint(localPoint(e)));
-  } else boxPress();
+  } else if (mode === "box") boxPress();
 });
 canvas.addEventListener("pointermove", e => {
   if (!pointerDown || mode !== "scratch") return;
@@ -930,7 +1335,19 @@ canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
 
 window.addEventListener("keydown", e => {
-  if (e.code !== "Space") return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
+  if (mode === "collection" && viewingItem) {
+    if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); return renderCollection(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      const b = $pageCollection.querySelector(`[data-nav="${e.key === "ArrowLeft" ? -1 : 1}"]`);
+      if (b && !b.disabled) b.click();
+      return;
+    }
+  }
+  const jump = { s: "scratch", b: "box", c: "collection", h: "help" }[k];
+  if (jump && !e.repeat) { initAudio(); sfx("click"); setMode(jump); return; }
+  if (e.code !== "Space" || (mode !== "scratch" && mode !== "box")) return;
   e.preventDefault();
   initAudio();
   if (e.repeat) return;
@@ -957,24 +1374,24 @@ function frame(now) {
 
   if (foilDirty) { fctx.putImageData(foilData, 0, 0); foilDirty = false; }
 
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  ctx.save();
-  if (mode === "box") {
-    const sh = trauma * trauma * 30;
-    ctx.translate(rand(-1, 1) * sh, rand(-1, 1) * sh);
-    drawBox();
-  } else {
-    drawCard();
+  if (mode === "scratch" || mode === "box") {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    drawBackdrop();
+    ctx.save();
+    if (mode === "box") {
+      const sh = trauma * trauma * 30;
+      ctx.translate(rand(-1, 1) * sh, rand(-1, 1) * sh);
+      drawBox();
+    } else {
+      drawCard();
+    }
+    drawParticles();
+    ctx.restore();
+    if (flash.a > 0.01 && mode === "box") {
+      ctx.fillStyle = shade(flash.color, 0.6, flash.a);
+      ctx.fillRect(0, 0, W, H);
+    }
   }
-  drawParticles();
-  ctx.restore();
-
-  if (flash.a > 0.01 && mode === "box") {
-    ctx.fillStyle = shade(flash.color, 0.6, flash.a);
-    ctx.fillRect(0, 0, W, H);
-  }
-  if (loadError) text(loadError, W / 2, H - 22, 15, "#ff9a8a");
   requestAnimationFrame(frame);
 }
 

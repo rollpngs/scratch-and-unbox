@@ -51,7 +51,8 @@
       "rarity": "common",
       "shape": 2,
       "color": "#6b8f71",
-      "image": "art/old-button-xenu.png"
+      "image": "art/old-button-xenu.png",
+      "description": ""
     }
   ]
 }
