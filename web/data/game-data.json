@@ -56,7 +56,11 @@
       "weights": {},
       "collections": [
         "collection-9p9i"
-      ]
+      ],
+      "unlock": {
+        "collection": "fruits",
+        "count": 10
+      }
     }
   ],
   "collections": [

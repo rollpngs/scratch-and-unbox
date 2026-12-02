@@ -176,6 +176,7 @@
   .shop { display: grid; gap: 4px; }
   .shop button { width: 100%; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
   .shop .price { font-weight: normal; }
+  .shop button.locked { color: #555; font-style: italic; }
 
   .find .panel-body { flex: 1; }
   .find-view {
@@ -809,7 +810,7 @@
           <p><b>Hold Them Close ($10).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from $5 for a high card up to $2,000 for a royal flush.</p>
           <p><b>Landmine ($25).</b> Twelve tiles: six $5, three $20, one $50 and two mines. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ten safe tiles for a <b>$500 bonus</b> ($640 total).</p>
           <h3>Mystery Boxes</h3>
-          <p><b>Mystery boxes,</b> bought from the Wallet panel. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
+          <p><b>Mystery boxes,</b> bought from the Wallet panel. Some boxes start locked (🔒): find enough different items from the collection they name to unlock them. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
           <h3>Rarities</h3>
           <p id="help-rarities"></p>
           <h3>Duplicates</h3>
@@ -1258,6 +1259,32 @@ function tip(html, ms = 2600) {
 }
 function addCoins(n) { save.coins += n; persist(); popEl($coins); }
 
+// ---- box unlocks (set per box in the editor): find `count` different items from a collection first
+function boxLock(box) {
+  const u = box && box.unlock;
+  if (!u || !(+u.count > 0)) return null;
+  const pool = ITEMS.filter(i => !u.collection || i.collection === u.collection);
+  const need = Math.min(+u.count, pool.length), have = pool.filter(i => unique.has(i.id)).length;
+  if (have >= need) return null;
+  const name = u.collection ? (COLLECTIONS.find(c => c.id === u.collection) || {}).name || "items" : "items";
+  return { have, need, name };
+}
+if (!Array.isArray(save.unlockedBoxes)) { // first run: boxes already earned get no fanfare
+  save.unlockedBoxes = BOXES.filter(b => b.unlock && !boxLock(b)).map(b => b.id);
+  persist();
+}
+function checkUnlocks() {
+  for (const b of BOXES) {
+    if (!b.unlock || boxLock(b) || save.unlockedBoxes.includes(b.id)) continue;
+    save.unlockedBoxes.push(b.id);
+    persist();
+    tip(`<b>🔓 ${esc(b.name)} unlocked!</b> You can buy it from the Wallet now.`, 4500);
+    sfx("upgrade", 1.2); sfx("chime", 2, 0.1); sfx("chime", 2.5, 0.2);
+    const s2 = shopButtons.find(x => x.box === b);
+    if (s2) popEl(s2.el);
+  }
+}
+
 const shopButtons = BOXES.map(box => {
   const b = document.createElement("button");
   b.type = "button";
@@ -1266,6 +1293,7 @@ const shopButtons = BOXES.map(box => {
     ? box.collections.map(id => (COLLECTIONS.find(c => c.id === id) || { name: id ? "" : "No collection" }).name).filter(Boolean)
     : null;
   b.title = cols ? `Contains: ${cols.join(", ")}` : "Contains items from every collection";
+  b.dataset.title = b.title;
   b.addEventListener("click", () => buyBox(box, b, 1));
   const x5 = document.createElement("button");
   x5.type = "button";
@@ -1277,12 +1305,27 @@ const shopButtons = BOXES.map(box => {
   row.className = "shop-row";
   row.append(b, x5);
   $shop.appendChild(row);
-  return { box, el: b, x5 };
+  return { box, el: b, x5, lockKey: null };
 });
+setTimeout(checkUnlocks, 800); // e.g. the editor lowered a requirement you already meet
+// Locked boxes show what's needed instead of a price
+function updateShopLock(s2) {
+  const lock = boxLock(s2.box), key = lock ? `${lock.have}/${lock.need}` : "";
+  if (key === s2.lockKey) return lock;
+  s2.lockKey = key;
+  s2.el.classList.toggle("locked", !!lock);
+  s2.el.innerHTML = lock
+    ? `<span>🔒 ${esc(s2.box.name)}</span><span class="price">${lock.have}/${lock.need}</span>`
+    : `<span>Buy ${esc(s2.box.name)}</span><span class="price">${fmt(s2.box.price)}</span>`;
+  if (lock) s2.el.title = `Locked: find ${lock.need} different ${lock.name} items to unlock (${lock.have} so far)`;
+  else s2.el.title = s2.el.dataset.title || s2.el.title;
+  return lock;
+}
 function buyBox(box, el, qty = 1) {
   initAudio();
   el.blur();
   const free = DEV_ON && DEBUG.infinite;
+  if (boxLock(box)) return;
   if (!free && save.coins < box.price * qty) return;
   sfx("click");
   if (!free) save.coins -= box.price * qty;
@@ -1805,8 +1848,9 @@ function updateHud(dt) {
   $owned.textContent = save.boxes.length;
   $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
   for (const s of shopButtons) {
-    s.el.disabled = !(DEV_ON && DEBUG.infinite) && save.coins < s.box.price;
-    s.x5.disabled = !(DEV_ON && DEBUG.infinite) && save.coins < s.box.price * 5;
+    const locked = updateShopLock(s);
+    s.el.disabled = !!locked || (!(DEV_ON && DEBUG.infinite) && save.coins < s.box.price);
+    s.x5.disabled = !!locked || (!(DEV_ON && DEBUG.infinite) && save.coins < s.box.price * 5);
   }
   renderBoxbar();
   // multi-open only opens the box type currently on screen
@@ -2897,6 +2941,7 @@ async function openMany(n) {
   // Grant in the order rolled (so "NEW" is correct), then show sorted worst → best.
   const results = drops.map(d => grantItem(d.item, d.rarity));
   persist();
+  setTimeout(checkUnlocks, 2500);
   const order = results.map((r, i) => ({ r, i })).sort((a, b) => a.r.rarity - b.r.rarity || a.i - b.i).map(x => x.r);
   const best = order[order.length - 1];
   showFind(best.item, RARITIES[best.rarity], best.shiny);
@@ -3027,6 +3072,7 @@ function burst() {
 
   const res = grantItem(B.item, rarity);
   persist();
+  setTimeout(checkUnlocks, 1600);
   B.shiny = res.shiny;
   showFind(B.item, r, res.shiny);
   if (res.shiny) for (let n = 0; n < 6; n++) sfx("chime", NOTES[NOTES.length - 1 - (n % 3)] * 1.5, 0.5 + n * 0.07);

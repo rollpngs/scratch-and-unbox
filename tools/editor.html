@@ -186,6 +186,9 @@
   .matrix thead th { background: var(--face); }
   .matrix tfoot th, .matrix tfoot td { background: #eeeeee; font-weight: bold; }
   .matrix .swatch { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--dk); margin-right: 5px; vertical-align: -1px; }
+  .unlock-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .unlock-row input { width: 64px; }
+  .unlock-row select { flex: 1; min-width: 110px; }
   .box-odds { display: grid; gap: 4px; grid-template-columns: 1fr 96px; align-items: center; }
   .pct-in { display: flex; align-items: center; gap: 3px; font-weight: bold; }
   .pct-in input { width: 100%; }
@@ -540,6 +543,17 @@ function renderBoxes() {
         <label class="field">Size on screen<input id="b-width-${bi}" class="num" type="number" min="80" max="400" data-f="width" value="${b.width ?? 230}"></label>
       </div>
       <label class="field">Lid split<input id="b-split-${bi}" type="range" min="0" max="80" step="0.5" data-f="lidSplit" value="${split}"></label>
+      <div class="field">Unlock</div>
+      <div class="unlock-row">
+        <span>Find</span>
+        <input id="b-ucount-${bi}" class="num" type="number" min="0" data-f="unlockCount" value="${b.unlock && +b.unlock.count > 0 ? +b.unlock.count : 0}" aria-label="Items needed to unlock ${esc(b.name)}">
+        <span>items from</span>
+        <select id="b-ucol-${bi}" data-f="unlockCol" aria-label="Collection that unlocks ${esc(b.name)}">
+          <option value="">any collection</option>
+          ${data.collections.map(c => `<option value="${esc(c.id)}" ${b.unlock && b.unlock.collection === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+        </select>
+      </div>
+      <span class="muted">${b.unlock && +b.unlock.count > 0 ? "Locked in the shop until the player has found that many different items." : "0 = always available."}</span>
       <div class="field">Contains items from</div>
       <div class="box-cols">
         <label class="check"><input type="checkbox" id="b-allcols-${bi}" data-f="allCols" ${boxCols(b) ? "" : "checked"}> All collections</label>
@@ -659,6 +673,12 @@ $("boxes").addEventListener("input", e => {
     const ri = +e.target.dataset.ri, pcts = oddsFor(gameWeights(b));
     setBoxPercents(b, rebalance(pcts, ri, +e.target.value, activeRarities(b)));
     return updateOddsUI(+card.dataset.bi, e.target);
+  }
+  if (f === "unlockCount" || f === "unlockCol") {
+    const count = +card.querySelector('[data-f="unlockCount"]').value || 0, col = card.querySelector('[data-f="unlockCol"]').value;
+    if (count > 0) b.unlock = { collection: col, count }; else delete b.unlock;
+    markDirty();
+    return;
   }
   if (f === "file" || f === "allCols" || f === "col") return; // handled on "change"
   b[f] = e.target.type === "number" ? (e.target.value === "" ? 0 : +e.target.value) : e.target.value;
