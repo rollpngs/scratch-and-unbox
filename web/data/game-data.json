@@ -5,7 +5,7 @@
       "name": "Common",
       "color": "#dfe6ee",
       "weight": 60,
-      "bonus": 1,
+      "bonus": 0.5,
       "dupeCoins": 2
     },
     {
@@ -13,7 +13,7 @@
       "name": "Rare",
       "color": "#4aa3ff",
       "weight": 25,
-      "bonus": 2,
+      "bonus": 1,
       "dupeCoins": 5
     },
     {
@@ -21,7 +21,7 @@
       "name": "Epic",
       "color": "#b65cff",
       "weight": 11,
-      "bonus": 4,
+      "bonus": 5,
       "dupeCoins": 15
     },
     {

@@ -812,7 +812,7 @@
           <h3>Sticker Album</h3>
           <p><b>The sticker album,</b> on the Collection screen. Every item is a numbered sticker slot; new finds get stuck in the next time you open the album. Flip pages with the arrows, the tabs or the arrow keys. Click a sticker to inspect it as a holographic card: move your mouse to tilt it, drag to spin it, scroll to zoom.</p>
           <p><b>The trophy shelf,</b> above the album. Drag your favourite stickers onto it (or use <b>Put on shelf</b> on a sticker’s page) to show them off. Drag one back into the album or press its <b>×</b> to take it down.</p>
-          <p><b>Shiny variants.</b> One drop in 50 is shiny: shimmering colours and sparkles. A shiny copy still counts toward the item’s level, and shiny stickers get a ✦ in the album.</p>
+          <p><b>Shiny variants.</b> One drop in 1,000 is shiny: shimmering colours and sparkles. A shiny copy still counts toward the item’s level, and shiny stickers get a ✦ in the album.</p>
           <h3>Opening Many</h3>
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
@@ -1639,7 +1639,7 @@ function showItemPage(id, shinyView = null) {
           <tr><th>Rarity</th><td><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)}</td></tr>
           ${collectionName(it) ? `<tr><th>Collection</th><td>${esc(collectionName(it))}${num ? ` (#${String(num).padStart(2, "0")})` : ""}</td></tr>` : ""}
           <tr><th>Times found</th><td>${save.found[id] || 1}</td></tr>
-          <tr><th>Shiny copies</th><td>${shinyN ? `<span class="shiny-txt">✦ ${shinyN}</span>` : `<span style="font-weight:normal">None yet (${Math.round(SHINY_CHANCE * 100)}% of drops are shiny)</span>`}</td></tr>
+          <tr><th>Shiny copies</th><td>${shinyN ? `<span class="shiny-txt">✦ ${shinyN}</span>` : `<span style="font-weight:normal">None yet (${+(SHINY_CHANCE * 100).toFixed(2)}% of drops are shiny)</span>`}</td></tr>
           <tr><th>Level</th><td>${itemLevel(id)} of ${MAX_LEVEL}${itemLevel(id) < MAX_LEVEL
             ? ` <span style="font-weight:normal">(${save.found[id] || 1}/${nextLevelAt(itemLevel(id))} copies to Lv ${itemLevel(id) + 1})</span>` : " (max)"}</td></tr>
           <tr><th>Card bonus</th><td>+${(r.bonus || 0) * itemLevel(id)}% on ticket wins <span style="font-weight:normal">(${r.bonus || 0}% × Lv ${itemLevel(id)})</span></td></tr>
@@ -3042,7 +3042,7 @@ function burst() {
 
 // Add one found item to the player's save. New items join the collection; duplicates
 // level the item up; once an item is max level, extra copies sell for coins.
-const SHINY_CHANCE = 0.02; // 1 in 50 drops is a shiny variant
+const SHINY_CHANCE = 0.001; // 1 in 1,000 drops is a shiny variant
 function grantItem(item, ri) {
   const r = RARITIES[ri];
   const shiny = DEV_ON && DEBUG.shiny ? true : Math.random() < SHINY_CHANCE;
@@ -3070,7 +3070,7 @@ function resultLine(res) {
 }
 function resultTip(res) {
   const n = `<b>${esc(res.item.name)}</b>`;
-  if (res.shiny) return `<b>✦ SHINY ${esc(res.item.name)}! ✦</b> A rare sparkly variant (1 in 50).`;
+  if (res.shiny) return `<b>✦ SHINY ${esc(res.item.name)}! ✦</b> A rare sparkly variant (1 in 1,000).`;
   if (res.isNew) return `<b>New item: ${esc(res.item.name)}!</b> Card bonus +${res.bonus}%.`;
   if (res.levelUp) return `${n} reached <b>Lv ${res.level}</b>! Card bonus +${res.bonus}%.`;
   if (res.sold) return `${n} is already max level. The extra sold for ${fmt(res.sold)}.`;
