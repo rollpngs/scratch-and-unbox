@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scratch &amp; Unbox Editor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<style>
+  :root {
+    --bg: #1b1726;
+    --panel: #241e33;
+    --panel-2: #2c2540;
+    --line: #3a3150;
+    --fg: #f3eefc;
+    --muted: #a99fc4;
+    --gold: #ffd34d;
+    --gold-ink: #3b2a00;
+    --danger: #ff7b6b;
+    --ok: #7fd88f;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 600 14px/1.45 var(--body); }
+  .bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .bar h1 { font: 1.5rem var(--display); margin: 0; letter-spacing: 0.02em; }
+  .status { color: var(--muted); font-weight: 800; flex: 1; min-width: 180px; }
+  .status.dirty { color: var(--gold); }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--danger); }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 36px; }
+  section > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
+  h2 { font: 1.35rem var(--display); margin: 0; letter-spacing: 0.02em; }
+  h3 { font: 1.05rem var(--display); margin: 0; letter-spacing: 0.02em; }
+  .help { color: var(--muted); margin: 0; max-width: 70ch; }
+  button, .btn {
+    font: 800 0.9rem var(--body); color: var(--fg); background: var(--panel-2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap;
+  }
+  button:hover, .btn:hover { border-color: var(--muted); }
+  button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+  button.danger { color: var(--danger); }
+  button.danger.armed { background: var(--danger); color: #2a0b06; border-color: var(--danger); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input, select {
+    font: 700 0.9rem var(--body); color: var(--fg); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; width: 100%;
+  }
+  input[type="color"] { padding: 2px; height: 34px; width: 48px; }
+  input[type="range"] { padding: 0; }
+  input[type="file"] { display: none; }
+  label.field { display: grid; gap: 4px; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* rarities */
+  .rar-table { display: grid; gap: 8px; }
+  .rar-row {
+    display: grid; align-items: end; gap: 10px;
+    grid-template-columns: auto minmax(120px, 1.4fr) auto repeat(3, minmax(70px, 0.6fr)) 70px auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  .order { display: flex; flex-direction: column; gap: 4px; }
+  .order button { padding: 2px 8px; }
+  .odds { font: 1.15rem var(--display); text-align: right; padding-bottom: 4px; }
+  @media (max-width: 760px) { .rar-row { grid-template-columns: auto 1fr auto; } .rar-row .wide { grid-column: span 3; } }
+
+  /* cards */
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; align-content: start; }
+  .card.paste-target { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .card .row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+  .card .row > * { flex: 1; }
+  .card .row > .fixed { flex: 0 0 auto; }
+  .thumb {
+    height: 140px; border-radius: 8px; display: grid; place-items: center; overflow: hidden;
+    background: repeating-conic-gradient(#221c30 0 25%, #1d1829 0 50%) 0 0 / 16px 16px;
+  }
+  .thumb img { max-width: 92%; max-height: 92%; object-fit: contain; }
+  .thumb .none { color: var(--muted); font-weight: 800; }
+
+  .box-card { grid-template-columns: 1fr; }
+  .lidprev { position: relative; justify-self: center; cursor: ns-resize; touch-action: none; user-select: none; }
+  .lidprev img { display: block; max-width: 100%; max-height: 220px; }
+  .lidline { position: absolute; left: -6px; right: -6px; border-top: 2px dashed var(--gold); pointer-events: none; }
+  .lidline span {
+    position: absolute; right: 0; top: -22px; font: 0.72rem var(--body); font-weight: 800;
+    background: var(--gold); color: var(--gold-ink); padding: 1px 6px; border-radius: 4px;
+  }
+  .box-odds { display: grid; gap: 6px; grid-template-columns: 1fr 70px 52px; align-items: center; }
+  .box-odds .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+
+  .group { display: grid; gap: 10px; }
+  .group-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill { font-weight: 800; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; }
+  .empty-note { color: var(--danger); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Game editor</h1>
+  <span class="status" id="status">Loading…</span>
+  <a class="btn" href="/" target="_blank" rel="noopener">Open game ↗</a>
+  <button class="primary" id="save" type="button">Save changes</button>
+</div>
+
+<main>
+  <section>
+    <header>
+      <h2>Rarities</h2>
+      <p class="help">Top is most common. Weight sets how often each rarity rolls; the odds column shows the result. Card bonus is the coins every scratch card pays extra once you own an item of that rarity. Duplicate coins is what a repeat sells for.</p>
+    </header>
+    <div class="rar-table" id="rarities"></div>
+    <p><button type="button" id="add-rarity">+ Add rarity</button></p>
+  </section>
+
+  <section>
+    <header>
+      <h2>Boxes</h2>
+      <p class="help">Each box is sold in the game for its price. Upload an image, or copy one and press Ctrl+V with your mouse over the box. Drag the dashed line on the image to set where the lid splits off. Leave a box's odds blank to use the rarity's normal weight.</p>
+    </header>
+    <div class="grid" id="boxes"></div>
+    <p><button type="button" id="add-box">+ Add box</button></p>
+  </section>
+
+  <section>
+    <header>
+      <h2>Items</h2>
+      <p class="help">Upload a PNG with a transparent background for the best look, or copy an image and press Ctrl+V with your mouse over a card (it gets a gold outline). Items without an image use a coloured shape.</p>
+    </header>
+    <div class="group" id="items"></div>
+  </section>
+</main>
+
+<script>
+const SHAPES = ["Circle", "Diamond", "Hexagon", "Star"];
+let data = null;
+let pending = {};   // "art/x.png" -> dataURL, uploaded on save
+let dirty = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slug = s => String(s || "item").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item";
+const uid = s => slug(s) + "-" + Math.random().toString(36).slice(2, 6);
+const src = p => pending[p] || ("/" + p);
+
+function setStatus(text, cls = "") { const el = $("status"); el.textContent = text; el.className = "status " + cls; }
+function markDirty() { dirty = true; setStatus("Unsaved changes", "dirty"); }
+
+// ------------------------------------------------------------ load / save
+async function load() {
+  try {
+    const res = await fetch("/data/game-data.json", { cache: "no-store" });
+    data = await res.json();
+    data.rarities ||= []; data.boxes ||= []; data.items ||= [];
+    renderAll();
+    setStatus("All changes saved", "ok");
+  } catch (e) {
+    setStatus("Couldn't load game data. Is the server running?", "err");
+  }
+}
+
+async function saveAll() {
+  const problems = [];
+  data.rarities.forEach((r, i) => { if (!r.name.trim()) problems.push(`Rarity ${i + 1} needs a name`); });
+  data.boxes.forEach((b, i) => { if (!b.name.trim()) problems.push(`Box ${i + 1} needs a name`); });
+  data.items.forEach(it => { if (!it.name.trim()) problems.push(`An item in ${rarName(it.rarity)} needs a name`); });
+  if (!data.boxes.length) problems.push("Add at least one box");
+  if (!data.items.length) problems.push("Add at least one item");
+  if (problems.length) { setStatus(problems[0], "err"); return; }
+
+  // Only upload images that are still used
+  const used = new Set([...data.items.map(i => i.image), ...data.boxes.map(b => b.image)].filter(Boolean));
+  const uploads = {};
+  for (const [p, d] of Object.entries(pending)) if (used.has(p)) uploads[p] = d;
+
+  $("save").disabled = true;
+  setStatus("Saving…");
+  try {
+    const res = await fetch("/api/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data, uploads }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || res.status);
+    pending = {};
+    dirty = false;
+    setStatus("Saved. Reload the game tab to see your changes.", "ok");
+    renderAll();
+  } catch (e) {
+    setStatus("Save failed: " + e.message, "err");
+  } finally {
+    $("save").disabled = false;
+  }
+}
+
+// ------------------------------------------------------------ helpers
+const rarName = id => (data.rarities.find(r => r.id === id) || {}).name || "?";
+function itemsIn(id) { return data.items.filter(i => i.rarity === id); }
+
+function shapeThumb(shape, color) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 120;
+  const x = c.getContext("2d");
+  x.translate(60, 60);
+  const path = r => {
+    x.beginPath();
+    const pts = shape === 0 ? 28 : shape === 1 ? 4 : shape === 2 ? 6 : 10;
+    for (let i = 0; i < pts; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / pts;
+      let rr = shape === 1 ? r * 1.15 : shape === 3 ? (i % 2 ? r * 0.5 : r * 1.15) : r;
+      i ? x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    x.closePath();
+  };
+  path(44); x.fillStyle = "rgba(0,0,0,0.45)"; x.fill();
+  path(38); x.fillStyle = color || "#cccccc"; x.fill();
+  return c.toDataURL();
+}
+
+function oddsFor(weights) {
+  const total = weights.reduce((a, b) => a + b, 0);
+  return weights.map(w => total > 0 ? (w / total * 100) : 0);
+}
+const fmtPct = p => p === 0 ? "0%" : p < 1 ? p.toFixed(2) + "%" : p < 10 ? p.toFixed(1) + "%" : Math.round(p) + "%";
+
+// Weight each rarity gets in the game (rarities with no items can't roll)
+function gameWeights(box) {
+  return data.rarities.map(r => {
+    if (!itemsIn(r.id).length) return 0;
+    const o = box && box.weights ? box.weights[r.id] : null;
+    return Math.max(0, +(o !== null && o !== undefined && o !== "" ? o : r.weight) || 0);
+  });
+}
+
+// Two-click delete
+function armDelete(btn, action) {
+  if (btn.classList.contains("armed")) { action(); return; }
+  btn.classList.add("armed");
+  btn.textContent = "Click again to delete";
+  setTimeout(() => { if (btn.isConnected) { btn.classList.remove("armed"); btn.textContent = "Delete"; } }, 3000);
+}
+
+function readImage(file, nameHint, done) {
+  const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[file.type];
+  if (!ext) { setStatus("Use a PNG, JPG, WebP or GIF image", "err"); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    const p = `art/${uid(nameHint)}.${ext}`;
+    pending[p] = fr.result;
+    markDirty();
+    done(p);
+  };
+  fr.readAsDataURL(file);
+}
+
+// ------------------------------------------------------------ render: rarities
+function renderRarities() {
+  const odds = oddsFor(gameWeights(null));
+  $("rarities").innerHTML = data.rarities.map((r, i) => `
+    <div class="rar-row" data-i="${i}">
+      <div class="order">
+        <button type="button" data-act="up" ${i === 0 ? "disabled" : ""} aria-label="Move up">▲</button>
+        <button type="button" data-act="down" ${i === data.rarities.length - 1 ? "disabled" : ""} aria-label="Move down">▼</button>
+      </div>
+      <label class="field">Name<input id="r-name-${i}" data-f="name" value="${esc(r.name)}"></label>
+      <label class="field">Colour<input id="r-color-${i}" type="color" data-f="color" value="${esc(r.color)}"></label>
+      <label class="field">Weight<input id="r-weight-${i}" class="num" type="number" min="0" step="0.1" data-f="weight" value="${r.weight}"></label>
+      <label class="field">Card bonus<input id="r-bonus-${i}" class="num" type="number" min="0" data-f="bonus" value="${r.bonus ?? 0}"></label>
+      <label class="field">Duplicate coins<input id="r-dupe-${i}" class="num" type="number" min="0" data-f="dupeCoins" value="${r.dupeCoins ?? 0}"></label>
+      <div class="odds num" style="color:${esc(r.color)}" data-odds="${i}">${fmtPct(odds[i])}</div>
+      <button type="button" class="danger" data-act="del">Delete</button>
+    </div>`).join("");
+}
+
+$("rarities").addEventListener("input", e => {
+  const row = e.target.closest(".rar-row"); if (!row) return;
+  const r = data.rarities[+row.dataset.i], f = e.target.dataset.f;
+  r[f] = e.target.type === "number" ? (e.target.value === "" ? 0 : +e.target.value) : e.target.value;
+  markDirty();
+  if (f === "color") row.querySelector(".odds").style.color = r.color;
+  refreshOdds();
+  if (f === "name" || f === "color") { renderBoxes(); renderItems(); }
+});
+$("rarities").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const i = +btn.closest(".rar-row").dataset.i, list = data.rarities;
+  if (btn.dataset.act === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  else if (btn.dataset.act === "down" && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+  else if (btn.dataset.act === "del") {
+    const n = itemsIn(list[i].id).length;
+    if (n) { setStatus(`Move or delete the ${n} ${list[i].name} item(s) first`, "err"); return; }
+    return armDelete(btn, () => { list.splice(i, 1); markDirty(); renderAll(); });
+  } else return;
+  markDirty();
+  renderAll();
+});
+$("add-rarity").addEventListener("click", () => {
+  data.rarities.push({ id: uid("rarity"), name: "New rarity", color: "#7fd88f", weight: 5, bonus: 3, dupeCoins: 10 });
+  markDirty();
+  renderAll();
+});
+
+function refreshOdds() {
+  const odds = oddsFor(gameWeights(null));
+  document.querySelectorAll("[data-odds]").forEach(el => { el.textContent = fmtPct(odds[+el.dataset.odds]); });
+  data.boxes.forEach((b, bi) => {
+    const bo = oddsFor(gameWeights(b));
+    document.querySelectorAll(`[data-box-odds="${bi}"]`).forEach(el => { el.textContent = fmtPct(bo[+el.dataset.r]); });
+  });
+}
+
+// ------------------------------------------------------------ render: boxes
+function renderBoxes() {
+  $("boxes").innerHTML = data.boxes.map((b, bi) => {
+    const odds = oddsFor(gameWeights(b));
+    const split = Math.round((b.lidSplit ?? 0.35) * 1000) / 10;
+    return `
+    <div class="card box-card" data-bi="${bi}" data-id="${esc(b.id)}">
+      <div class="thumb" style="height:auto;min-height:140px;padding:12px">
+        ${b.image
+          ? `<div class="lidprev"><img src="${esc(src(b.image))}" alt="${esc(b.name)}" draggable="false">
+               <div class="lidline" style="top:${split}%"><span>lid ↑ ${split}%</span></div></div>`
+          : `<span class="none">No image (uses the red gift box)</span>`}
+      </div>
+      <div class="row">
+        <label class="btn fixed">Upload image<input id="b-file-${bi}" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-f="file"></label>
+        <button type="button" class="fixed" data-act="paste">Paste image</button>
+        ${b.image ? `<button type="button" class="fixed" data-act="noimg">Remove image</button>` : ""}
+      </div>
+      <label class="field">Name<input id="b-name-${bi}" data-f="name" value="${esc(b.name)}"></label>
+      <div class="row">
+        <label class="field">Price (coins)<input id="b-price-${bi}" class="num" type="number" min="0" data-f="price" value="${b.price}"></label>
+        <label class="field">Size on screen<input id="b-width-${bi}" class="num" type="number" min="80" max="400" data-f="width" value="${b.width ?? 230}"></label>
+      </div>
+      <label class="field">Lid split<input id="b-split-${bi}" type="range" min="0" max="80" step="0.5" data-f="lidSplit" value="${split}"></label>
+      <div class="field">Odds in this box</div>
+      <div class="box-odds">
+        ${data.rarities.map((r, ri) => `
+          <span><span class="swatch" style="background:${esc(r.color)}"></span>${esc(r.name)}</span>
+          <input id="b-w-${bi}-${r.id}" class="num" type="number" min="0" step="0.1" data-f="weight" data-r="${esc(r.id)}"
+            placeholder="${r.weight}" value="${b.weights && b.weights[r.id] !== undefined && b.weights[r.id] !== "" ? b.weights[r.id] : ""}" aria-label="${esc(r.name)} weight">
+          <span class="num" style="text-align:right" data-box-odds="${bi}" data-r="${ri}">${fmtPct(odds[ri])}</span>`).join("")}
+      </div>
+      <div class="row"><span></span><button type="button" class="danger fixed" data-act="del">Delete</button></div>
+    </div>`;
+  }).join("");
+}
+
+function setSplit(card, pct) {
+  const b = data.boxes[+card.dataset.bi];
+  pct = Math.max(0, Math.min(80, Math.round(pct * 2) / 2));
+  b.lidSplit = pct / 100;
+  const line = card.querySelector(".lidline");
+  if (line) { line.style.top = pct + "%"; line.querySelector("span").textContent = `lid ↑ ${pct}%`; }
+  card.querySelector('[data-f="lidSplit"]').value = pct;
+  markDirty();
+}
+
+$("boxes").addEventListener("input", e => {
+  const card = e.target.closest(".box-card"); if (!card) return;
+  const b = data.boxes[+card.dataset.bi], f = e.target.dataset.f;
+  if (f === "lidSplit") return setSplit(card, +e.target.value);
+  if (f === "weight") {
+    b.weights ||= {};
+    if (e.target.value === "") delete b.weights[e.target.dataset.r];
+    else b.weights[e.target.dataset.r] = +e.target.value;
+    markDirty();
+    return refreshOdds();
+  }
+  if (f === "file") return;
+  b[f] = e.target.type === "number" ? (e.target.value === "" ? 0 : +e.target.value) : e.target.value;
+  markDirty();
+});
+$("boxes").addEventListener("change", e => {
+  if (e.target.dataset.f !== "file" || !e.target.files[0]) return;
+  const b = data.boxes[+e.target.closest(".box-card").dataset.bi];
+  readImage(e.target.files[0], b.name, p => { b.image = p; renderBoxes(); });
+});
+$("boxes").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const bi = +btn.closest(".box-card").dataset.bi;
+  if (btn.dataset.act === "paste") return pasteFromClipboard({ kind: "box", id: data.boxes[bi].id });
+  if (btn.dataset.act === "noimg") { data.boxes[bi].image = null; markDirty(); renderBoxes(); }
+  if (btn.dataset.act === "del") armDelete(btn, () => { data.boxes.splice(bi, 1); markDirty(); renderBoxes(); });
+});
+// Drag the lid line on the image
+$("boxes").addEventListener("pointerdown", e => {
+  const prev = e.target.closest(".lidprev"); if (!prev) return;
+  const card = prev.closest(".box-card");
+  const move = ev => { const r = prev.getBoundingClientRect(); setSplit(card, (ev.clientY - r.top) / r.height * 100); };
+  prev.setPointerCapture(e.pointerId);
+  move(e);
+  prev.onpointermove = move;
+  prev.onpointerup = prev.onpointercancel = () => { prev.onpointermove = null; };
+});
+$("add-box").addEventListener("click", () => {
+  data.boxes.push({ id: uid("box"), name: "New box", price: 25, image: null, lidSplit: 0.35, width: 230, weights: {} });
+  markDirty();
+  renderBoxes();
+});
+
+// ------------------------------------------------------------ render: items
+function renderItems() {
+  $("items").innerHTML = data.rarities.map(r => {
+    const list = data.items.map((it, ii) => ({ it, ii })).filter(x => x.it.rarity === r.id);
+    return `
+    <div class="group">
+      <div class="group-head">
+        <h3 style="color:${esc(r.color)}">${esc(r.name)}</h3>
+        <span class="pill" style="color:${esc(r.color)}">${list.length} item${list.length === 1 ? "" : "s"}</span>
+        <button type="button" data-add="${esc(r.id)}">+ Add ${esc(r.name)} item</button>
+        ${list.length ? "" : `<span class="empty-note">Empty: this rarity can't drop until it has an item</span>`}
+      </div>
+      <div class="grid">${list.map(({ it, ii }) => itemCard(it, ii)).join("")}</div>
+    </div>`;
+  }).join("");
+}
+
+function itemCard(it, ii) {
+  return `
+  <div class="card item-card" data-ii="${ii}" data-id="${esc(it.id)}">
+    <div class="thumb"><img src="${esc(it.image ? src(it.image) : shapeThumb(it.shape || 0, it.color))}" alt="${esc(it.name)}"></div>
+    <div class="row">
+      <label class="btn fixed">Upload image<input id="i-file-${esc(it.id)}" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-f="file"></label>
+      <button type="button" class="fixed" data-act="paste">Paste image</button>
+      ${it.image ? `<button type="button" class="fixed" data-act="noimg">Use shape</button>` : ""}
+    </div>
+    <label class="field">Name<input id="i-name-${esc(it.id)}" data-f="name" value="${esc(it.name)}"></label>
+    <label class="field">Rarity
+      <select id="i-rar-${esc(it.id)}" data-f="rarity">
+        ${data.rarities.map(r => `<option value="${esc(r.id)}" ${r.id === it.rarity ? "selected" : ""}>${esc(r.name)}</option>`).join("")}
+      </select>
+    </label>
+    ${it.image ? "" : `
+    <div class="row">
+      <label class="field">Shape
+        <select id="i-shape-${esc(it.id)}" data-f="shape">
+          ${SHAPES.map((s, si) => `<option value="${si}" ${si === (it.shape || 0) ? "selected" : ""}>${s}</option>`).join("")}
+        </select>
+      </label>
+      <label class="field fixed">Colour<input id="i-color-${esc(it.id)}" type="color" data-f="color" value="${esc(it.color || "#cccccc")}"></label>
+    </div>`}
+    <div class="row"><span></span><button type="button" class="danger fixed" data-act="del">Delete</button></div>
+  </div>`;
+}
+
+$("items").addEventListener("input", e => {
+  const card = e.target.closest(".item-card"); if (!card) return;
+  const it = data.items[+card.dataset.ii], f = e.target.dataset.f;
+  if (f === "file") return;
+  if (f === "shape") it.shape = +e.target.value;
+  else it[f] = e.target.value;
+  markDirty();
+  if (f === "rarity") { renderItems(); renderRarities(); renderBoxes(); }
+  else if ((f === "shape" || f === "color") && !it.image) card.querySelector(".thumb img").src = shapeThumb(it.shape || 0, it.color);
+});
+$("items").addEventListener("change", e => {
+  if (e.target.dataset.f !== "file" || !e.target.files[0]) return;
+  const it = data.items[+e.target.closest(".item-card").dataset.ii];
+  readImage(e.target.files[0], it.name, p => { it.image = p; renderItems(); });
+});
+$("items").addEventListener("click", e => {
+  const add = e.target.closest("button[data-add]");
+  if (add) {
+    data.items.push({ id: uid("item"), name: "New item", rarity: add.dataset.add, shape: 0, color: "#9fd3ff", image: null });
+    markDirty();
+    renderAll();
+    const cards = document.querySelectorAll(".item-card");
+    const last = [...cards].find(c => +c.dataset.ii === data.items.length - 1);
+    if (last) { last.scrollIntoView({ block: "center", behavior: "smooth" }); last.querySelector('[data-f="name"]').select(); }
+    return;
+  }
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const ii = +btn.closest(".item-card").dataset.ii;
+  if (btn.dataset.act === "paste") return pasteFromClipboard({ kind: "item", id: data.items[ii].id });
+  if (btn.dataset.act === "noimg") { data.items[ii].image = null; markDirty(); renderItems(); }
+  if (btn.dataset.act === "del") armDelete(btn, () => { data.items.splice(ii, 1); markDirty(); renderAll(); });
+});
+
+function renderAll() { renderRarities(); renderBoxes(); renderItems(); }
+
+// ------------------------------------------------------------ paste images
+// The card under the mouse (or holding keyboard focus) receives Ctrl+V.
+let pasteTarget = null; // { kind: "box" | "item", id }
+function targetOf(el) {
+  const card = el && el.closest && el.closest(".box-card, .item-card");
+  return card ? { kind: card.classList.contains("box-card") ? "box" : "item", id: card.dataset.id } : null;
+}
+function showTarget() {
+  document.querySelectorAll(".card.paste-target").forEach(c => c.classList.remove("paste-target"));
+  if (!pasteTarget) return;
+  const sel = pasteTarget.kind === "box" ? ".box-card" : ".item-card";
+  const card = [...document.querySelectorAll(sel)].find(c => c.dataset.id === pasteTarget.id);
+  if (card) card.classList.add("paste-target");
+}
+document.addEventListener("pointerover", e => {
+  const t = targetOf(e.target);
+  if (t && (!pasteTarget || t.id !== pasteTarget.id || t.kind !== pasteTarget.kind)) { pasteTarget = t; showTarget(); }
+});
+document.addEventListener("focusin", e => { const t = targetOf(e.target); if (t) { pasteTarget = t; showTarget(); } });
+["boxes", "items"].forEach(id => new MutationObserver(showTarget).observe($(id), { childList: true }));
+
+function applyImage(target, file) {
+  if (!target) { setStatus("Hover over a box or item first, then paste", "err"); return; }
+  if (target.kind === "box") {
+    const b = data.boxes.find(x => x.id === target.id); if (!b) return;
+    readImage(file, b.name, p => { b.image = p; renderBoxes(); setStatus(`Pasted image into ${b.name} (not saved yet)`, "dirty"); });
+  } else {
+    const it = data.items.find(x => x.id === target.id); if (!it) return;
+    readImage(file, it.name, p => { it.image = p; renderItems(); setStatus(`Pasted image into ${it.name} (not saved yet)`, "dirty"); });
+  }
+}
+
+// Ctrl+V anywhere on the page. Text pastes into fields still work normally.
+document.addEventListener("paste", e => {
+  const items = [...(e.clipboardData ? e.clipboardData.items : [])];
+  const entry = items.find(i => i.kind === "file" && i.type.startsWith("image/"));
+  if (!entry) return;
+  e.preventDefault();
+  applyImage(targetOf(document.activeElement) || pasteTarget, entry.getAsFile());
+});
+
+// "Paste image" buttons read the clipboard directly (the browser may ask permission once).
+async function pasteFromClipboard(target) {
+  try {
+    const clip = await navigator.clipboard.read();
+    for (const ci of clip) {
+      const type = ci.types.find(t => t.startsWith("image/"));
+      if (type) {
+        const blob = await ci.getType(type);
+        return applyImage(target, new File([blob], "pasted", { type }));
+      }
+    }
+    setStatus("There's no image on the clipboard. Copy one first.", "err");
+  } catch (err) {
+    setStatus("Couldn't read the clipboard. Hover the card and press Ctrl+V instead.", "err");
+  }
+}
+
+$("save").addEventListener("click", saveAll);
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveAll(); }
+});
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+load();
+</script>
+</body>
+</html>

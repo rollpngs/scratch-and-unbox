@@ -1,0 +1,57 @@
+{
+  "rarities": [
+    {
+      "id": "common",
+      "name": "Common",
+      "color": "#dfe6ee",
+      "weight": 60,
+      "bonus": 1,
+      "dupeCoins": 2
+    },
+    {
+      "id": "rare",
+      "name": "Rare",
+      "color": "#4aa3ff",
+      "weight": 25,
+      "bonus": 2,
+      "dupeCoins": 5
+    },
+    {
+      "id": "epic",
+      "name": "Epic",
+      "color": "#b65cff",
+      "weight": 11,
+      "bonus": 4,
+      "dupeCoins": 15
+    },
+    {
+      "id": "legendary",
+      "name": "Legendary",
+      "color": "#ffc23a",
+      "weight": 4,
+      "bonus": 10,
+      "dupeCoins": 50
+    }
+  ],
+  "boxes": [
+    {
+      "id": "crate",
+      "name": "Wooden Crate",
+      "price": 10,
+      "image": "art/crate.png",
+      "lidSplit": 0.3,
+      "width": 230,
+      "weights": {}
+    }
+  ],
+  "items": [
+    {
+      "id": "old-button",
+      "name": "Paper clip",
+      "rarity": "common",
+      "shape": 2,
+      "color": "#6b8f71",
+      "image": "art/old-button-xenu.png"
+    }
+  ]
+}

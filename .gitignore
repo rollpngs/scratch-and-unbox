@@ -1,0 +1,13 @@
+# Godot editor cache
+soy/.godot/
+
+# Node / tooling
+node_modules/
+
+# Local Claude settings (may contain personal paths/permissions)
+.claude/settings.local.json
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store

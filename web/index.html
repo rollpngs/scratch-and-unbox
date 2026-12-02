@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scratch &amp; Unbox</title>
+<meta name="description" content="Scratch cards to earn coins, open mystery boxes, and collect every item.">
+<meta property="og:title" content="Scratch &amp; Unbox">
+<meta property="og:description" content="Scratch cards to earn coins, open mystery boxes, and collect every item.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+  /* Layout: one-screen game. Slim HUD bar on top, canvas stage fills the rest. Single dark "arcade night" look. */
+  :root {
+    --bg: #1b1726;
+    --panel: #241e33;
+    --line: #3a3150;
+    --fg: #f3eefc;
+    --muted: #a99fc4;
+    --gold: #ffd34d;
+    --gold-ink: #3b2a00;
+    --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    padding-bottom: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .wallet { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .coins {
+    font-family: var(--display);
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+    transform-origin: left center;
+  }
+  .bonus { font-size: 0.85rem; color: var(--muted); font-weight: 800; letter-spacing: 0.02em; }
+  .actions, .shop { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    border-radius: 10px;
+    padding: 10px 16px;
+    min-height: 44px;
+    cursor: pointer;
+    border: 2px solid var(--line);
+    background: transparent;
+    color: var(--fg);
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active:not(:disabled) { transform: translateY(2px); }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); box-shadow: 0 4px 0 #b38a12; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .stage { position: relative; flex: 1; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .toast {
+    position: absolute;
+    left: 50%;
+    top: 48px;
+    transform: translateX(-50%);
+    max-width: calc(100% - 32px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(20, 16, 30, 0.85);
+    border: 1px solid var(--line);
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { button, .toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="wallet">
+    <span class="coins" id="coins">0 coins</span>
+    <span class="bonus" id="bonus">Item bonus: +0 per card</span>
+  </div>
+  <div class="actions">
+    <div class="shop" id="shop"></div>
+    <button id="switch" type="button">Boxes (0)</button>
+  </div>
+</div>
+<div class="stage" id="stage">
+  <canvas id="game"></canvas>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(async () => {
+// ============================================================ content (loaded from data/game-data.json)
+let RARITIES = [], ITEMS = [], BOXES = [], itemsByRarity = [];
+let loadError = "";
+try {
+  const res = await fetch("data/game-data.json", { cache: "no-store" });
+  if (!res.ok) throw new Error(res.status);
+  const data = await res.json();
+  RARITIES = data.rarities || [];
+  ITEMS = data.items || [];
+  BOXES = data.boxes || [];
+} catch (e) {
+  loadError = "Couldn't load the game's content (data/game-data.json).";
+}
+itemsByRarity = RARITIES.map(r => ITEMS.filter(i => i.rarity === r.id));
+const rarityIndex = id => RARITIES.findIndex(r => r.id === id);
+const boxById = id => BOXES.find(b => b.id === id);
+
+const VALUES = [1, 2, 5, 10, 25, 100];
+const WIN_TABLE = [[0, 40], [2, 25], [5, 18], [10, 11], [25, 5], [100, 1]]; // ~4.75 coins per card
+const VALUE_COLORS = { 1: "#9aa0a6", 2: "#c08a5b", 5: "#7fb069", 10: "#4aa3ff", 25: "#b65cff", 100: "#ffc23a" };
+const NOTES = [1, 1.26, 1.5, 2, 2.52, 3, 3.78, 4];
+
+const DISPLAY = '"Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
+
+// ---- images
+const imgCache = {};
+function img(path) {
+  if (!path) return null;
+  let im = imgCache[path];
+  if (!im) { im = new Image(); im.src = path; imgCache[path] = im; }
+  return im.complete && im.naturalWidth > 0 ? im : null;
+}
+BOXES.forEach(b => img(b.image));
+ITEMS.forEach(i => img(i.image));
+
+// ============================================================ save
+const SAVE_KEY = "scratch-unbox-v1";
+const save = { coins: 0, unique: [], counts: {}, boxes: [] };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) {}
+// migrate older saves
+if (typeof save.boxes === "number") save.boxes = Array(save.boxes).fill(BOXES[0] ? BOXES[0].id : "");
+if (Array.isArray(save.counts)) {
+  const c = {};
+  save.counts.forEach((n, i) => { if (RARITIES[i]) c[RARITIES[i].id] = n; });
+  save.counts = c;
+}
+save.boxes = save.boxes.filter(id => boxById(id));
+const unique = new Set(save.unique.map(u => (ITEMS.find(i => i.id === u || i.name === u) || {}).id).filter(Boolean));
+delete save.bonus;
+function persist() {
+  save.unique = [...unique];
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+}
+// The per-card bonus comes from the unique items you own.
+function cardBonus() {
+  let b = 0;
+  for (const id of unique) {
+    const it = ITEMS.find(i => i.id === id);
+    const r = it && RARITIES[rarityIndex(it.rarity)];
+    if (r) b += r.bonus || 0;
+  }
+  return b;
+}
+
+// ============================================================ helpers
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hexRgb(h) { const n = parseInt(String(h).slice(1, 7), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgba(h, a = 1) { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; }
+function shade(h, k, a = 1) { // k>0 lighten, k<0 darken
+  const [r, g, b] = hexRgb(h).map(c => k > 0 ? c + (255 - c) * k : c * (1 + k));
+  return `rgba(${r | 0},${g | 0},${b | 0},${a})`;
+}
+function lightHex(h, k) {
+  return "#" + hexRgb(h).map(c => Math.round(c + (255 - c) * k).toString(16).padStart(2, "0")).join("");
+}
+function weightedIndex(weights) {
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0) return -1;
+  let x = Math.random() * total;
+  for (let i = 0; i < weights.length; i++) { x -= weights[i]; if (x < 0) return i; }
+  return weights.length - 1;
+}
+
+// ---- tweens & timers (driven by the game loop)
+const E = {
+  linear: k => k,
+  outQuad: k => 1 - (1 - k) * (1 - k),
+  inQuad: k => k * k,
+  outBack: k => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+  outElastic: k => k === 0 || k === 1 ? k : Math.pow(2, -10 * k) * Math.sin((k * 10 - 0.75) * (2 * Math.PI) / 3) + 1,
+};
+const tweens = [];
+function tw(obj, props, dur, ease = E.outQuad, delay = 0) {
+  return Promise.all(Object.entries(props).map(([key, to]) => new Promise(res => {
+    tweens.push({ obj, key, to, dur, ease, t: -delay, from: null, res });
+  })));
+}
+const wait = s => tw({ v: 0 }, { v: 1 }, s, E.linear);
+function updateTweens(dt) {
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i];
+    w.t += dt;
+    if (w.t < 0) continue;
+    if (w.from === null) w.from = w.obj[w.key];
+    const k = Math.min(1, w.t / w.dur);
+    w.obj[w.key] = w.from + (w.to - w.from) * w.ease(k);
+    if (k >= 1) { tweens.splice(i, 1); w.res(); }
+  }
+}
+
+// ---- particles (screen space)
+const particles = [];
+function emit(x, y, n, o) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), sp = rand(o.vmin, o.vmax);
+    particles.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.up || 0),
+      life: 0, max: o.life * rand(0.6, 1), size: rand(o.smin, o.smax),
+      color: o.color, rot: rand(0, 6), vr: rand(-7, 7), g: o.gravity, damp: o.damp || 1,
+    });
+  }
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life += dt;
+    if (p.life >= p.max) { particles.splice(i, 1); continue; }
+    const d = Math.exp(-p.damp * dt);
+    p.vx *= d; p.vy = p.vy * d + p.g * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+  }
+}
+function drawParticles() {
+  for (const p of particles) {
+    const a = 1 - p.life / p.max;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = rgba(p.color, a);
+    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+    ctx.restore();
+  }
+}
+
+// ---- audio (Web Audio synth, starts on first tap)
+let ac = null, noiseBuf = null;
+function initAudio() {
+  if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { ac = null; }
+}
+const SOUNDS = {
+  tick:    { f0: 1100, f1: 1400, dur: 0.05, vol: 0.12, type: "square" },
+  upgrade: { f0: 700, f1: 1700, dur: 0.2, vol: 0.25 },
+  burst:   { f0: 320, f1: 50, dur: 0.55, vol: 0.5, noise: 0.55 },
+  chime:   { f0: 880, f1: 880, dur: 0.6, vol: 0.2, type: "triangle" },
+  thump:   { f0: 170, f1: 45, dur: 0.18, vol: 0.6, noise: 0.2 },
+  collect: { f0: 1200, f1: 2200, dur: 0.09, vol: 0.2 },
+  scratch: { f0: 400, f1: 300, dur: 0.05, vol: 0.2, noise: 0.9 },
+  reveal:  { f0: 660, f1: 990, dur: 0.1, vol: 0.2 },
+  lose:    { f0: 400, f1: 200, dur: 0.35, vol: 0.1, type: "square" },
+  slide:   { f0: 500, f1: 900, dur: 0.15, vol: 0.15, noise: 0.7 },
+};
+function sfx(name, pitch = 1, delay = 0) {
+  if (!ac) return;
+  const s = SOUNDS[name], t0 = ac.currentTime + delay, t1 = t0 + s.dur;
+  const out = ac.createGain();
+  out.gain.setValueAtTime(0.0001, t0);
+  out.gain.linearRampToValueAtTime(s.vol, t0 + 0.004);
+  out.gain.exponentialRampToValueAtTime(0.0001, t1);
+  out.connect(ac.destination);
+  const noise = s.noise || 0;
+  if (noise < 1) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = s.type || "sine";
+    o.frequency.setValueAtTime(s.f0 * pitch, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, s.f1 * pitch), t1);
+    g.gain.value = 1 - noise;
+    o.connect(g).connect(out);
+    o.start(t0); o.stop(t1 + 0.02);
+  }
+  if (noise > 0) {
+    const n = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    n.buffer = noiseBuf;
+    n.playbackRate.value = pitch;
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(Math.max(s.f0, s.f1) * 4 * pitch, t0);
+    g.gain.value = noise;
+    n.connect(f).connect(g).connect(out);
+    n.start(t0, Math.random() * 0.5); n.stop(t1 + 0.02);
+  }
+}
+
+// ============================================================ canvas
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const stage = document.getElementById("stage");
+let W = 0, H = 0, DPR = 1, S = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  S = clamp(Math.min((W - 24) / 400, (H - 16) / 520), 0.45, 1.25);
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+
+function text(str, x, y, size, color, outline = 0, align = "center") {
+  ctx.font = `${size}px ${DISPLAY}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = "alphabetic";
+  if (outline) {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = outline;
+    ctx.strokeStyle = "rgba(0,0,0,0.6)";
+    ctx.strokeText(str, x, y);
+  }
+  ctx.fillStyle = color;
+  ctx.fillText(str, x, y);
+}
+
+function shapePath(kind, r) {
+  ctx.beginPath();
+  const pts = kind === 0 ? 28 : kind === 1 ? 4 : kind === 2 ? 6 : 10;
+  for (let i = 0; i < pts; i++) {
+    let a = -Math.PI / 2 + i * Math.PI * 2 / pts, rr = r;
+    if (kind === 1) rr = r * 1.15;
+    if (kind === 3) rr = i % 2 === 0 ? r * 1.15 : r * 0.5;
+    const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
+// ============================================================ HUD
+const $coins = document.getElementById("coins");
+const $bonus = document.getElementById("bonus");
+const $shop = document.getElementById("shop");
+const $switch = document.getElementById("switch");
+const $toast = document.getElementById("toast");
+let shownCoins = save.coins;
+let mode = "scratch";
+let trauma = 0;
+let t = 0;
+
+function popEl(el) {
+  el.animate([{ transform: "scale(1.3)" }, { transform: "scale(1)" }],
+    { duration: 300, easing: "cubic-bezier(.34,1.56,.64,1)" });
+}
+let toastTimer = 0;
+function toast(msg, color, ms = 2200) {
+  $toast.textContent = msg;
+  $toast.style.color = color;
+  $toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $toast.classList.remove("show"), ms);
+}
+function addCoins(n) { save.coins += n; persist(); popEl($coins); }
+
+const shopButtons = BOXES.map(box => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "primary";
+  b.textContent = `${box.name} · ${box.price}`;
+  b.addEventListener("click", () => buyBox(box, b));
+  $shop.appendChild(b);
+  return { box, el: b };
+});
+function buyBox(box, el) {
+  initAudio();
+  el.blur();
+  if (save.coins < box.price) return;
+  save.coins -= box.price;
+  save.boxes.push(box.id);
+  persist();
+  if (B.state === "empty") dropBox();
+  mode = "box";
+}
+$switch.addEventListener("click", () => {
+  initAudio();
+  $switch.blur();
+  if (boxBusy()) return;
+  mode = mode === "box" ? "scratch" : "box";
+});
+
+function updateHud(dt) {
+  const diff = save.coins - shownCoins;
+  const step = Math.max(4, Math.abs(diff) * 6) * dt;
+  shownCoins = Math.abs(diff) <= step ? save.coins : shownCoins + Math.sign(diff) * step;
+  $coins.textContent = `${Math.round(shownCoins)} coins`;
+  $bonus.textContent = `Item bonus: +${cardBonus()} per card`;
+  for (const s of shopButtons) s.el.disabled = save.coins < s.box.price;
+  $switch.disabled = boxBusy();
+  $switch.textContent = mode === "box" ? "Scratch cards" : `Boxes (${save.boxes.length})`;
+}
+
+// ============================================================ scratch card
+const GRID = 3, CELL = 108, PIX = 4, FOIL = 81, CELL_PX = 27, BRUSH = 5;
+const GX = -162, GY = -150; // grid top-left, card space
+const foil = document.createElement("canvas");
+foil.width = foil.height = FOIL;
+const fctx = foil.getContext("2d");
+const foilData = fctx.createImageData(FOIL, FOIL);
+let foilDirty = false;
+
+const C = {
+  state: "sliding", cells: [], revealed: [], cleared: [], pop: [],
+  win: 0, winCells: [], ox: 0, rot: 0, resultA: 0, last: null, soundCd: 0, bonus: 0,
+};
+const cardCenter = () => ({ x: W / 2, y: H / 2 - 20 * S });
+
+function generateCard() {
+  C.win = WIN_TABLE[weightedIndex(WIN_TABLE.map(r => r[1]))][0];
+  const pool = [];
+  for (const v of VALUES) if (v !== C.win) pool.push(v, v); // max 2 of each => only one triple
+  pool.sort(() => Math.random() - 0.5);
+  const cells = C.win ? [C.win, C.win, C.win] : [];
+  while (cells.length < 9) cells.push(pool.pop());
+  for (let i = cells.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+  C.cells = cells;
+  C.winCells = C.win ? cells.map((v, i) => v === C.win ? i : -1).filter(i => i >= 0) : [];
+}
+
+async function newCard() {
+  generateCard();
+  C.revealed = Array(9).fill(false);
+  C.cleared = Array(9).fill(0);
+  C.pop = Array(9).fill(1);
+  const d = foilData.data;
+  for (let y = 0; y < FOIL; y++) for (let x = 0; x < FOIL; x++) {
+    let l = (x + y) % 11 < 2 ? 0.18 : 0;
+    l += Math.random() * 0.06;
+    const i = (y * FOIL + x) * 4;
+    d[i] = 184 + (255 - 184) * l; d[i + 1] = 188 + (255 - 188) * l; d[i + 2] = 198 + (255 - 198) * l; d[i + 3] = 255;
+  }
+  foilDirty = true;
+  C.resultA = 0; C.last = null;
+  C.state = "sliding";
+  C.ox = 800; C.rot = 0.15;
+  sfx("slide");
+  await tw(C, { ox: 0, rot: 0 }, 0.45, E.outBack);
+  C.state = "scratching";
+}
+
+async function nextCard() {
+  C.state = "sliding";
+  await tw(C, { ox: -900, rot: -0.2 }, 0.3, E.inQuad);
+  newCard();
+}
+
+function scratchAt(px, py) {
+  const cx = Math.floor((px - GX) / PIX), cy = Math.floor((py - GY) / PIX);
+  const d = foilData.data;
+  let hit = false;
+  for (let dy = -BRUSH; dy <= BRUSH; dy++) for (let dx = -BRUSH; dx <= BRUSH; dx++) {
+    if (dx * dx + dy * dy > BRUSH * BRUSH) continue;
+    const x = cx + dx, y = cy + dy;
+    if (x < 0 || y < 0 || x >= FOIL || y >= FOIL) continue;
+    const i = (y * FOIL + x) * 4 + 3;
+    if (d[i] > 0) {
+      d[i] = 0;
+      C.cleared[Math.floor(y / CELL_PX) * GRID + Math.floor(x / CELL_PX)]++;
+      hit = true;
+    }
+  }
+  if (hit) foilDirty = true;
+  return hit;
+}
+
+function scratchTo(p) {
+  if (C.state !== "scratching") return;
+  let hit = false;
+  if (!C.last) hit = scratchAt(p.x, p.y);
+  else {
+    const dist = Math.hypot(p.x - C.last.x, p.y - C.last.y);
+    const steps = Math.max(1, Math.floor(dist / (BRUSH * PIX * 0.5)));
+    for (let i = 1; i <= steps; i++) {
+      const k = i / steps;
+      if (scratchAt(C.last.x + (p.x - C.last.x) * k, C.last.y + (p.y - C.last.y) * k)) hit = true;
+    }
+  }
+  C.last = p;
+  if (!hit) return;
+  const cc = cardCenter();
+  emit(cc.x + (p.x + C.ox) * S, cc.y + p.y * S, 3,
+    { vmin: 60 * S, vmax: 180 * S, up: 80 * S, life: 0.6, smin: 3 * S, smax: 6 * S, color: "#c9ccd4", gravity: 700 * S });
+  if (C.soundCd <= 0) { sfx("scratch", rand(0.8, 1.4)); C.soundCd = 0.05; }
+  for (let i = 0; i < 9; i++) if (!C.revealed[i] && C.cleared[i] > CELL_PX * CELL_PX * 0.5) revealCell(i);
+}
+
+function revealCell(i) {
+  C.revealed[i] = true;
+  const ox = (i % GRID) * CELL_PX, oy = Math.floor(i / GRID) * CELL_PX, d = foilData.data;
+  for (let y = 0; y < CELL_PX; y++) for (let x = 0; x < CELL_PX; x++) d[((oy + y) * FOIL + ox + x) * 4 + 3] = 0;
+  foilDirty = true;
+  C.pop[i] = 1.45;
+  tw(C.pop, { [i]: 1 }, 0.3, E.outBack);
+  sfx("reveal", 0.8 + VALUES.indexOf(C.cells[i]) * 0.12);
+  if (!C.revealed.includes(false)) {
+    C.state = "resolving";
+    wait(0.3).then(finishCard);
+  }
+}
+
+async function finishCard() {
+  C.state = "done";
+  C.bonus = cardBonus();
+  const payout = C.win + C.bonus;
+  tw(C, { resultA: 1 }, 0.25);
+  addCoins(payout);
+  if (C.win > 0) {
+    const tier = VALUES.indexOf(C.win), cc = cardCenter();
+    emit(cc.x, cc.y + 12 * S, 20 + tier * 30,
+      { vmin: 200 * S, vmax: 550 * S, up: 150 * S, life: 1.2, smin: 4 * S, smax: 10 * S, color: "#ffe27a", gravity: 800 * S, damp: 1.5 });
+    for (let n = 0; n <= tier; n++) sfx("chime", NOTES[n], n * 0.08);
+    await tw(C, { rot: 0.06 }, 0.06);
+    await tw(C, { rot: -0.05 }, 0.08);
+    await tw(C, { rot: 0 }, 0.25, E.outElastic);
+  } else {
+    sfx("lose");
+  }
+}
+
+function drawCard() {
+  const cc = cardCenter();
+  ctx.save();
+  ctx.translate(cc.x, cc.y);
+  ctx.scale(S, S);
+  ctx.translate(C.ox, 0);
+  ctx.rotate(C.rot);
+
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillRect(-182, -205, 380, 470);
+  ctx.fillStyle = "#2a9d8f";
+  ctx.fillRect(-190, -215, 380, 470);
+  ctx.strokeStyle = "#5fd3c3";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-180, -205, 360, 450);
+  ctx.lineWidth = 8; ctx.strokeStyle = "#1d6b62"; ctx.lineJoin = "round";
+  ctx.font = `34px ${DISPLAY}`; ctx.textAlign = "center";
+  ctx.strokeText("SCRATCH & WIN", 0, -170);
+  ctx.fillStyle = "#fff3c4"; ctx.fillText("SCRATCH & WIN", 0, -170);
+
+  for (let i = 0; i < 9; i++) {
+    const x = GX + (i % GRID) * CELL + 4, y = GY + Math.floor(i / GRID) * CELL + 4, s = CELL - 8;
+    ctx.fillStyle = "#fff8ec";
+    ctx.fillRect(x, y, s, s);
+    if (C.state === "done" && C.winCells.includes(i)) {
+      ctx.strokeStyle = `rgba(255,217,51,${0.6 + 0.4 * Math.sin(t * 8)})`;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(x - 3, y - 3, s + 6, s + 6);
+    }
+    const v = C.cells[i], col = VALUE_COLORS[v], pop = C.pop[i], mx = x + s / 2, my = y + s / 2;
+    ctx.fillStyle = shade(col, -0.4);
+    ctx.beginPath(); ctx.arc(mx, my, 37 * pop, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(mx, my, 34 * pop, 0, Math.PI * 2); ctx.fill();
+    const fs = 26 * pop;
+    text(String(v), mx, my + fs * 0.36, fs, "#ffffff", 6);
+  }
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(foil, GX, GY, CELL * GRID, CELL * GRID);
+  ctx.imageSmoothingEnabled = true;
+
+  if (C.state === "done") {
+    const won = C.win > 0;
+    ctx.globalAlpha = C.resultA;
+    text(won ? `WIN ${C.win}!` : "No match", 0, 212, 34, won ? "#ffe27a" : "#d8e2e0", 8);
+    text(`+${C.bonus} item bonus  ·  tap for next card`, 0, 240, 16, "rgba(255,255,255,0.85)");
+    ctx.globalAlpha = 1;
+  } else {
+    text("Scratch to reveal. Match 3 to win!", 0, 205, 19, "#e8fff9");
+    text(`Item bonus: +${cardBonus()} coins per card`, 0, 235, 16, "rgba(255,255,255,0.7)");
+  }
+  ctx.restore();
+}
+
+// ============================================================ box opener
+const BOX_BODY = "#e0574f", BOX_DARK = "#a83a35", RIBBON = "#ffd34d";
+const B = {
+  state: save.boxes.length ? "idle" : "empty", box: boxById(save.boxes[0]) || null,
+  pos: 0, rot: 0, sx: 1, sy: 1, alpha: save.boxes.length ? 1 : 0, shake: 0, shx: 0, shy: 0,
+  lidX: 0, lidY: 0, lidRot: 0, glowColor: "#ffffff", glow: 0,
+  rays: 0, raysRot: 0, itemScale: 0, itemX: 0, itemY: 0,
+  rarity: 0, item: null, revealTime: 0, labelA: 0, labelScale: 1, nameA: 0,
+};
+const flash = { a: 0, color: "#ffffff" };
+const counterPop = { s: 1 };
+const boxCenter = () => ({ x: W / 2, y: H / 2 - 30 * S });
+const boxBusy = () => B.state === "opening" || B.state === "resetting";
+
+function boxPress() {
+  if (B.state === "idle") openBox();
+  else if (B.state === "revealed" && B.revealTime > 0.25) collect();
+}
+
+function rollRarity(box) {
+  // Only rarities that actually have items can be rolled.
+  const weights = RARITIES.map((r, i) => {
+    if (!itemsByRarity[i].length) return 0;
+    const w = box && box.weights && box.weights[r.id] != null && box.weights[r.id] !== "" ? +box.weights[r.id] : r.weight;
+    return Math.max(0, +w || 0);
+  });
+  return weightedIndex(weights);
+}
+
+async function openBox() {
+  if (!save.boxes.length || B.state !== "idle") return;
+  const box = boxById(save.boxes.shift());
+  persist();
+  const rarity = rollRarity(box);
+  if (rarity < 0) { toast("This box has nothing in it yet. Add items in the editor.", "#ff9a8a", 3000); return; }
+  B.state = "opening";
+  B.box = box;
+  B.rarity = rarity;
+  const pool = itemsByRarity[rarity];
+  B.item = pool[Math.floor(Math.random() * pool.length)];
+  B.glowColor = RARITIES[0].color;
+
+  // Squash, then shaking ticks. The first 3 are always plain; each extra tick
+  // upgrades the glow colour, so you watch the rarity climb before the reveal.
+  await tw(B, { sx: 1.2, sy: 0.78 }, 0.12);
+  await tw(B, { sx: 0.9, sy: 1.12 }, 0.1);
+  await tw(B, { sx: 1, sy: 1 }, 0.1);
+  const ticks = 3 + B.rarity;
+  for (let i = 0; i < ticks; i++) {
+    tick(i);
+    await wait(Math.max(0.42 - i * 0.04, 0.24));
+  }
+  await wait(0.05);
+  burst();
+}
+
+function tick(i) {
+  const tier = clamp(i - 2, 0, B.rarity);
+  B.glowColor = RARITIES[tier].color;
+  B.shake = 2 + i * 2.5;
+  trauma = Math.min(trauma + 0.15 + tier * 0.05, 1);
+  B.sx = 1.12; B.sy = 0.9;
+  tw(B, { sx: 1, sy: 1 }, 0.15, E.outBack);
+  tw(B, { glow: 0.6 + 0.15 * i }, 0.12);
+  sfx("tick", 1 + i * 0.15);
+  if (i >= 3) sfx("upgrade", 0.9 + tier * 0.15);
+}
+
+function burst() {
+  const r = RARITIES[B.rarity], rarity = B.rarity;
+  B.state = "revealed";
+  B.revealTime = 0;
+  B.shake = 0;
+  trauma = Math.min(0.5 + rarity * 0.17, 1);
+
+  save.counts[r.id] = (save.counts[r.id] || 0) + 1;
+  const isNew = !unique.has(B.item.id);
+  unique.add(B.item.id);
+  if (isNew) {
+    toast(`NEW: ${B.item.name}!  +${r.bonus || 0} coins per card`, r.color);
+    popEl($bonus);
+  } else {
+    const sell = r.dupeCoins || 0;
+    save.coins += sell;
+    toast(`Duplicate ${B.item.name} sold for ${sell} coins`, "#cfc8e6");
+    popEl($coins);
+  }
+  persist();
+
+  flash.color = r.color;
+  flash.a = Math.min(0.55 + rarity * 0.13, 0.95);
+  tw(flash, { a: 0 }, 0.35 + rarity * 0.15);
+
+  const bc = boxCenter();
+  emit(bc.x, bc.y - 20 * S, 40 + rarity * 50,
+    { vmin: 250 * S, vmax: 700 * S, up: 200 * S, life: 1.3, smin: 4 * S, smax: 11 * S, color: lightHex(r.color, 0.3), gravity: 900 * S, damp: 1.2 });
+
+  tw(B, { lidX: rand(-250, 250), lidY: -900 }, 0.7);
+  tw(B, { lidRot: rand(-7, 7) }, 0.7);
+  tw(B, { sx: 1.35, sy: 0.55 }, 0.12);
+  tw(B, { alpha: 0 }, 0.25, E.outQuad, 0.08);
+  tw(B, { glow: 0, rays: 1 }, 0.3);
+
+  B.itemX = 0; B.itemY = -40; B.itemScale = 0;
+  tw(B, { itemScale: 1 }, 0.9, E.outElastic);
+  B.labelA = 0; B.labelScale = 1.8; B.nameA = 0;
+  tw(B, { labelA: 1 }, 0.15, E.outQuad, 0.15);
+  tw(B, { labelScale: 1 }, 0.35, E.outBack, 0.15);
+  tw(B, { nameA: 1 }, 0.25, E.outQuad, 0.35);
+
+  sfx("burst", 1 - Math.min(rarity, 6) * 0.05);
+  for (let n = 0; n <= Math.min(rarity, NOTES.length - 1); n++) sfx("chime", NOTES[n], 0.05 + n * 0.09);
+}
+
+async function collect() {
+  B.state = "resetting";
+  const bc = boxCenter();
+  tw(B, { itemX: 0, itemY: (28 - bc.y) / S }, 0.35, E.inQuad);
+  tw(B, { itemScale: 0.15 }, 0.35, E.inQuad);
+  tw(B, { rays: 0 }, 0.2);
+  tw(B, { labelA: 0, nameA: 0 }, 0.15);
+  await wait(0.35);
+  B.itemScale = 0;
+  sfx("collect", 1 + B.rarity * 0.1);
+  counterPop.s = 1.25;
+  tw(counterPop, { s: 1 }, 0.25, E.outBack);
+  if (save.boxes.length) dropBox();
+  else { B.state = "empty"; B.alpha = 0; }
+}
+
+async function dropBox() {
+  B.state = "resetting";
+  B.box = boxById(save.boxes[0]) || null;
+  B.alpha = 1; B.sx = 1; B.sy = 1; B.lidX = 0; B.lidY = 0; B.lidRot = 0; B.glow = 0;
+  B.pos = -600;
+  await tw(B, { pos: 0 }, 0.35, E.inQuad);
+  trauma = 0.35;
+  sfx("thump");
+  await tw(B, { sx: 1.25, sy: 0.75 }, 0.06);
+  await tw(B, { sx: 1, sy: 1 }, 0.25, E.outElastic);
+  B.state = "idle";
+}
+
+function updateBox(dt) {
+  B.raysRot += dt * 0.4;
+  if (B.state === "idle") { B.rot = Math.sin(t * 2) * 0.03; B.shx = B.shy = 0; }
+  else if (B.state === "opening") {
+    B.shx = rand(-1, 1) * B.shake; B.shy = rand(-1, 1) * B.shake;
+    B.rot = rand(-1, 1) * B.shake * 0.006;
+  } else if (B.state === "revealed") B.revealTime += dt;
+
+  if (mode === "box" && keys.space) {
+    if (B.state === "idle") openBox();
+    else if (B.state === "revealed" && B.revealTime > 0.7) collect();
+  }
+}
+
+function drawBoxSprite(bx, by) {
+  const box = B.box, im = box && img(box.image);
+  let bodyH = 120, lidH = 34;
+  if (im) {
+    const k = (box.width || 230) / im.naturalWidth;
+    const split = Math.round(clamp(+box.lidSplit || 0, 0, 1) * im.naturalHeight);
+    bodyH = (im.naturalHeight - split) * k;
+    lidH = split * k;
+    const w = im.naturalWidth * k;
+    ctx.save();
+    ctx.translate(bx, by); ctx.rotate(B.rot); ctx.scale(B.sx, B.sy);
+    ctx.drawImage(im, 0, split, im.naturalWidth, im.naturalHeight - split, -w / 2, -bodyH, w, bodyH);
+    ctx.restore();
+    if (lidH > 0) {
+      const ly = -(bodyH + lidH / 2) * B.sy;
+      ctx.save();
+      ctx.translate(bx - Math.sin(B.rot) * ly + B.lidX, by + Math.cos(B.rot) * ly + B.lidY);
+      ctx.rotate(B.rot + B.lidRot); ctx.scale(B.sx, B.sy);
+      ctx.drawImage(im, 0, 0, im.naturalWidth, split, -w / 2, -lidH / 2, w, lidH);
+      ctx.restore();
+    }
+    return;
+  }
+  // Fallback drawing when a box has no image
+  ctx.save();
+  ctx.translate(bx, by); ctx.rotate(B.rot); ctx.scale(B.sx, B.sy);
+  ctx.fillStyle = BOX_BODY; ctx.fillRect(-80, -120, 160, 120);
+  ctx.fillStyle = BOX_DARK; ctx.fillRect(-80, -22, 160, 22);
+  ctx.fillStyle = RIBBON; ctx.fillRect(-12, -120, 24, 120);
+  ctx.restore();
+  const ly = -137 * B.sy;
+  ctx.save();
+  ctx.translate(bx - Math.sin(B.rot) * ly + B.lidX, by + Math.cos(B.rot) * ly + B.lidY);
+  ctx.rotate(B.rot + B.lidRot); ctx.scale(B.sx, B.sy);
+  ctx.fillStyle = shade(BOX_DARK, 0.15); ctx.fillRect(-92, -17, 184, 34);
+  ctx.fillStyle = RIBBON; ctx.fillRect(-12, -17, 24, 34);
+  ctx.beginPath(); ctx.arc(-16, -26, 13, 0, Math.PI * 2); ctx.arc(16, -26, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawItem(item) {
+  const im = img(item.image);
+  if (im) {
+    const k = 160 / Math.max(im.naturalWidth, im.naturalHeight);
+    const w = im.naturalWidth * k, h = im.naturalHeight * k;
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    return;
+  }
+  shapePath(item.shape || 0, 78); ctx.fillStyle = shade(item.color || "#cccccc", -0.6); ctx.fill();
+  shapePath(item.shape || 0, 68); ctx.fillStyle = item.color || "#cccccc"; ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.beginPath(); ctx.arc(-20, -22, 10, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawBox() {
+  const bc = boxCenter();
+  const opened = Object.values(save.counts).reduce((a, b) => a + b, 0);
+
+  ctx.save();
+  ctx.translate(bc.x, bc.y);
+  ctx.scale(S, S);
+
+  // rays
+  if (B.rays > 0.01) {
+    const rc = RARITIES[B.rarity].color;
+    ctx.save();
+    ctx.translate(B.itemX, B.itemY);
+    ctx.fillStyle = rgba(rc, B.rays * (0.12 + Math.min(B.rarity, 4) * 0.05));
+    for (let i = 0; i < 12; i++) {
+      const a = B.raysRot + i * Math.PI * 2 / 12;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a - 0.1) * 900, Math.sin(a - 0.1) * 900);
+      ctx.lineTo(Math.cos(a + 0.1) * 900, Math.sin(a + 0.1) * 900);
+      ctx.fill();
+    }
+    ctx.fillStyle = rgba(rc, B.rays * 0.15);
+    ctx.beginPath(); ctx.arc(0, 0, 110, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // glow
+  if (B.glow > 0.01) {
+    ctx.fillStyle = rgba(B.glowColor, 0.1);
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath(); ctx.arc(0, B.pos, (110 + k * 35) * B.glow, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // box (pivot at its bottom so the squash looks grounded)
+  if (B.alpha > 0.01) {
+    ctx.globalAlpha = B.alpha;
+    drawBoxSprite(B.shx, B.pos + B.shy + 80);
+    ctx.globalAlpha = 1;
+  }
+
+  // item
+  if (B.itemScale > 0.01 && B.item) {
+    ctx.save();
+    ctx.translate(B.itemX, B.itemY + Math.sin(t * 2.5) * 6);
+    ctx.rotate(Math.sin(t * 1.3) * 0.08);
+    ctx.scale(B.itemScale, B.itemScale);
+    drawItem(B.item);
+    ctx.restore();
+  }
+
+  // labels
+  if (B.labelA > 0.01 && B.item) {
+    const r = RARITIES[B.rarity];
+    ctx.globalAlpha = B.labelA;
+    ctx.save();
+    ctx.translate(0, 138);
+    ctx.scale(B.labelScale, B.labelScale);
+    text(r.name.toUpperCase(), 0, 0, 44, r.color, 10);
+    ctx.restore();
+    ctx.globalAlpha = B.nameA;
+    text(B.item.name, 0, 185, 30, "#ffffff", 8);
+    ctx.globalAlpha = 1;
+  }
+
+  if (B.state === "empty") text("No boxes", 0, 10, 40, "rgba(243,238,252,0.35)");
+  ctx.restore();
+
+  // counter (top) and hint (bottom), screen space
+  ctx.save();
+  ctx.translate(W / 2, 30);
+  ctx.scale(counterPop.s, counterPop.s);
+  text(`Opened ${opened}  ·  Collection ${unique.size}/${ITEMS.length}`, 0, 0, Math.max(13, 18 * S), "#cfc8e6", 6);
+  ctx.restore();
+
+  let hint = "";
+  if (B.state === "idle") hint = `Tap or press Space to open ${B.box ? B.box.name : "box"}  (${save.boxes.length} left)`;
+  else if (B.state === "revealed") hint = "Tap to collect  ·  hold Space to auto-roll";
+  else if (B.state === "empty") hint = "Buy a box, or go scratch for coins";
+  if (hint) text(hint, W / 2, H - 22, Math.max(13, 18 * S), "rgba(255,255,255,0.5)");
+}
+
+// ============================================================ input
+const keys = { space: false };
+let pointerDown = false;
+function localPoint(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+function cardPoint(p) {
+  const cc = cardCenter();
+  return { x: (p.x - cc.x) / S - C.ox, y: (p.y - cc.y) / S };
+}
+canvas.addEventListener("pointerdown", e => {
+  initAudio();
+  pointerDown = true;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (mode === "scratch") {
+    if (C.state === "done") { nextCard(); return; }
+    C.last = null;
+    scratchTo(cardPoint(localPoint(e)));
+  } else boxPress();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!pointerDown || mode !== "scratch") return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of (evs.length ? evs : [e])) scratchTo(cardPoint(localPoint(ev)));
+});
+const endPointer = () => { pointerDown = false; C.last = null; };
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+
+window.addEventListener("keydown", e => {
+  if (e.code !== "Space") return;
+  e.preventDefault();
+  initAudio();
+  if (e.repeat) return;
+  keys.space = true;
+  if (mode === "scratch" && C.state === "done") nextCard();
+  else if (mode === "box") boxPress();
+});
+window.addEventListener("keyup", e => { if (e.code === "Space") keys.space = false; });
+window.addEventListener("blur", () => { keys.space = false; pointerDown = false; });
+
+// ============================================================ loop
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  t += dt;
+  C.soundCd -= dt;
+
+  updateTweens(dt);
+  updateParticles(dt);
+  updateBox(dt);
+  updateHud(dt);
+  trauma = Math.max(trauma - dt * 1.6, 0);
+
+  if (foilDirty) { fctx.putImageData(foilData, 0, 0); foilDirty = false; }
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if (mode === "box") {
+    const sh = trauma * trauma * 30;
+    ctx.translate(rand(-1, 1) * sh, rand(-1, 1) * sh);
+    drawBox();
+  } else {
+    drawCard();
+  }
+  drawParticles();
+  ctx.restore();
+
+  if (flash.a > 0.01 && mode === "box") {
+    ctx.fillStyle = shade(flash.color, 0.6, flash.a);
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (loadError) text(loadError, W / 2, H - 22, 15, "#ff9a8a");
+  requestAnimationFrame(frame);
+}
+
+newCard();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
