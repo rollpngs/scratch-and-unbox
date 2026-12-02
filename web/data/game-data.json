@@ -44,8 +44,8 @@
       "weights": {
         "common": 70.9,
         "rare": 15.29,
-        "epic": 7.12,
-        "legendary": 6.69
+        "epic": 12.6,
+        "legendary": 1.21
       },
       "collections": [
         "fruits"
@@ -685,6 +685,156 @@
         "zoom": 0.7,
         "x": -10,
         "y": -11
+      }
+    },
+    {
+      "id": "bluey-z2wd",
+      "name": "Bluey",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-iine.png",
+      "description": "There is a whole city in Australia populated by talking dogs. This is real. Look it up.",
+      "fit": {
+        "zoom": 0.85,
+        "x": -5,
+        "y": -14
+      }
+    },
+    {
+      "id": "thumper-f7xi",
+      "name": "Thumper",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-jhvd.png",
+      "description": "Bambi's best friend.",
+      "fit": {
+        "zoom": 0.85,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "marie-o9od",
+      "name": "Marie",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-3o75.png",
+      "description": "Everybody wants to be her.",
+      "fit": {
+        "zoom": 0.9,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "gloria-2jhe",
+      "name": "Gloria",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-5e6w.png",
+      "description": "Big and CHUNKY.",
+      "fit": {
+        "zoom": 0.7,
+        "x": 0,
+        "y": -13
+      }
+    },
+    {
+      "id": "kala-yl2u",
+      "name": "Kala",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-wlp7.png",
+      "description": "Tarzan's adoptive mother.",
+      "fit": {
+        "zoom": 0.85,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "winnie-the-pooh-daht",
+      "name": "Winnie the Pooh",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-nzuz.png",
+      "description": "Oh, bother.",
+      "fit": {
+        "zoom": 0.85,
+        "x": -4,
+        "y": -9
+      }
+    },
+    {
+      "id": "eeyore-n7yd",
+      "name": "Eeyore",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/eeyore-raxp.png",
+      "description": "It'll be okay bud.",
+      "fit": {
+        "zoom": 1,
+        "x": -4,
+        "y": 0
+      }
+    },
+    {
+      "id": "goofy-gg4z",
+      "name": "Goofy",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/fluttershy-ya6p.png",
+      "description": "Hyuck!",
+      "fit": {
+        "zoom": 1.2,
+        "x": -3,
+        "y": 0
+      }
+    },
+    {
+      "id": "max-rxhq",
+      "name": "Max",
+      "rarity": "common",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-jpgc.png",
+      "description": "Beep beep lettuce XDDD",
+      "fit": {
+        "zoom": 0.55,
+        "x": -6,
+        "y": -16
+      }
+    },
+    {
+      "id": "puss-in-boots-65ck",
+      "name": "Puss in Boots",
+      "rarity": "epic",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-iw65.png",
+      "description": "Your favorite fearless hero.",
+      "fit": {
+        "zoom": 0.75,
+        "x": -11,
+        "y": -3
       }
     }
   ]

@@ -466,6 +466,196 @@
   .boxbar .bb-n { font-weight: normal; font-variant-numeric: tabular-nums; }
   .boxbar[hidden] { display: none !important; }
   @media (max-width: 720px) { .boxbar { width: 140px; } }
+  /* ---------- shiny variants ---------- */
+  .shiny-img { animation: shiny-hue 3.5s linear infinite; }
+  @keyframes shiny-hue {
+    from { filter: hue-rotate(0deg) saturate(1.6) brightness(1.08); }
+    to { filter: hue-rotate(360deg) saturate(1.6) brightness(1.08); }
+  }
+  .shiny-txt { font-weight: bold; background: linear-gradient(90deg, #ff4fd8, #ffb000, #3dff8a, #3dc8ff, #b44dff, #ff4fd8);
+    background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shiny-slide 2.5s linear infinite; }
+  @keyframes shiny-slide { to { background-position: 200% 0; } }
+
+  /* ---------- sticker album ---------- */
+  .page.album {
+    padding: 10px 10px 18px; color: #2a1a0a; user-select: none; -webkit-user-select: none;
+    background: #3a2414 repeating-linear-gradient(92deg, rgba(255,255,255,0.03) 0 2px, rgba(0,0,0,0.05) 2px 7px, rgba(255,255,255,0.02) 7px 11px);
+  }
+  .album-wrap { max-width: 780px; margin: 0 auto; }
+  /* trophy shelf */
+  .shelf-zone { position: relative; margin: 0 6px 22px; }
+  .shelf {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 96px; padding: 8px 12px 0;
+    background: linear-gradient(#24140a, #3e2615 70%, #2c190c); border-radius: 6px 6px 0 0;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.7), inset 0 0 0 2px #1a0d05;
+  }
+  .shelf-slot { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; border-radius: 4px; }
+  .shelf-slot.empty span {
+    width: 100%; height: 74px; display: grid; place-items: center; border: 2px dashed rgba(255,220,170,0.18); border-radius: 6px;
+    color: rgba(255,220,170,0.3); font: bold 22px var(--chrome-font);
+  }
+  .page.dragging .shelf-slot.empty span { border-color: rgba(255,230,120,0.6); color: rgba(255,230,120,0.7); }
+  .shelf-slot.over { background: rgba(255,230,120,0.18); box-shadow: 0 0 0 2px #ffe673; }
+  .shelf-item { all: unset; position: relative; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 84px; }
+  .shelf-item img { max-width: 92%; max-height: 80px; filter: drop-shadow(0 7px 4px rgba(0,0,0,0.65)); transition: transform 0.15s; }
+  .shelf-item:hover img, .shelf-item:focus-visible img { transform: translateY(-4px) scale(1.06); }
+  .shelf-item:focus-visible { outline: 2px dotted #ffe673; }
+  .shelf-item.has-shiny::after { content: "✦"; position: absolute; top: 4px; left: 6px; color: #fff7a0; text-shadow: 0 0 6px #ffd34d; font-size: 14px; }
+  .unshelf {
+    all: unset; position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; background: #7a0000; color: #fff; font: bold 13px/1 var(--chrome-font); opacity: 0; transition: opacity 0.15s;
+  }
+  .shelf-slot:hover .unshelf, .unshelf:focus-visible { opacity: 1; }
+  .shelf-plank {
+    position: relative; height: 18px; margin: 0 -8px; border-radius: 3px;
+    background: linear-gradient(#d39a5c, #a96d36 45%, #7a4a20 80%, #5a3414);
+    box-shadow: 0 8px 12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,235,200,0.6);
+  }
+  .shelf-plank::before, .shelf-plank::after { content: ""; position: absolute; top: 16px; width: 14px; height: 18px; background: linear-gradient(90deg, #4a2a10, #7a4a20); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .shelf-plank::before { left: 22px; } .shelf-plank::after { right: 22px; transform: scaleX(-1); }
+  .plaque {
+    position: absolute; left: 50%; top: 2px; transform: translateX(-50%); padding: 0 10px; border-radius: 2px;
+    background: linear-gradient(#fff1b0, #c9952b 60%, #8a5a0c); color: #3a2200; font: bold 9px/14px var(--serif); letter-spacing: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  /* binder */
+  .binder {
+    position: relative; margin: 0 6px; padding: 30px 12px 10px; border-radius: 12px;
+    background: linear-gradient(135deg, #1f3f8a, #13285e 60%, #0b1a40);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.7), inset 0 0 0 3px #0a1430, inset 0 0 0 5px rgba(255,255,255,0.08);
+  }
+  .binder::before { content: ""; position: absolute; inset: 6px; border: 1.5px dashed rgba(200,220,255,0.35); border-radius: 9px; pointer-events: none; }
+  .binder-tabs { position: absolute; left: 22px; right: 22px; top: 6px; display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none; z-index: 2; }
+  .btab {
+    all: unset; flex: none; cursor: pointer; padding: 3px 10px 6px; border-radius: 7px 7px 0 0; background: var(--tc); color: #1a1a1a;
+    font: bold 11px var(--chrome-font); box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 -1px 3px rgba(0,0,0,0.3); transform: translateY(3px);
+    filter: brightness(0.82);
+  }
+  .btab[aria-current="true"] { transform: none; filter: none; padding-bottom: 9px; }
+  .btab:focus-visible { outline: 2px dotted #fff; }
+  .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; perspective: 1800px; min-height: 360px; }
+  .spread.single { grid-template-columns: 1fr; }
+  .spread.slide-next .leaf { animation: slide-out-l 0.18s ease-in forwards; }
+  .spread.slide-prev .leaf { animation: slide-out-r 0.18s ease-in forwards; }
+  @keyframes slide-out-l { to { transform: translateX(-30px); opacity: 0; } }
+  @keyframes slide-out-r { to { transform: translateX(30px); opacity: 0; } }
+  .leaf {
+    position: relative; min-width: 0; padding: 10px 14px 12px; color: #2a1a0a;
+    background: #fbf6e6 radial-gradient(rgba(150,120,80,0.16) 1px, transparent 1.3px) 0 0 / 14px 14px;
+  }
+  .leaf.left { border-radius: 6px 0 0 6px; box-shadow: inset -22px 0 26px -18px rgba(0,0,0,0.45); padding-right: 20px; }
+  .leaf.right { border-radius: 0 6px 6px 0; box-shadow: inset 22px 0 26px -18px rgba(0,0,0,0.45); padding-left: 20px; }
+  .leaf.solo { border-radius: 6px; }
+  .leaf.blank { display: grid; place-items: center; }
+  .blank-note { color: rgba(90,70,40,0.45); font: italic 12px var(--serif); text-align: center; }
+  .rings { position: absolute; left: 50%; top: 6%; bottom: 6%; width: 30px; margin-left: -15px; display: flex; flex-direction: column; justify-content: space-around; z-index: 5; pointer-events: none; }
+  .rings i { height: 13px; border-radius: 7px; background: linear-gradient(#ffffff, #aab2bd 45%, #6d7682 60%, #d9dee5); box-shadow: 0 2px 3px rgba(0,0,0,0.5); }
+  .flipper { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; z-index: 4; }
+  .flipper.fwd { left: 50%; transform-origin: left center; animation: flip-fwd 0.6s cubic-bezier(0.45, 0.05, 0.35, 1) forwards; }
+  .flipper.back { left: 0; transform-origin: right center; animation: flip-back 0.6s cubic-bezier(0.45, 0.05, 0.35, 1) forwards; }
+  .flipper .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; }
+  .flipper .face.back { transform: rotateY(180deg); }
+  .flipper .face > .leaf { min-height: 100%; }
+  @keyframes flip-fwd { to { transform: rotateY(-180deg); } }
+  @keyframes flip-back { to { transform: rotateY(180deg); } }
+  .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; border-bottom: 2px solid rgba(120,90,50,0.35); }
+  .page-head h3 { margin: 0; font: bold 17px var(--serif); font-variant: small-caps; letter-spacing: 0.04em; color: #3a2410; display: block; }
+  .page-head h3 small { font-size: 12px; color: #7a6040; }
+  .page-got { font: bold 12px var(--chrome-font); color: #7a6040; }
+  .page-got.done { color: #0f8a32; }
+  .page-desc { margin: -2px 0 6px; font: italic 12px var(--serif); color: #6a5030; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .slot {
+    position: relative; aspect-ratio: 1 / 1.18; min-width: 0; padding: 14px 4px 4px; border-radius: 7px; text-align: center;
+    display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: center; overflow: hidden;
+  }
+  .slot.empty { border: 2px dashed rgba(120,95,60,0.45); background: rgba(120,95,60,0.07); }
+  .slot.empty .ghost { width: 100%; height: 100%; display: grid; place-items: center; overflow: hidden; }
+  .slot.empty .ghost img { max-width: 62%; max-height: 62%; filter: brightness(0) opacity(0.18); }
+  .slot.empty .ghost b { font: bold 26px var(--serif); color: rgba(120,95,60,0.35); }
+  .slot .num { position: absolute; top: 2px; left: 5px; font: bold 9px var(--chrome-font); color: rgba(90,70,40,0.6); }
+  .slot .nm { font: bold 10px/1.15 var(--chrome-font); max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .slot.empty .nm { color: rgba(90,70,40,0.5); }
+  .slot .lv { font-size: 9px; color: #b07a00; letter-spacing: -1px; }
+  .slot.got {
+    all: unset; position: relative; aspect-ratio: 1 / 1.18; min-width: 0; padding: 14px 4px 4px; border-radius: 7px; text-align: center; cursor: pointer;
+    display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: center; overflow: hidden; box-sizing: border-box;
+    background: linear-gradient(160deg, #ffffff, color-mix(in srgb, var(--rc) 30%, #fff8e8));
+    border: 2px solid color-mix(in srgb, var(--rc) 70%, #3a2410); box-shadow: 0 2px 3px rgba(60,40,10,0.25);
+  }
+  .slot.got:hover { box-shadow: 0 0 0 2px var(--rc), 0 4px 8px rgba(60,40,10,0.35); }
+  .slot.got:focus-visible { outline: 2px dotted #3a2410; outline-offset: 2px; }
+  .slot.holo::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.55;
+    background: linear-gradient(115deg, transparent 25%, rgba(255,0,150,0.35) 38%, rgba(0,220,255,0.35) 50%, rgba(255,240,0,0.35) 62%, transparent 75%);
+    background-size: 250% 250%; animation: holo-shift 5s linear infinite;
+  }
+  @keyframes holo-shift { from { background-position: 100% 100%; } to { background-position: -150% -150%; } }
+  .stk {
+    width: 100%; height: 100%; min-height: 0; display: grid; place-items: center; overflow: visible;
+    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(1px 3px 2px rgba(60,40,10,0.45));
+  }
+  .stk img { max-width: 70%; max-height: 70%; pointer-events: none; }
+  .stk.stick-in { animation: stick-in 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+  @keyframes stick-in {
+    0% { transform: translate(-34px, -46px) rotate(-22deg) scale(1.6); opacity: 0; }
+    55% { transform: translate(0, 0) rotate(5deg) scale(0.92); opacity: 1; }
+    100% { transform: none; opacity: 1; }
+  }
+  .slot .shiny-badge { position: absolute; top: 1px; right: 5px; font-size: 13px; color: #ffd34d; text-shadow: 0 0 5px #fff7a0, 0 0 2px #b07a00; }
+  .slot .new-badge {
+    position: absolute; top: 7px; right: -18px; transform: rotate(35deg); width: 64px; text-align: center;
+    background: #d4161b; color: #fff; font: bold 9px/14px var(--chrome-font); letter-spacing: 1px; animation: badge-in 0.3s 0.6s both;
+  }
+  @keyframes badge-in { from { opacity: 0; } }
+  .binder-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 2px; color: #dfe8ff; font: bold 11px var(--chrome-font); }
+  /* title page */
+  .title-page { display: grid; align-content: start; gap: 6px; text-align: center; }
+  .album-title { margin-top: 10px; font: italic bold 30px/1 var(--serif); color: #7a1020; text-shadow: 1px 1px 0 #fff, 2px 2px 0 rgba(122,16,32,0.25); }
+  .album-sub { font: bold 10px var(--chrome-font); letter-spacing: 2px; color: #7a6040; text-transform: uppercase; }
+  .title-page .meter { margin: 6px auto 0; width: 80%; }
+  .album-count { margin: 0; font: 12px var(--chrome-font); max-width: none; }
+  .contents { list-style: none; margin: 4px 0 0; padding: 0; text-align: left; display: grid; gap: 3px; }
+  .contents li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px; border-bottom: 1px dotted rgba(120,90,50,0.45); font: 12px var(--chrome-font); }
+  .contents .link { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: bold; color: #1f3f8a; }
+  .contents .link:hover, .contents .link:focus-visible { text-decoration: underline; }
+  .contents .dot { width: 10px; height: 10px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.4); }
+  .album-hint { margin: 6px 0 0; font: italic 11px var(--serif); color: #7a6040; max-width: none; }
+
+  /* ---------- holographic inspect card (item page) ---------- */
+  .inspect { display: grid; gap: 8px; justify-items: center; align-content: start; }
+  .holo-stage { width: min(270px, 100%); aspect-ratio: 5 / 7; perspective: 900px; touch-action: none; cursor: grab; user-select: none; }
+  .holo-stage.grabbing { cursor: grabbing; }
+  .holo-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.08s linear; --mx: 50%; --my: 50%; }
+  .holo-card.ease { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .holo-card .face { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 10px 24px rgba(0,0,0,0.45); }
+  .holo-card .face.back { transform: rotateY(180deg); }
+  .hc-frame {
+    position: absolute; inset: 0; padding: 10px; display: grid; grid-template-rows: auto 1fr auto; gap: 7px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--rc) 45%, #fff), var(--rc) 45%, color-mix(in srgb, var(--rc) 55%, #000));
+  }
+  .hc-top, .hc-bottom { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-radius: 6px; padding: 3px 8px; }
+  .hc-top { background: rgba(255,255,255,0.88); font: bold 13px var(--chrome-font); color: #1a1a1a; }
+  .hc-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .hc-stars { color: #b07a00; letter-spacing: -1px; font-size: 11px; flex: none; }
+  .hc-art { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 6px; border: 3px solid rgba(255,255,255,0.85); background: #000 radial-gradient(circle, #3a0f4a, #000 72%); }
+  .hc-art img { position: relative; max-width: 76%; max-height: 76%; }
+  .hc-art .rays { position: absolute; inset: -40%; background: repeating-conic-gradient(var(--ray) 0 8deg, transparent 8deg 30deg); opacity: 0.22; animation: spin 24s linear infinite; }
+  .hc-bottom { background: rgba(0,0,0,0.6); color: #fff; font: bold 10px var(--chrome-font); letter-spacing: 0.5px; }
+  .hc-foil {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: var(--foil, 0.2);
+    background: repeating-linear-gradient(115deg, #ff2a8a 0%, #ffcc00 6%, #2affa0 12%, #2ac8ff 18%, #b42aff 24%, #ff2a8a 30%);
+    background-size: 280% 280%; background-position: var(--mx) var(--my);
+  }
+  .hc-glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.8), rgba(255,255,255,0) 48%); }
+  .holo-card.is-shiny .hc-frame { background: linear-gradient(145deg, #fff7c4, #ffd34d 35%, #ff8ad8 60%, #8ad8ff); }
+  .hc-back {
+    position: absolute; inset: 0; display: grid; place-items: center; border: 8px solid #e9c35a; border-radius: 14px;
+    background: #10235a repeating-linear-gradient(45deg, rgba(233,195,90,0.18) 0 6px, transparent 6px 14px);
+  }
+  .hc-back span { padding: 14px 18px; border: 3px double #e9c35a; border-radius: 50%; font: italic bold 20px/1.05 var(--serif); color: #ffe9a0; text-align: center; text-shadow: 0 2px 0 #000; }
+  .inspect-tools { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  @media (prefers-reduced-motion: reduce) { .shiny-img, .slot.holo::before, .stk.stick-in, .hc-art .rays { animation: none; } }
   .shop-row { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
   .shop-row .x5 { padding-inline: 8px; }
 
@@ -513,7 +703,7 @@
         <div class="panel-body">
           <div class="lcd sunken" id="coins">0</div>
           <dl class="stats">
-            <dt>Card bonus</dt><dd id="bonus">+0</dd>
+            <dt>Card bonus</dt><dd id="bonus" title="Extra added to what paid tickets win">+0%</dd>
             <dt>Tickets</dt><dd id="tickets-n">0</dd>
             <dt>Boxes owned</dt><dd id="owned">0</dd>
           </dl>
@@ -531,6 +721,7 @@
         <div class="panel-head"><span>Debug</span><span>localhost only</span></div>
         <div class="panel-body">
           <label class="check"><input type="checkbox" id="dbg-infinite"> Infinite cash (free boxes &amp; tickets)</label>
+          <label class="check"><input type="checkbox" id="dbg-shiny"> Every drop is shiny</label>
           <div class="row"><span>Boxes</span>
             <button type="button" data-dbg-boxes="1">+1</button>
             <button type="button" data-dbg-boxes="10">+10</button>
@@ -608,16 +799,20 @@
           <h2>How to Play</h2>
           <p class="lead">Scratch tickets for cash, spend cash on mystery boxes, and collect every item.</p>
           <h3>The Ticket Machine</h3>
-          <p><b>The ticket machine,</b> on the Scratch screen. Pick a ticket, choose how many (1, 5 or 10), then press <b>Print</b>. Printed tickets drop into the tray; click one to scratch it. Drag across the foil to scratch. Every paid ticket also pays your <b>card bonus</b>, which grows with each item you collect. Rule of Three is free, so you can always play.</p>
-          <p><b>Rule of Three (free).</b> Nine prizes under the foil. Match three of the same prize to win it. Top prize $500.</p>
+          <p><b>The ticket machine,</b> on the Scratch screen. Pick a ticket, choose how many (1, 5 or 10), then press <b>Print</b>. Printed tickets drop into the tray; click one to scratch it. Drag across the foil to scratch. Your <b>card bonus</b> is a percentage added on top of what paid tickets win: at +40%, a $10 win pays $14. It grows with every item you collect and every level they gain. Losing tickets win nothing, so the bonus can't save a bad ticket. Rule of Three is free (and doesn't get the bonus), so you can always play.</p>
+          <p><b>Rule of Three (free).</b> Nine prizes under the foil. Match three of the same prize to win it. Usually small change, with a rare $500 jackpot.</p>
           <p><b>Hold Them Close ($10).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from $5 for a high card up to $2,000 for a royal flush.</p>
-          <p><b>Landmine ($10).</b> Twelve tiles: six $5, three $15, one $25 and two mines. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ten safe tiles for a <b>$500 bonus</b> ($600 total).</p>
+          <p><b>Landmine ($25).</b> Twelve tiles: six $5, three $20, one $50 and two mines. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ten safe tiles for a <b>$500 bonus</b> ($640 total).</p>
           <h3>Mystery Boxes</h3>
           <p><b>Mystery boxes,</b> bought from the Wallet panel. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
           <h3>Rarities</h3>
           <p id="help-rarities"></p>
           <h3>Duplicates</h3>
-          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Every level adds the item's card bonus again, so a Lv 3 Rare pays three times a Lv 1 Rare. Copies of max-level items sell for cash.</p>
+          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Every level adds the item's card bonus again, so a Lv 3 Rare adds three times as much as a Lv 1 Rare. Copies of max-level items sell for cash.</p>
+          <h3>Sticker Album</h3>
+          <p><b>The sticker album,</b> on the Collection screen. Every item is a numbered sticker slot; new finds get stuck in the next time you open the album. Flip pages with the arrows, the tabs or the arrow keys. Click a sticker to inspect it as a holographic card: move your mouse to tilt it, drag to spin it, scroll to zoom.</p>
+          <p><b>The trophy shelf,</b> above the album. Drag your favourite stickers onto it (or use <b>Put on shelf</b> on a sticker’s page) to show them off. Drag one back into the album or press its <b>×</b> to take it down.</p>
+          <p><b>Shiny variants.</b> One drop in 50 is shiny: shimmering colours and sparkles. A shiny copy still counts toward the item’s level, and shiny stickers get a ✦ in the album.</p>
           <h3>Opening Many</h3>
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
@@ -718,6 +913,11 @@ save.boxes = save.boxes.filter(id => boxById(id));
 save.found = save.found || {};
 const unique = new Set(save.unique.map(u => (ITEMS.find(i => i.id === u || i.name === u) || {}).id).filter(Boolean));
 for (const id of unique) if (!save.found[id]) save.found[id] = 1;
+// shiny copies found per item, the trophy shelf, and stickers already stuck in the album
+const SHELF_SLOTS = 7;
+if (!save.shiny || typeof save.shiny !== "object") save.shiny = {};
+save.shelf = Array.from({ length: SHELF_SLOTS }, (_, i) => (Array.isArray(save.shelf) && unique.has(save.shelf[i]) ? save.shelf[i] : null));
+if (!Array.isArray(save.seen)) save.seen = [...unique]; // older saves: everything you own is already stuck in
 delete save.bonus;
 function persist() {
   save.unique = [...unique];
@@ -734,8 +934,8 @@ if (IS_DEV) {
 let DEV_ON = IS_DEV && !DEBUG.off;
 function persistDebug() {
   if (!IS_DEV) return;
-  const { infinite, speed, force, weights, off } = DEBUG;
-  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights, off })); } catch (e) {}
+  const { infinite, speed, force, weights, off, shiny } = DEBUG;
+  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights, off, shiny })); } catch (e) {}
 }
 
 // ---- item levels: duplicates level an item up instead of being sold.
@@ -746,7 +946,9 @@ const levelFromCount = n => Math.max(1, LEVEL_AT.filter(at => n >= at).length);
 const itemLevel = id => levelFromCount(save.found[id] || 1);
 const nextLevelAt = lv => LEVEL_AT[lv]; // copies needed for the next level (undefined at max)
 
-// The per-card bonus: each owned item adds its rarity's bonus × the item's level.
+// Card bonus, in percent: each owned item adds its rarity's bonus × the item's level.
+// It boosts what paid tickets win (a $10 win at +40% pays $14), so it rewards collecting
+// without turning every ticket into free money.
 function cardBonus() {
   let b = 0;
   for (const id of unique) {
@@ -1136,60 +1338,238 @@ function setMode(m) {
 }
 menuButtons.forEach(b => b.addEventListener("click", () => { initAudio(); sfx("click"); b.blur(); setMode(b.dataset.mode); }));
 
-function showFind(item, r) {
-  $findView.innerHTML = `<img src="${esc(itemThumb(item))}" alt="${esc(item.name)}" style="${fitStyle(item)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
-  $findCap.innerHTML = `<span class="chip" style="background:${esc(r.color)}"></span><span>${esc(item.name)}</span>`;
+function showFind(item, r, shiny = false) {
+  $findView.innerHTML = `<img src="${esc(itemThumb(item))}" alt="${esc(item.name)}" class="${shiny ? "shiny-img" : ""}" style="${fitStyle(item)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
+  $findCap.innerHTML = `<span class="chip" style="background:${esc(r.color)}"></span><span>${esc(item.name)}${shiny ? ` <span class="shiny-txt">✦ Shiny</span>` : ""}</span>`;
 }
 if (save.last) {
   const it = ITEMS.find(i => i.id === save.last);
   if (it) showFind(it, RARITIES[rarityIndex(it.rarity)] || { color: "#ccc" });
 }
 
-function renderCollection() {
-  const have = ITEMS.filter(i => unique.has(i.id)).length;
-  const pct = ITEMS.length ? Math.round(have / ITEMS.length * 100) : 0;
-  let html = `<h2>Collection</h2>
-    <p class="lead">${have} of ${ITEMS.length} items discovered (${pct}%). Each new item adds to your card bonus.</p>
-    <div class="meter sunken"><i style="width:${pct}%"></i></div>`;
-  collectionGroups().forEach(g => {
-    const list = g.items;
-    const got = list.filter(i => unique.has(i.id)).length;
-    const gp = Math.round(got / list.length * 100);
-    html += `<h3>${esc(g.name)} <small style="font-weight:normal">${got}/${list.length}${got === list.length ? " · Complete!" : ""}</small></h3>
-      ${g.description ? `<p class="lead"><i>${esc(g.description)}</i></p>` : ""}
-      <div class="meter sunken" style="max-width:200px;height:10px"><i style="width:${gp}%"></i></div>
-      <div class="tiles">`;
-    for (const it of list) {
-      const owned = unique.has(it.id);
-      const rr = RARITIES[rarityIndex(it.rarity)] || { color: "#ccc", name: "" };
-      const pic = owned || it.image
-        ? `<img src="${esc(itemThumb(it))}" alt="" class="${owned ? "" : "locked"}" style="${fitStyle(it)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`
-        : `<span class="q">?</span>`;
-      const inner = `<div class="pic sunken">${pic}</div>
-        <div class="name" title="${esc(rr.name)}"><span><span class="chip" style="display:inline-block;vertical-align:-1px;background:${esc(rr.color)}"></span> ${owned ? esc(it.name) : "???"}</span></div>
-        <div class="count">${owned ? levelText(it.id) : "Not found"}</div>`;
-      html += owned
-        ? `<button type="button" class="tile" data-item="${esc(it.id)}" title="Look at ${esc(it.name)}">${inner}</button>`
-        : `<div class="tile raised">${inner}</div>`;
+// ============================================================ sticker album, trophy shelf, holo inspect
+// The Collection screen is a binder of sticker pages (9 slots a page, flip with the
+// arrows or the tabs), with a trophy shelf on top you can drag favourite stickers onto.
+// Clicking a sticker opens its page, where the item is a holographic trading card you
+// can tilt, spin and zoom.
+const SLOTS_PER_PAGE = 9;
+let albumPage = 0, flipping = false, inspectShiny = false, lastPer = 0;
+let viewingItem = null, collectionScroll = 0;
+
+const ownsShiny = id => (save.shiny[id] || 0) > 0;
+const perSpread = () => ($pageCollection.clientWidth >= 560 ? 2 : 1);
+function albumPages() {
+  const pages = [{ kind: "title" }];
+  for (const g of collectionGroups()) {
+    const parts = Math.ceil(g.items.length / SLOTS_PER_PAGE);
+    for (let k = 0; k < parts; k++) {
+      pages.push({ kind: "set", group: g, part: k, parts, start: k * SLOTS_PER_PAGE, items: g.items.slice(k * SLOTS_PER_PAGE, (k + 1) * SLOTS_PER_PAGE) });
     }
-    html += `</div>`;
-  });
-  $pageCollection.innerHTML = html;
-  $pageCollection.scrollTop = collectionScroll;
-  $strip.textContent = STRIP.collection;
-  viewingItem = null;
+  }
+  return pages;
+}
+const snapPage = (p, per = perSpread()) => p - (p % per);
+function pageOfItem(id) {
+  const pages = albumPages();
+  const i = pages.findIndex(p => p.kind === "set" && p.items.some(it => it.id === id));
+  return i < 0 ? 0 : i;
+}
+const TAB_COLORS = ["#ffd34d", "#7dd3ff", "#ff9ad5", "#9dff8a", "#ffb36b", "#c9a6ff", "#ff7b7b", "#7bffe0"];
+const starText = lv => "★".repeat(lv) + "☆".repeat(MAX_LEVEL - lv);
+const imgTag = (it, cls = "", extra = "") =>
+  `<img src="${esc(itemThumb(it))}" alt="${extra}" class="${cls}" style="${fitStyle(it)}" draggable="false" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`;
+
+// One sticker slot. `still` = draw unseen stickers as empty (used while a page is turning).
+function slotHTML(it, n, still) {
+  const ri = rarityIndex(it.rarity), r = RARITIES[ri] || { color: "#ccc", name: "" };
+  const num = `#${String(n).padStart(2, "0")}`;
+  const owned = unique.has(it.id), seen = save.seen.includes(it.id);
+  if (!owned || (still && !seen)) {
+    return `<div class="slot empty" title="${esc(r.name)} sticker ${num}: not found yet">
+      <span class="num">${num}</span>
+      <span class="ghost">${it.image ? imgTag(it, "locked") : `<b>?</b>`}</span>
+      <span class="nm">???</span></div>`;
+  }
+  const shiny = ownsShiny(it.id), holo = ri >= 2;
+  return `<button type="button" class="slot got${holo ? " holo" : ""}${shiny ? " has-shiny" : ""}" data-item="${esc(it.id)}" draggable="true"
+      style="--rc:${esc(r.color)}" title="${esc(it.name)} (${esc(r.name)}${shiny ? ", shiny!" : ""}). Click to inspect, drag onto the shelf.">
+    <span class="num">${num}</span>
+    <span class="stk${shiny ? " shiny" : ""}${!seen ? " stick-in" : ""}">${imgTag(it, shiny ? "shiny-img" : "", esc(it.name))}</span>
+    <span class="nm">${esc(it.name)}</span>
+    <span class="lv" title="Level ${itemLevel(it.id)} of ${MAX_LEVEL}">${starText(itemLevel(it.id))}</span>
+    ${shiny ? `<span class="shiny-badge" title="You own a shiny one">✦</span>` : ""}
+    ${!seen ? `<span class="new-badge">NEW</span>` : ""}
+  </button>`;
 }
 
-// "Lv 2 · 4/6" for tiles (stars show the level at a glance)
+function pageHTML(p, side, still = false) {
+  if (!p) return `<div class="leaf ${side} blank"><div class="blank-note">This page is left blank for future stickers.</div></div>`;
+  if (p.kind === "title") {
+    const have = ITEMS.filter(i => unique.has(i.id)).length, pct = ITEMS.length ? Math.round(have / ITEMS.length * 100) : 0;
+    const shinies = Object.values(save.shiny).filter(n => n > 0).length;
+    return `<div class="leaf ${side} title-page">
+      <div class="album-title">My Sticker<br>Album</div>
+      <div class="album-sub">Scratch &amp; Unbox · Collector's Edition</div>
+      <div class="meter sunken"><i style="width:${pct}%"></i></div>
+      <p class="album-count"><b>${have}</b> of ${ITEMS.length} stickers (${pct}%)${shinies ? ` · <span class="shiny-txt">✦ ${shinies} shiny</span>` : ""}</p>
+      <ol class="contents">${collectionGroups().map((g, gi) => {
+        const got = g.items.filter(i => unique.has(i.id)).length;
+        return `<li><button type="button" class="link" data-jump="${esc(g.id)}"><span class="dot" style="background:${TAB_COLORS[gi % TAB_COLORS.length]}"></span>${esc(g.name)}</button>
+          <span>${got}/${g.items.length}${got === g.items.length ? " ★" : ""}</span></li>`;
+      }).join("")}</ol>
+      <p class="album-hint">Click a sticker to inspect it. Drag stickers onto the shelf to show them off.</p>
+    </div>`;
+  }
+  const g = p.group, got = g.items.filter(i => unique.has(i.id)).length;
+  return `<div class="leaf ${side}">
+    <div class="page-head"><h3>${esc(g.name)}${p.parts > 1 ? ` <small>(${p.part + 1}/${p.parts})</small>` : ""}</h3>
+      <span class="page-got${got === g.items.length ? " done" : ""}">${got}/${g.items.length}</span></div>
+    ${p.part === 0 && g.description ? `<p class="page-desc">${esc(g.description)}</p>` : ""}
+    <div class="slots">${p.items.map((it, k) => slotHTML(it, p.start + k + 1, still)).join("")}</div>
+  </div>`;
+}
+
+function shelfHTML() {
+  return `<section class="shelf-zone" aria-label="Trophy shelf">
+    <div class="shelf" data-shelf>${save.shelf.map((id, i) => {
+      const it = id && ITEMS.find(x => x.id === id);
+      if (!it) return `<div class="shelf-slot empty" data-slot="${i}" title="Drag a sticker here"><span>+</span></div>`;
+      const shiny = ownsShiny(it.id);
+      return `<div class="shelf-slot" data-slot="${i}">
+        <button type="button" class="shelf-item${shiny ? " has-shiny" : ""}" data-item="${esc(it.id)}" draggable="true" title="${esc(it.name)}. Click to inspect, drag to move.">
+          ${imgTag(it, shiny ? "shiny-img" : "", esc(it.name))}</button>
+        <button type="button" class="unshelf" data-unshelf="${i}" title="Take ${esc(it.name)} off the shelf" aria-label="Take ${esc(it.name)} off the shelf">×</button>
+      </div>`;
+    }).join("")}</div>
+    <div class="shelf-plank"><span class="plaque">TROPHY SHELF</span></div>
+  </section>`;
+}
+
+function renderCollection() { renderAlbum(); }
+function renderAlbum() {
+  viewingItem = null;
+  $pageCollection.classList.add("album");
+  const pages = albumPages(), per = perSpread();
+  lastPer = per; // (so the resize watcher does not redraw straight away and cut the stick-in animation)
+  albumPage = Math.min(snapPage(albumPage, per), snapPage(pages.length - 1, per));
+  const groups = collectionGroups();
+  const cur = pages[albumPage + (per === 2 && pages[albumPage].kind === "title" ? 1 : 0)];
+  const curGroup = cur && cur.kind === "set" ? cur.group.id : null;
+  const last = snapPage(pages.length - 1, per);
+  const range = per === 2 ? `Pages ${albumPage + 1}–${Math.min(albumPage + 2, pages.length)} of ${pages.length}` : `Page ${albumPage + 1} of ${pages.length}`;
+  $pageCollection.innerHTML = `
+    <div class="album-wrap">
+      ${shelfHTML()}
+      <div class="binder">
+        <div class="binder-tabs" role="tablist" aria-label="Collections">
+          <button type="button" class="btab" data-jumppage="0" aria-current="${albumPage === 0}" style="--tc:#f4efe0">Contents</button>
+          ${groups.map((g, gi) => `<button type="button" class="btab" data-jump="${esc(g.id)}" aria-current="${curGroup === g.id}"
+             style="--tc:${TAB_COLORS[gi % TAB_COLORS.length]}">${esc(g.name)}</button>`).join("")}
+        </div>
+        <div class="spread${per === 1 ? " single" : ""}">
+          ${pageHTML(pages[albumPage], per === 1 ? "solo" : "left")}
+          ${per === 2 ? `<div class="rings" aria-hidden="true">${"<i></i>".repeat(5)}</div>${pageHTML(pages[albumPage + 1], "right")}` : ""}
+        </div>
+        <div class="binder-nav">
+          <button type="button" data-flip="-1" ${albumPage <= 0 ? "disabled" : ""} aria-label="Previous page">◄ Prev</button>
+          <span>${range}</span>
+          <button type="button" data-flip="1" ${albumPage >= last ? "disabled" : ""} aria-label="Next page">Next ►</button>
+        </div>
+      </div>
+    </div>`;
+  $strip.textContent = "Sticker Album";
+  // stickers found since you last looked get slapped into place
+  const fresh = [...$pageCollection.querySelectorAll(".stk.stick-in")];
+  fresh.forEach((el, k) => {
+    el.style.animationDelay = `${0.15 + k * 0.18}s`;
+    sfx("thump", 2.2, 0.15 + k * 0.18 + 0.25);
+    const id = el.closest("[data-item]").dataset.item;
+    if (!save.seen.includes(id)) save.seen.push(id);
+  });
+  if (fresh.length) persist();
+}
+
+async function flipTo(target) {
+  const pages = albumPages(), per = perSpread(), last = snapPage(pages.length - 1, per);
+  target = Math.max(0, Math.min(last, snapPage(target, per)));
+  if (flipping || target === albumPage) return;
+  sfx("slide", 0.6);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const spread = $pageCollection.querySelector(".spread");
+  if (per === 1 || reduce || !spread) {
+    if (spread && !reduce) { spread.classList.add(target > albumPage ? "slide-next" : "slide-prev"); await sleep(180); }
+    albumPage = target; renderAlbum(); return;
+  }
+  flipping = true;
+  const fwd = target > albumPage;
+  const oldL = pageHTML(pages[albumPage], "left", true), oldR = pageHTML(pages[albumPage + 1], "right", true);
+  const newL = pageHTML(pages[target], "left", true), newR = pageHTML(pages[target + 1], "right", true);
+  // static halves underneath, and one leaf that turns over the spine
+  spread.innerHTML = (fwd ? oldL : newL) + `<div class="rings" aria-hidden="true">${"<i></i>".repeat(5)}</div>` + (fwd ? newR : oldR) +
+    `<div class="flipper ${fwd ? "fwd" : "back"}"><div class="face front">${fwd ? oldR : oldL}</div><div class="face back">${fwd ? newL : newR}</div></div>`;
+  await sleep(620);
+  flipping = false;
+  albumPage = target;
+  renderAlbum();
+}
+
+// ---- trophy shelf
+function placeOnShelf(id, slot) {
+  if (!unique.has(id)) return;
+  const from = save.shelf.indexOf(id);
+  if (slot == null) slot = save.shelf.indexOf(null);
+  if (slot < 0) { tip("The shelf is full. Take something off first."); return false; }
+  if (from === slot) return true;
+  if (from >= 0) { save.shelf[from] = save.shelf[slot]; } // swap when moving along the shelf
+  save.shelf[slot] = id;
+  persist();
+  sfx("thump", 1.6);
+  return true;
+}
+function takeOffShelf(slot) { save.shelf[slot] = null; persist(); sfx("click"); }
+
+let dragId = null;
+$pageCollection.addEventListener("dragstart", e => {
+  const el = e.target.closest("[data-item]");
+  if (!el) return;
+  dragId = el.dataset.item;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", dragId);
+  const im = el.querySelector("img");
+  if (im) e.dataTransfer.setDragImage(im, im.width / 2, im.height / 2);
+  $pageCollection.classList.add("dragging");
+});
+$pageCollection.addEventListener("dragend", () => {
+  dragId = null;
+  $pageCollection.classList.remove("dragging");
+  $pageCollection.querySelectorAll(".over").forEach(el => el.classList.remove("over"));
+});
+$pageCollection.addEventListener("dragover", e => {
+  if (!dragId) return;
+  const slot = e.target.closest(".shelf-slot");
+  const binder = e.target.closest(".binder");
+  if (slot || (binder && save.shelf.includes(dragId))) {
+    e.preventDefault();
+    $pageCollection.querySelectorAll(".shelf-slot.over").forEach(el => el !== slot && el.classList.remove("over"));
+    if (slot) slot.classList.add("over");
+  }
+});
+$pageCollection.addEventListener("drop", e => {
+  if (!dragId) return;
+  e.preventDefault();
+  const slot = e.target.closest(".shelf-slot");
+  if (slot) placeOnShelf(dragId, +slot.dataset.slot);
+  else if (e.target.closest(".binder") && save.shelf.includes(dragId)) takeOffShelf(save.shelf.indexOf(dragId)); // dragged back into the album
+  dragId = null;
+  renderAlbum();
+});
+
+// ---- item page: the holographic card
 function levelText(id) {
   const lv = itemLevel(id), n = save.found[id] || 1;
-  const stars = "★".repeat(lv) + "☆".repeat(MAX_LEVEL - lv);
-  return `<span title="Level ${lv} of ${MAX_LEVEL}" style="color:#b07a00;letter-spacing:-1px">${stars}</span><br>` +
+  return `<span title="Level ${lv} of ${MAX_LEVEL}" style="color:#b07a00;letter-spacing:-1px">${starText(lv)}</span><br>` +
     (lv >= MAX_LEVEL ? "Max level" : `Lv ${lv} · ${n}/${nextLevelAt(lv)}`);
 }
-
-// ---- item article: a closer look at one item you own
-let viewingItem = null, collectionScroll = 0;
 function ownedInOrder() {
   return collectionGroups().flatMap(g => g.items).filter(i => unique.has(i.id));
 }
@@ -1198,35 +1578,58 @@ function rarityChance(ri) {
   return total ? RARITIES[ri].weight / total : 0;
 }
 const pctText = p => p >= 0.1 ? Math.round(p * 1000) / 10 + "%" : p >= 0.001 ? (p * 100).toFixed(2) + "%" : "<0.1%";
+const FOIL = [0.12, 0.22, 0.38, 0.55];
 
-function showItemPage(id) {
+function showItemPage(id, shinyView = null) {
   const it = ITEMS.find(i => i.id === id);
   if (!it || !unique.has(id)) return;
-  if (viewingItem === null) collectionScroll = $pageCollection.scrollTop;
+  if (viewingItem !== id) inspectShiny = ownsShiny(id);
+  if (shinyView !== null) inspectShiny = shinyView && ownsShiny(id);
   viewingItem = id;
+  $pageCollection.classList.remove("album");
   const ri = rarityIndex(it.rarity), r = RARITIES[ri] || { name: "?", color: "#ccc" };
   const list = ownedInOrder(), pos = list.findIndex(i => i.id === id);
   const perItem = ri >= 0 && itemsByRarity[ri].length ? rarityChance(ri) / itemsByRarity[ri].length : 0;
   const desc = (it.description || "").trim();
-  $strip.textContent = `Collection: ${it.name}`;
+  const g = collectionGroups().find(gr => gr.items.includes(it));
+  const num = g ? g.items.indexOf(it) + 1 : 0;
+  const onShelf = save.shelf.includes(id), shinyN = save.shiny[id] || 0;
+  const foil = inspectShiny ? 0.7 : FOIL[Math.max(0, Math.min(ri, FOIL.length - 1))];
+  $strip.textContent = `Sticker Album: ${it.name}`;
   $pageCollection.innerHTML = `
     <div class="article-nav">
-      <button type="button" data-back>◄ Back to Collection</button>
+      <button type="button" data-back>◄ Back to Album</button>
       <span class="grow"></span>
       <span class="pos">${pos + 1} of ${list.length}</span>
       <button type="button" data-nav="-1" ${list.length < 2 ? "disabled" : ""} aria-label="Previous item">&lt;</button>
       <button type="button" data-nav="1" ${list.length < 2 ? "disabled" : ""} aria-label="Next item">&gt;</button>
     </div>
-    <h2>${esc(it.name)}</h2>
+    <h2>${esc(it.name)}${inspectShiny ? ` <span class="shiny-txt">✦ Shiny</span>` : ""}</h2>
     <p class="lead"><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)} item${collectionName(it) ? ` · ${esc(collectionName(it))} collection` : ""}</p>
     <div class="article">
-      <figure class="viewer raised">
-        <div class="screen sunken" style="--ray:${esc(r.color)}">
-          <div class="rays"></div>
-          <div class="float"><img src="${esc(itemThumb(it))}" alt="${esc(it.name)}" style="${fitStyle(it)}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')"></div>
+      <div class="inspect">
+        <div class="holo-stage" title="Move to tilt · drag to spin · scroll to zoom · double-click to reset">
+          <div class="holo-card${inspectShiny ? " is-shiny" : ""}" style="--rc:${esc(r.color)};--foil:${foil}">
+            <div class="face front">
+              <div class="hc-frame">
+                <div class="hc-top"><span class="hc-name">${esc(it.name)}</span><span class="hc-stars">${starText(itemLevel(id))}</span></div>
+                <div class="hc-art"><div class="rays" style="--ray:${esc(r.color)}"></div>${imgTag(it, inspectShiny ? "shiny-img" : "", esc(it.name))}</div>
+                <div class="hc-bottom"><span>${esc(r.name.toUpperCase())}${inspectShiny ? " ✦ SHINY" : ""}</span><span>${g ? `${esc(g.name)} #${String(num).padStart(2, "0")}` : ""}</span></div>
+              </div>
+              <div class="hc-foil"></div><div class="hc-glare"></div>
+            </div>
+            <div class="face back"><div class="hc-back"><span>SCRATCH<br>&amp;<br>UNBOX</span></div></div>
+          </div>
         </div>
-        <figcaption><span class="chip" style="background:${esc(r.color)}"></span>${esc(it.name)}</figcaption>
-      </figure>
+        <div class="inspect-tools">
+          <button type="button" data-insp="flip">Flip</button>
+          <button type="button" data-insp="reset">Reset</button>
+          ${shinyN ? `<button type="button" data-shinyview="${inspectShiny ? 0 : 1}">${inspectShiny ? "View normal" : "✦ View shiny"}</button>` : ""}
+        </div>
+        <div class="inspect-tools">
+          <button type="button" data-shelf="${esc(id)}">${onShelf ? "Take off shelf" : "Put on shelf"}</button>
+        </div>
+      </div>
       <div>
         ${desc
           ? `<p class="flavor-name">${esc(it.name)}</p><p class="flavor"><i>${esc(desc.charAt(0).toUpperCase() + desc.slice(1))}</i></p>`
@@ -1234,23 +1637,91 @@ function showItemPage(id) {
         <h3>Facts</h3>
         <table class="facts"><tbody>
           <tr><th>Rarity</th><td><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)}</td></tr>
-          ${collectionName(it) ? `<tr><th>Collection</th><td>${esc(collectionName(it))}</td></tr>` : ""}
+          ${collectionName(it) ? `<tr><th>Collection</th><td>${esc(collectionName(it))}${num ? ` (#${String(num).padStart(2, "0")})` : ""}</td></tr>` : ""}
           <tr><th>Times found</th><td>${save.found[id] || 1}</td></tr>
+          <tr><th>Shiny copies</th><td>${shinyN ? `<span class="shiny-txt">✦ ${shinyN}</span>` : `<span style="font-weight:normal">None yet (${Math.round(SHINY_CHANCE * 100)}% of drops are shiny)</span>`}</td></tr>
           <tr><th>Level</th><td>${itemLevel(id)} of ${MAX_LEVEL}${itemLevel(id) < MAX_LEVEL
             ? ` <span style="font-weight:normal">(${save.found[id] || 1}/${nextLevelAt(itemLevel(id))} copies to Lv ${itemLevel(id) + 1})</span>` : " (max)"}</td></tr>
-          <tr><th>Card bonus</th><td>+${fmt((r.bonus || 0) * itemLevel(id))} per ticket <span style="font-weight:normal">(${fmt(r.bonus || 0)} × Lv ${itemLevel(id)})</span></td></tr>
+          <tr><th>Card bonus</th><td>+${(r.bonus || 0) * itemLevel(id)}% on ticket wins <span style="font-weight:normal">(${r.bonus || 0}% × Lv ${itemLevel(id)})</span></td></tr>
           <tr><th>Extra copies</th><td>${itemLevel(id) < MAX_LEVEL ? "Level this item up" : `Sell for ${fmt(r.dupeCoins || 0)}`}</td></tr>
           <tr><th>Drop chance</th><td>${pctText(perItem)} per box</td></tr>
         </tbody></table>
       </div>
     </div>`;
   $pageCollection.scrollTop = 0;
+  setupInspect();
+}
+
+function setupInspect() {
+  const stage = $pageCollection.querySelector(".holo-stage"), card = stage && stage.querySelector(".holo-card");
+  if (!card) return;
+  const st = { rx: 0, ry: 0, spin: 0, zoom: 1, vel: 0, drag: null };
+  const apply = () => { card.style.transform = `scale(${st.zoom}) rotateX(${st.rx}deg) rotateY(${st.spin + st.ry}deg)`; };
+  const ease = () => { card.classList.add("ease"); clearTimeout(card._t); card._t = setTimeout(() => card.classList.remove("ease"), 550); };
+  stage.addEventListener("pointermove", e => {
+    const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.setProperty("--mx", `${Math.round(x * 100)}%`);
+    card.style.setProperty("--my", `${Math.round(y * 100)}%`);
+    if (st.drag) { const dx = e.clientX - st.drag.x; st.vel = dx; st.spin += dx * 0.7; st.drag.x = e.clientX; }
+    else { st.rx = (0.5 - y) * 26; st.ry = (x - 0.5) * 30; }
+    apply();
+  });
+  stage.addEventListener("pointerleave", () => { if (st.drag) return; st.rx = st.ry = 0; ease(); apply(); });
+  stage.addEventListener("pointerdown", e => {
+    st.drag = { x: e.clientX }; st.vel = 0;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    stage.classList.add("grabbing");
+  });
+  const end = () => {
+    if (!st.drag) return;
+    st.drag = null; stage.classList.remove("grabbing");
+    const step = () => { // let it keep spinning a little after you let go
+      if (!card.isConnected || st.drag) return;
+      st.vel *= 0.92; st.spin += st.vel * 0.7; apply();
+      if (Math.abs(st.vel) > 0.3) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+  stage.addEventListener("wheel", e => { e.preventDefault(); st.zoom = clamp(st.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 0.7, 1.9); apply(); }, { passive: false });
+  const reset = () => { st.rx = st.ry = 0; st.spin = 0; st.zoom = 1; st.vel = 0; ease(); apply(); };
+  stage.addEventListener("dblclick", reset);
+  $pageCollection.querySelectorAll("[data-insp]").forEach(b => b.addEventListener("click", () => {
+    sfx("click");
+    if (b.dataset.insp === "reset") return reset();
+    st.vel = 0; st.spin = Math.round(st.spin / 180) * 180 + 180; ease(); apply(); sfx("slide", 1.3);
+  }));
 }
 
 $pageCollection.addEventListener("click", e => {
+  const unshelf = e.target.closest("[data-unshelf]");
+  if (unshelf) { takeOffShelf(+unshelf.dataset.unshelf); return renderAlbum(); }
+  const shelfBtn = e.target.closest("[data-shelf]");
+  if (shelfBtn) {
+    const id = shelfBtn.dataset.shelf;
+    if (save.shelf.includes(id)) takeOffShelf(save.shelf.indexOf(id));
+    else if (!placeOnShelf(id)) return;
+    return showItemPage(id);
+  }
+  const sv = e.target.closest("[data-shinyview]");
+  if (sv) { sfx("click"); return showItemPage(viewingItem, sv.dataset.shinyview === "1"); }
   const tileBtn = e.target.closest("[data-item]");
   if (tileBtn) { sfx("click"); return showItemPage(tileBtn.dataset.item); }
-  if (e.target.closest("[data-back]")) { sfx("click"); return renderCollection(); }
+  if (e.target.closest("[data-back]")) {
+    sfx("click");
+    if (viewingItem) albumPage = snapPage(pageOfItem(viewingItem));
+    return renderAlbum();
+  }
+  const flip = e.target.closest("[data-flip]");
+  if (flip) return flipTo(albumPage + +flip.dataset.flip * perSpread());
+  const jump = e.target.closest("[data-jump]");
+  if (jump) {
+    const pages = albumPages(), i = pages.findIndex(p => p.kind === "set" && p.group.id === jump.dataset.jump && p.part === 0);
+    return flipTo(i < 0 ? 0 : i);
+  }
+  const jp = e.target.closest("[data-jumppage]");
+  if (jp) return flipTo(+jp.dataset.jumppage);
   const nav = e.target.closest("[data-nav]");
   if (nav && viewingItem) {
     const list = ownedInOrder(), i = list.findIndex(x => x.id === viewingItem);
@@ -1259,6 +1730,12 @@ $pageCollection.addEventListener("click", e => {
     showItemPage(next.id);
   }
 });
+// Re-lay the album if the window changes between one- and two-page spreads
+new ResizeObserver(() => {
+  if (mode !== "collection" || viewingItem || flipping) return;
+  const per = perSpread();
+  if (per !== lastPer) { lastPer = per; renderAlbum(); }
+}).observe($pageCollection);
 
 function renderHelp() {
   const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0) || 1;
@@ -1293,7 +1770,7 @@ function hintText() {
     if (B.state === "empty") return "No boxes left. Buy one from the Wallet, or scratch tickets for cash.";
     return "";
   }
-  if (mode === "collection") return "Items you haven't found yet show as silhouettes.";
+  if (mode === "collection") return viewingItem ? "Move over the card to tilt it, drag to spin, scroll to zoom." : "Flip pages with the arrows or tabs. Drag stickers onto the shelf.";
   return "Scratch & Unbox: Collector's Edition";
 }
 
@@ -1302,7 +1779,7 @@ function updateHud(dt) {
   const step = Math.max(4, Math.abs(diff) * 6) * dt;
   shownCoins = Math.abs(diff) <= step ? save.coins : shownCoins + Math.sign(diff) * step;
   $coins.textContent = DEV_ON && DEBUG.infinite ? "INF" : fmt(shownCoins);
-  $bonus.textContent = `+${fmt(cardBonus())}`;
+  $bonus.textContent = `+${cardBonus()}%`;
   $("tickets-n").textContent = save.tickets.length + (save.current ? 1 : 0);
   if (mode === "scratch" && scratchView === "machine") updateMachine();
   $owned.textContent = save.boxes.length;
@@ -1546,14 +2023,14 @@ function finePrint(str, y, color = "rgba(255,255,255,0.6)", size = 7) {
 }
 
 // ---- ticket 1: Rule of Three (royal, match three prizes)
-const R3_VALUES = [5, 10, 20, 50, 100, 500];
-const R3_TABLE = [[0, 62], [5, 20], [10, 10], [20, 5], [50, 2], [100, 0.8], [500, 0.2]]; // ~$5.80 per ticket (free)
+const R3_VALUES = [1, 2, 5, 10, 25, 500];
+const R3_TABLE = [[0, 70], [1, 13], [2, 8], [5, 5], [10, 2.5], [25, 1.3], [500, 0.2]]; // free: ~$2.10 a ticket, 30% win
 const R3_COIN = {
-  5: ["#5a3210", "#c98a4a", "#ffd9b0"], 10: ["#3e434a", "#b9c0c9", "#ffffff"], 20: ["#6b4306", "#e2b448", "#fff3b8"],
-  50: ["#0b4a2c", "#2fbf7a", "#c4ffe2"], 100: ["#0b2a6b", "#3a7bff", "#d6e4ff"], 500: ["#4a0624", "#e0245e", "#ffc9dc"],
+  1: ["#5a3210", "#c98a4a", "#ffd9b0"], 2: ["#3e434a", "#b9c0c9", "#ffffff"], 5: ["#6b4306", "#e2b448", "#fff3b8"],
+  10: ["#0b4a2c", "#2fbf7a", "#c4ffe2"], 25: ["#0b2a6b", "#3a7bff", "#d6e4ff"], 500: ["#4a0624", "#e0245e", "#ffc9dc"],
 };
 function r3Coin(x, y, r, v) {
-  const [dk, md, lt] = R3_COIN[v];
+  const [dk, md, lt] = R3_COIN[v] || R3_COIN[5]; // (a half-scratched ticket from before the price change may hold old values)
   ctx.beginPath(); ctx.arc(x + 2, y + 3, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(70,35,0,0.35)"; ctx.fill();
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = grad(x - r, y - r, x + r, y + r, [lt, md, dk, md, lt]); ctx.fill();
   ctx.strokeStyle = rgba(dk, 0.8); ctx.lineWidth = 1;
@@ -1645,7 +2122,7 @@ const RULE3 = {
     label("$500", sx, sy + 11, { size: 16, font: SERIF, weight: "bold", fill: "#fff0f0", shadow: [1, 1, "rgba(0,0,0,0.5)"] });
     label("No. RT-" + String(4187).padStart(6, "0"), 0, 186, { size: 8, font: "Courier New, monospace", fill: "#ffe9b0" });
     barcode(-62, 192, 124, 18, 7);
-    finePrint("ODDS OF WINNING 1 IN 2.6 · BY ROYAL DECREE · VOID IF ALTERED", 234, "rgba(255,233,176,0.7)", 6.5);
+    finePrint("ODDS OF WINNING 1 IN 3.3 · BY ROYAL DECREE · VOID IF ALTERED", 234, "rgba(255,233,176,0.7)", 6.5);
     const px = 142, py = 203;
     ctx.beginPath(); ctx.arc(px, py, 30, 0, Math.PI * 2); ctx.fillStyle = grad(px - 30, py - 30, px + 30, py + 30, GOLD); ctx.fill();
     ctx.strokeStyle = "#3a2200"; ctx.lineWidth = 1.2; ctx.stroke();
@@ -1890,9 +2367,9 @@ const HOLD = {
 };
 
 // ---- ticket 3: Landmine (military push-your-luck: 12 tiles, 1 mine)
-// Every Landmine ticket has the same 12 tiles, shuffled: six $5, three $15, one $25 and two mines.
-// Clearing all 10 safe tiles adds a $500 bonus ($600 total).
-const LM_TILES = [5, 5, 5, 5, 5, 5, 15, 15, 15, 25, 0, 0]; // 0 = mine
+// Every Landmine ticket has the same 12 tiles, shuffled: six $5, three $20, one $50 and two mines.
+// Clearing all 10 safe tiles adds a $500 bonus ($640 total). Best play (cash out after ~4) returns ~$24 per $25.
+const LM_TILES = [5, 5, 5, 5, 5, 5, 20, 20, 20, 50, 0, 0]; // 0 = mine
 const LM_SAFE = 10, LM_CLEAR_BONUS = 500;
 const lmBomb = i => C.data.bombs ? C.data.bombs.includes(i) : i === C.data.bomb; // (old saves had one mine)
 const LM_BTN = { x: 10, y: 128, w: 158, h: 50 };
@@ -1900,8 +2377,8 @@ const lmSafe = () => C.data.values.reduce((n, v, i) => n + (C.revealed[i] && !C.
 const lmPot = () => C.revealed.some((r, i) => r && !C.auto[i] && lmBomb(i)) ? 0 :
   C.data.values.reduce((a, v, i) => a + (C.revealed[i] && !C.auto[i] && !lmBomb(i) ? v : 0), 0);
 const LANDMINE = {
-  id: "landmine", name: "Landmine", price: 10, theme: "military", manual: true, hideUnder: true,
-  blurb: "12 tiles, 2 mines. Cash out any time", topPrize: 600, dust: "#9aa38a",
+  id: "landmine", name: "Landmine", price: 25, theme: "military", manual: true, hideUnder: true,
+  blurb: "12 tiles, 2 mines. Cash out any time", topPrize: 640, dust: "#9aa38a",
   cells: Array.from({ length: 12 }, (_, i) => ({ x: -168 + (i % 4) * 86, y: -112 + Math.floor(i / 4) * 78, w: 78, h: 70 })),
   generate() {
     const values = shuffle([...LM_TILES]);
@@ -1968,10 +2445,10 @@ const LANDMINE = {
     rrPath(-30, -16, 62, 34, 12); ctx.fillStyle = grad(-30, -16, 32, 18, SILVER); ctx.fill(); ctx.strokeStyle = "#555"; ctx.lineWidth = 1; ctx.stroke();
     ctx.beginPath(); ctx.arc(-22, 0, 3, 0, Math.PI * 2); ctx.fillStyle = "#2a2e30"; ctx.fill();
     label("PRICE", 6, -3, { size: 7, font: "Courier New, monospace", weight: "bold", fill: "#333" });
-    label("$10", 6, 12, { size: 15, font: "Courier New, monospace", weight: "bold", fill: "#222", shadow: [0.6, 0.6, "rgba(255,255,255,0.8)"] });
+    label("$25", 6, 12, { size: 15, font: "Courier New, monospace", weight: "bold", fill: "#222", shadow: [0.6, 0.6, "rgba(255,255,255,0.8)"] });
     ctx.restore();
     label("WIN UP TO", 40, 196, { size: 10, font: STENCIL, fill: "#d9c99a", spacing: 2 });
-    label("$600", 40, 220, { size: 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
+    label("$640", 40, 220, { size: 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
     label("UNIT LM-" + String(1187).padStart(5, "0"), 140, 192, { size: 7, font: "Courier New, monospace", fill: "#d9c99a" });
     barcode(108, 198, 64, 12, 19);
   },
@@ -2059,7 +2536,7 @@ const LANDMINE = {
       wait(0.6).then(() => { revealRest(); return wait(0.3); }).then(() => finishCard(0, "BOOM! YOU HIT THE MINE"));
       return;
     }
-    sfx("reveal", 0.8 + [5, 15, 25].indexOf(C.data.values[i]) * 0.15);
+    sfx("reveal", 0.8 + [5, 20, 50].indexOf(C.data.values[i]) * 0.15);
     if (lmSafe() >= LM_SAFE) {
       const pot = lmPot() + LM_CLEAR_BONUS;
       C.state = "resolving";
@@ -2227,7 +2704,9 @@ function afterReveal() {
 async function finishCard(win, title) {
   C.state = "done";
   save.current = null;
-  C.win = win; C.title = title; C.bonus = C.T.price > 0 ? cardBonus() : 0; // free tickets don't pay the card bonus
+  C.win = win; C.title = title;
+  C.bonusPct = C.T.price > 0 ? cardBonus() : 0; // free tickets don't get the card bonus
+  C.bonus = Math.round(win * C.bonusPct / 100);
   addCoins(win + C.bonus);
   tw(C, { resultA: 1 }, 0.3);
   if (win <= 0) { sfx("lose"); return; }
@@ -2289,7 +2768,7 @@ function drawResult() {
   ctx.lineWidth = 3; ctx.strokeStyle = grad(-188, y, 188, y + 68, won ? GOLD : SILVER); ctx.stroke();
   label(C.title, 0, y + 31, { size: C.title.length > 22 ? 20 : 24, font: DISPLAY, fill: won ? "#ffe600" : "#d8e2ff", stroke: "#000", sw: 5 });
   const next = save.tickets.length ? "click for your next ticket" : "click to go back to the machine";
-  label(`${C.bonus ? `+${fmt(C.bonus)} card bonus  ·  ` : ""}${next}`, 0, y + 54, { size: 12, font: "Verdana, Tahoma, sans-serif", weight: "bold", fill: "#ffffff" });
+  label(`${C.bonus ? `+${fmt(C.bonus)} card bonus (+${C.bonusPct}%)  ·  ` : ""}${next}`, 0, y + 54, { size: 12, font: "Verdana, Tahoma, sans-serif", weight: "bold", fill: "#ffffff" });
   ctx.restore();
 }
 
@@ -2400,7 +2879,7 @@ async function openMany(n) {
   persist();
   const order = results.map((r, i) => ({ r, i })).sort((a, b) => a.r.rarity - b.r.rarity || a.i - b.i).map(x => x.r);
   const best = order[order.length - 1];
-  showFind(best.item, RARITIES[best.rarity]);
+  showFind(best.item, RARITIES[best.rarity], best.shiny);
   M.list = order; M.pop = order.map(() => 0); M.shown = 0; M.skip = false; M.alpha = 1;
   B.state = "opening";
   B.box = boxes[0];
@@ -2484,15 +2963,15 @@ function drawMultiGrid() {
     if (i < M.shown) {
       const res = M.list[i], r = RARITIES[res.rarity];
       ctx.scale(M.pop[i] || 1, M.pop[i] || 1);
-      bevelRect(-w / 2, -h / 2, w, h, r.color, false, 3);
+      bevelRect(-w / 2, -h / 2, w, h, res.shiny ? `hsl(${Math.round(t * 120 + i * 40) % 360},90%,65%)` : r.color, false, 3);
       bevelRect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 46, "#000000", true, 2);
       ctx.save();
       ctx.beginPath(); ctx.rect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 50); ctx.clip();
       ctx.translate(0, -h / 2 + 6 + (h - 46) / 2);
       ctx.scale(0.5, 0.5);
-      drawItem(res.item);
+      drawItem(res.item, res.shiny);
       ctx.restore();
-      const line = resultLine(res);
+      const line = res.shiny ? { text: "✦ SHINY ✦", color: "#fff7a0" } : resultLine(res);
       text(res.item.name.length > 13 ? res.item.name.slice(0, 12) + "…" : res.item.name, 0, h / 2 - 24, 12, "#ffffff", 4);
       text(line.text.replace(" copies", ""), 0, h / 2 - 9, 10, line.color, 3);
     } else {
@@ -2528,7 +3007,9 @@ function burst() {
 
   const res = grantItem(B.item, rarity);
   persist();
-  showFind(B.item, r);
+  B.shiny = res.shiny;
+  showFind(B.item, r, res.shiny);
+  if (res.shiny) for (let n = 0; n < 6; n++) sfx("chime", NOTES[NOTES.length - 1 - (n % 3)] * 1.5, 0.5 + n * 0.07);
   B.sub = resultLine(res);
   tip(resultTip(res));
   if (res.isNew || res.levelUp) popEl($bonus);
@@ -2561,8 +3042,11 @@ function burst() {
 
 // Add one found item to the player's save. New items join the collection; duplicates
 // level the item up; once an item is max level, extra copies sell for coins.
+const SHINY_CHANCE = 0.02; // 1 in 50 drops is a shiny variant
 function grantItem(item, ri) {
   const r = RARITIES[ri];
+  const shiny = DEV_ON && DEBUG.shiny ? true : Math.random() < SHINY_CHANCE;
+  if (shiny) save.shiny[item.id] = (save.shiny[item.id] || 0) + 1;
   const before = save.found[item.id] || 0;
   const isNew = !unique.has(item.id);
   const wasMax = !isNew && levelFromCount(before) >= MAX_LEVEL;
@@ -2575,7 +3059,7 @@ function grantItem(item, ri) {
   const levelUp = !isNew && level > levelFromCount(before);
   const sold = wasMax ? (r.dupeCoins || 0) : 0;
   save.coins += sold;
-  return { item, rarity: ri, isNew, levelUp, level, sold, count: before + 1, bonus: r.bonus || 0 };
+  return { item, rarity: ri, isNew, levelUp, level, sold, count: before + 1, bonus: r.bonus || 0, shiny };
 }
 // Short line under the item on the reveal screen, and the tooltip text.
 function resultLine(res) {
@@ -2586,14 +3070,16 @@ function resultLine(res) {
 }
 function resultTip(res) {
   const n = `<b>${esc(res.item.name)}</b>`;
-  if (res.isNew) return `<b>New item: ${esc(res.item.name)}!</b> Card bonus +${res.bonus}.`;
-  if (res.levelUp) return `${n} reached <b>Lv ${res.level}</b>! Card bonus +${res.bonus}.`;
+  if (res.shiny) return `<b>✦ SHINY ${esc(res.item.name)}! ✦</b> A rare sparkly variant (1 in 50).`;
+  if (res.isNew) return `<b>New item: ${esc(res.item.name)}!</b> Card bonus +${res.bonus}%.`;
+  if (res.levelUp) return `${n} reached <b>Lv ${res.level}</b>! Card bonus +${res.bonus}%.`;
   if (res.sold) return `${n} is already max level. The extra sold for ${fmt(res.sold)}.`;
   return `${n}: ${res.count}/${nextLevelAt(res.level)} copies toward Lv ${res.level + 1}.`;
 }
 
 // Clear the revealed item, its rays and labels completely.
 function hideReveal() {
+  B.shiny = false;
   stopTweens(B, ["itemScale", "itemX", "itemY", "rays", "labelA", "labelScale", "nameA"]);
   B.itemScale = 0; B.rays = 0; B.labelA = 0; B.nameA = 0;
   B.itemX = 0; B.itemY = -40; B.sub = null;
@@ -2680,8 +3166,17 @@ function drawBoxSprite(bx, by) {
   ctx.restore();
 }
 
-function drawItem(item) {
+function drawSparkles(r) {
+  for (let k = 0; k < 7; k++) {
+    const a = t * 0.8 + k * Math.PI * 2 / 7, tw2 = 0.5 + 0.5 * Math.sin(t * 5 + k * 1.7);
+    const x = Math.cos(a) * r * (0.8 + 0.2 * Math.sin(k)), y = Math.sin(a) * r * 0.85;
+    starPath(x, y, 6 + tw2 * 9, 2, 4, t * 0.5 + k);
+    ctx.fillStyle = `rgba(255,255,240,${0.35 + tw2 * 0.6})`; ctx.fill();
+  }
+}
+function drawItem(item, shiny = false) {
   const im = img(item.image);
+  if (shiny) ctx.filter = `hue-rotate(${Math.round(t * 90) % 360}deg) saturate(1.6) brightness(1.1)`;
   if (im) {
     const k = 160 / Math.max(im.naturalWidth, im.naturalHeight);
     const w = im.naturalWidth * k, h = im.naturalHeight * k;
@@ -2693,12 +3188,16 @@ function drawItem(item) {
     ctx.drawImage(im, -w / 2, -h / 2, w, h);
     ctx.restore();
     ctx.imageSmoothingEnabled = true;
+    ctx.filter = "none";
+    if (shiny) drawSparkles(95);
     return;
   }
   shapePath(ctx, item.shape || 0, 78); ctx.fillStyle = shade(item.color || "#cccccc", -0.6); ctx.fill();
   shapePath(ctx, item.shape || 0, 68); ctx.fillStyle = item.color || "#cccccc"; ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,0.55)";
   ctx.beginPath(); ctx.arc(-20, -22, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.filter = "none";
+  if (shiny) drawSparkles(95);
 }
 
 function drawBox() {
@@ -2750,7 +3249,7 @@ function drawBox() {
     ctx.translate(B.itemX, B.itemY + Math.sin(t * 2.5) * 6);
     ctx.rotate(Math.sin(t * 1.3) * 0.08);
     ctx.scale(B.itemScale, B.itemScale);
-    drawItem(B.item);
+    drawItem(B.item, B.shiny);
     ctx.restore();
   }
 
@@ -2763,6 +3262,7 @@ function drawBox() {
     ctx.scale(B.labelScale, B.labelScale);
     text(r.name.toUpperCase(), 0, 0, 40, r.color, 9);
     ctx.restore();
+    if (B.shiny) text("✦ SHINY ✦", 0, 96, 24, `hsl(${Math.round(t * 120) % 360},100%,72%)`, 6);
     ctx.globalAlpha = B.nameA;
     text(B.item.name, 0, 182, 26, "#ffffff", 7);
     if (B.sub) text(B.sub.text, 0, 212, 17, B.sub.color, 5);
@@ -2844,6 +3344,9 @@ function setupDebug() {
   const inf = $("dbg-infinite");
   inf.checked = !!DEBUG.infinite;
   inf.addEventListener("change", () => { DEBUG.infinite = inf.checked; persistDebug(); });
+  const shy = $("dbg-shiny");
+  shy.checked = !!DEBUG.shiny;
+  shy.addEventListener("change", () => { DEBUG.shiny = shy.checked; persistDebug(); });
 
   document.querySelectorAll("[data-dbg-boxes]").forEach(b => b.addEventListener("click", () => {
     initAudio();
@@ -2904,7 +3407,7 @@ function setupDebug() {
   }));
 
   $("dbg-clear-items").addEventListener("click", e => armButton(e.currentTarget, () => {
-    unique.clear(); save.found = {}; save.counts = {}; save.last = null; persist();
+    unique.clear(); save.found = {}; save.counts = {}; save.last = null; save.shiny = {}; save.seen = []; save.shelf = save.shelf.map(() => null); persist();
     $findView.innerHTML = `<span class="none">Nothing yet</span>`;
     $findCap.textContent = "Open a box to discover items.";
     if (mode === "collection") renderCollection();
@@ -3078,8 +3581,11 @@ window.addEventListener("keydown", e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
   if (!$resetDialog.hidden) return; // the dialog has the keyboard while it's open
   const k = e.key.toLowerCase();
+  if (mode === "collection" && !viewingItem && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault(); return flipTo(albumPage + (e.key === "ArrowLeft" ? -1 : 1) * perSpread());
+  }
   if (mode === "collection" && viewingItem) {
-    if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); return renderCollection(); }
+    if (e.key === "Escape" || e.key === "Backspace") { e.preventDefault(); albumPage = snapPage(pageOfItem(viewingItem)); return renderAlbum(); }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       const b = $pageCollection.querySelector(`[data-nav="${e.key === "ArrowLeft" ? -1 : 1}"]`);
       if (b && !b.disabled) b.click();
