@@ -38,21 +38,119 @@
       "id": "crate",
       "name": "Wooden Crate",
       "price": 10,
-      "image": "art/crate.png",
-      "lidSplit": 0.3,
+      "image": "art/wooden-crate-f3rw.png",
+      "lidSplit": 0.42,
       "width": 230,
       "weights": {}
     }
   ],
+  "collections": [
+    {
+      "id": "fruits",
+      "name": "Fruits",
+      "description": ""
+    }
+  ],
   "items": [
     {
-      "id": "old-button",
-      "name": "Paper clip",
+      "id": "item-37fd",
+      "name": "Apple",
       "rarity": "common",
-      "shape": 2,
-      "color": "#6b8f71",
-      "image": "art/old-button-xenu.png",
-      "description": ""
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-l6x1.png",
+      "description": "Keeps those pesky doctors away."
+    },
+    {
+      "id": "item-70ir",
+      "name": "Bananas",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-vnpz.png",
+      "description": "There's a bunch of them."
+    },
+    {
+      "id": "item-c3og",
+      "name": "Strawberry",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-y7vl.png",
+      "description": "Fat juicy and red."
+    },
+    {
+      "id": "item-2usg",
+      "name": "Lemon",
+      "rarity": "common",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-cuq4.png",
+      "description": "What life seems to give you."
+    },
+    {
+      "id": "item-23b3",
+      "name": "Orange",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-3bgq.png",
+      "description": "A Floridian delicacy."
+    },
+    {
+      "id": "item-sjaf",
+      "name": "Grapes",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-7sgf.png",
+      "description": "If they aren't green, I don't want 'em!"
+    },
+    {
+      "id": "item-jfwo",
+      "name": "Blackberries",
+      "rarity": "rare",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-5dxi.png",
+      "description": "How do I make a phone call on these things!?"
+    },
+    {
+      "id": "item-j8hb",
+      "name": "Pineapple",
+      "rarity": "epic",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-ljm6.png",
+      "description": "Waiter, I think somebody spiked my fruit!"
+    },
+    {
+      "id": "item-t445",
+      "name": "Dragonfruit",
+      "rarity": "epic",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/dragonfruit-16xe.png",
+      "description": "Dragon these fruits across the floor."
+    },
+    {
+      "id": "item-3fas",
+      "name": "Jackfruit",
+      "rarity": "legendary",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/new-item-s2ml.png",
+      "description": "The best name and the best fruit."
     }
   ]
 }

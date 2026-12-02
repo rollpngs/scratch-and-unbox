@@ -127,7 +127,29 @@
   .main { flex: 1; min-height: 0; display: flex; gap: 6px; padding: 6px 4px; background: var(--face); }
 
   /* ---------- sidebar ---------- */
-  .side { width: 232px; flex: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .side { width: 232px; flex: none; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; }
+  .side > .panel { flex: none; }
+
+  /* debug panel (only shown on localhost) */
+  .debug .panel-head { background: #7a0000; display: flex; justify-content: space-between; }
+  .debug .panel-body { gap: 6px; }
+  .debug label.check { display: flex; align-items: center; gap: 6px; font-weight: bold; }
+  .debug .row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .debug .row > span { min-width: 44px; }
+  .debug button { padding: 2px 8px; min-height: 22px; font-size: 11px; }
+  .debug button[aria-pressed="true"] { padding: 3px 7px 1px 9px; }
+  .debug select, .debug input[type="number"] {
+    font: 11px var(--chrome-font); background: #fff; color: var(--dk); border-radius: 0; min-width: 0;
+    border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); box-shadow: inset 1px 1px var(--dk); padding: 2px 3px;
+  }
+  .debug select { width: 100%; }
+  .debug input[type="number"] { width: 58px; }
+  .debug table { width: 100%; border-collapse: collapse; font: 11px var(--chrome-font); font-variant-numeric: tabular-nums; }
+  .debug th, .debug td { padding: 1px 2px; text-align: right; }
+  .debug th:first-child, .debug td:first-child { text-align: left; }
+  .debug thead th { border-bottom: 1px solid var(--lo); font-weight: bold; }
+  .debug .sub { font-weight: bold; margin-top: 2px; }
+  .debug .note { font-size: 10px; color: #333; }
   .panel { display: flex; flex-direction: column; }
   .panel-head {
     background: var(--title-a); color: #fff; font: bold 12px var(--chrome-font);
@@ -202,7 +224,7 @@
   .tile { background: var(--face); padding: 4px; display: grid; gap: 4px; }
   .tile .pic { height: 86px; display: grid; place-items: center; background: #000; overflow: hidden; }
   .tile .pic img { max-width: 78%; max-height: 78%; }
-  .tile .pic img.locked { filter: brightness(0); opacity: 0.55; }
+  .tile .pic img.locked { filter: brightness(0) invert(0.28); }
   .tile .pic .q { color: #555; font: bold 34px var(--serif); }
   .tile .name { font: bold 11px var(--chrome-font); text-align: center; min-height: 2.6em; display: grid; place-items: center; }
   .tile .count { font: 11px var(--chrome-font); text-align: center; color: #333; }
@@ -229,7 +251,8 @@
   .viewer .screen img { position: relative; max-width: 72%; max-height: 72%; animation: bob 3s ease-in-out infinite; }
   .viewer .screen img.pixel { min-width: 55%; }
   .viewer figcaption { display: flex; align-items: center; gap: 6px; padding: 4px 2px 0; font: bold 11px var(--chrome-font); }
-  .flavor { font-size: 14px; }
+  .flavor-name { font: bold 15px Verdana, Tahoma, sans-serif; margin: 0 0 2px; }
+  .flavor { font-size: 14px; white-space: pre-line; }
   .flavor.empty { color: #666; font-style: italic; }
   .facts { border-collapse: collapse; font: 12px var(--chrome-font); min-width: 260px; }
   .facts th, .facts td { text-align: left; padding: 3px 10px 3px 0; border-bottom: 1px dotted var(--lo); }
@@ -247,7 +270,7 @@
   .statusbar span { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .statusbar .grow { flex: 1; min-width: 0; }
 
-  .page[hidden], .tip[hidden] { display: none !important; }
+  .page[hidden], .tip[hidden], .debug[hidden] { display: none !important; }
 
   /* ---------- phone ---------- */
   @media (max-width: 720px) {
@@ -257,7 +280,7 @@
     .main { flex-direction: column; padding: 4px; gap: 4px; }
     .side { width: auto; flex-direction: row; }
     .side .panel { flex: 1; }
-    .find { display: none !important; }
+    .find, .debug { display: none !important; }
     .wallet .panel-head { display: none; }
     .wallet .panel-body { grid-template-columns: auto 1fr; align-items: center; padding: 4px; gap: 4px 8px; }
     .lcd { font-size: 26px; min-width: 120px; }
@@ -305,6 +328,48 @@
           <div class="caption" id="find-cap">Open a box to discover items.</div>
         </div>
       </section>
+      <section class="panel debug raised" id="debug" hidden>
+        <div class="panel-head"><span>Debug</span><span>localhost only</span></div>
+        <div class="panel-body">
+          <label class="check"><input type="checkbox" id="dbg-infinite"> Infinite coins (free boxes)</label>
+          <div class="row"><span>Boxes</span>
+            <button type="button" data-dbg-boxes="1">+1</button>
+            <button type="button" data-dbg-boxes="10">+10</button>
+            <button type="button" data-dbg-boxes="50">+50</button>
+          </div>
+          <div class="row"><span>Speed</span>
+            <button type="button" data-dbg-speed="1">1×</button>
+            <button type="button" data-dbg-speed="2">2×</button>
+            <button type="button" data-dbg-speed="4">4×</button>
+          </div>
+          <div class="sub">Force drops</div>
+          <select id="dbg-force" aria-label="Force drops"></select>
+          <div class="sub">Odds (testing only)</div>
+          <table>
+            <thead><tr><th>Rarity</th><th>Weight</th><th>Odds</th></tr></thead>
+            <tbody id="dbg-odds"></tbody>
+          </table>
+          <div class="row">
+            <button type="button" id="dbg-odds-reset">Reset odds</button>
+            <button type="button" id="dbg-odds-save" title="Write these weights into data/game-data.json">Save to game</button>
+          </div>
+          <div class="sub">Simulate opens</div>
+          <div class="row">
+            <button type="button" data-dbg-sim="100">100</button>
+            <button type="button" data-dbg-sim="1000">1,000</button>
+            <button type="button" data-dbg-sim="10000">10,000</button>
+          </div>
+          <table>
+            <thead><tr><th>Rarity</th><th>Expected</th><th>Sim</th><th>Pulled</th></tr></thead>
+            <tbody id="dbg-stats"></tbody>
+          </table>
+          <div class="note" id="dbg-note">"Pulled" counts real opens this session.</div>
+          <div class="row">
+            <button type="button" id="dbg-clear-items">Clear collection</button>
+            <button type="button" id="dbg-reset">Reset all progress</button>
+          </div>
+        </div>
+      </section>
     </aside>
 
     <div class="viewport">
@@ -340,7 +405,7 @@
 <script>
 (async () => {
 // ============================================================ content (loaded from data/game-data.json)
-let RARITIES = [], ITEMS = [], BOXES = [], itemsByRarity = [];
+let RARITIES = [], ITEMS = [], BOXES = [], COLLECTIONS = [], itemsByRarity = [];
 let loadError = "";
 try {
   const res = await fetch("data/game-data.json", { cache: "no-store" });
@@ -349,12 +414,24 @@ try {
   RARITIES = data.rarities || [];
   ITEMS = data.items || [];
   BOXES = data.boxes || [];
+  COLLECTIONS = data.collections || [];
 } catch (e) {
   loadError = "Couldn't load the game's content (data/game-data.json).";
 }
 itemsByRarity = RARITIES.map(r => ITEMS.filter(i => i.rarity === r.id));
 const rarityIndex = id => RARITIES.findIndex(r => r.id === id);
 const boxById = id => BOXES.find(b => b.id === id);
+// Collections (sets of items) in display order, items sorted by rarity inside each.
+// Items without a valid collection go into "Other" at the end.
+function collectionGroups() {
+  const valid = new Set(COLLECTIONS.map(c => c.id));
+  const byRarity = (a, b) => rarityIndex(a.rarity) - rarityIndex(b.rarity);
+  const groups = COLLECTIONS.map(c => ({ ...c, items: ITEMS.filter(i => i.collection === c.id).sort(byRarity) }));
+  const loose = ITEMS.filter(i => !valid.has(i.collection)).sort(byRarity);
+  if (loose.length) groups.push({ id: "", name: COLLECTIONS.length ? "Other" : "Items", description: "", items: loose });
+  return groups.filter(g => g.items.length);
+}
+const collectionName = it => (COLLECTIONS.find(c => c.id === it.collection) || {}).name || "";
 
 const VALUES = [1, 2, 5, 10, 25, 100];
 const WIN_TABLE = [[0, 40], [2, 25], [5, 18], [10, 11], [25, 5], [100, 1]]; // ~4.75 coins per card
@@ -394,6 +471,19 @@ function persist() {
   save.unique = [...unique];
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
 }
+// ---- debug mode: only on your own computer (localhost), never on the live site
+const IS_DEV = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const DEBUG_KEY = "scratch-unbox-debug";
+const DEBUG = { infinite: false, speed: 1, force: "", weights: null, pulls: {}, sim: null };
+if (IS_DEV) {
+  try { Object.assign(DEBUG, JSON.parse(localStorage.getItem(DEBUG_KEY) || "{}"), { pulls: {}, sim: null }); } catch (e) {}
+}
+function persistDebug() {
+  if (!IS_DEV) return;
+  const { infinite, speed, force, weights } = DEBUG;
+  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights })); } catch (e) {}
+}
+
 // The per-card bonus comes from the unique items you own.
 function cardBonus() {
   let b = 0;
@@ -650,9 +740,10 @@ const shopButtons = BOXES.map(box => {
 function buyBox(box, el) {
   initAudio();
   el.blur();
-  if (save.coins < box.price) return;
+  const free = IS_DEV && DEBUG.infinite;
+  if (!free && save.coins < box.price) return;
   sfx("click");
-  save.coins -= box.price;
+  if (!free) save.coins -= box.price;
   save.boxes.push(box.id);
   persist();
   popEl($coins);
@@ -687,18 +778,22 @@ function renderCollection() {
   let html = `<h2>Collection</h2>
     <p class="lead">${have} of ${ITEMS.length} items discovered (${pct}%). Each new item adds to your card bonus.</p>
     <div class="meter sunken"><i style="width:${pct}%"></i></div>`;
-  RARITIES.forEach((r, ri) => {
-    const list = itemsByRarity[ri];
-    if (!list.length) return;
+  collectionGroups().forEach(g => {
+    const list = g.items;
     const got = list.filter(i => unique.has(i.id)).length;
-    html += `<h3><span class="chip" style="background:${esc(r.color)}"></span>${esc(r.name)} <small style="font-weight:normal">${got}/${list.length} · +${r.bonus || 0} per card each</small></h3><div class="tiles">`;
+    const gp = Math.round(got / list.length * 100);
+    html += `<h3>${esc(g.name)} <small style="font-weight:normal">${got}/${list.length}${got === list.length ? " · Complete!" : ""}</small></h3>
+      ${g.description ? `<p class="lead"><i>${esc(g.description)}</i></p>` : ""}
+      <div class="meter sunken" style="max-width:200px;height:10px"><i style="width:${gp}%"></i></div>
+      <div class="tiles">`;
     for (const it of list) {
       const owned = unique.has(it.id);
+      const rr = RARITIES[rarityIndex(it.rarity)] || { color: "#ccc", name: "" };
       const pic = owned || it.image
         ? `<img src="${esc(itemThumb(it))}" alt="" class="${owned ? "" : "locked"}" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`
         : `<span class="q">?</span>`;
       const inner = `<div class="pic sunken">${pic}</div>
-        <div class="name">${owned ? esc(it.name) : "???"}</div>
+        <div class="name" title="${esc(rr.name)}"><span><span class="chip" style="display:inline-block;vertical-align:-1px;background:${esc(rr.color)}"></span> ${owned ? esc(it.name) : "???"}</span></div>
         <div class="count">${owned ? "Found ×" + (save.found[it.id] || 1) : "Not found"}</div>`;
       html += owned
         ? `<button type="button" class="tile" data-item="${esc(it.id)}" title="Look at ${esc(it.name)}">${inner}</button>`
@@ -715,7 +810,7 @@ function renderCollection() {
 // ---- item article: a closer look at one item you own
 let viewingItem = null, collectionScroll = 0;
 function ownedInOrder() {
-  return RARITIES.flatMap((r, ri) => itemsByRarity[ri]).filter(i => unique.has(i.id));
+  return collectionGroups().flatMap(g => g.items).filter(i => unique.has(i.id));
 }
 function rarityChance(ri) {
   const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0);
@@ -742,7 +837,7 @@ function showItemPage(id) {
       <button type="button" data-nav="1" ${list.length < 2 ? "disabled" : ""} aria-label="Next item">&gt;</button>
     </div>
     <h2>${esc(it.name)}</h2>
-    <p class="lead"><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)} item</p>
+    <p class="lead"><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)} item${collectionName(it) ? ` · ${esc(collectionName(it))} collection` : ""}</p>
     <div class="article">
       <figure class="viewer raised">
         <div class="screen sunken" style="--ray:${esc(r.color)}">
@@ -753,11 +848,12 @@ function showItemPage(id) {
       </figure>
       <div>
         ${desc
-          ? `<p class="flavor"><b>${esc(it.name)},</b> ${esc(desc)}</p>`
+          ? `<p class="flavor-name">${esc(it.name)}</p><p class="flavor"><i>${esc(desc.charAt(0).toUpperCase() + desc.slice(1))}</i></p>`
           : `<p class="flavor empty">No description has been written for this item yet.</p>`}
         <h3>Facts</h3>
         <table class="facts"><tbody>
           <tr><th>Rarity</th><td><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)}</td></tr>
+          ${collectionName(it) ? `<tr><th>Collection</th><td>${esc(collectionName(it))}</td></tr>` : ""}
           <tr><th>Times found</th><td>${save.found[id] || 1}</td></tr>
           <tr><th>Card bonus</th><td>+${r.bonus || 0} coins per card</td></tr>
           <tr><th>Duplicate value</th><td>${r.dupeCoins || 0} coins</td></tr>
@@ -809,11 +905,11 @@ function updateHud(dt) {
   const diff = save.coins - shownCoins;
   const step = Math.max(4, Math.abs(diff) * 6) * dt;
   shownCoins = Math.abs(diff) <= step ? save.coins : shownCoins + Math.sign(diff) * step;
-  $coins.textContent = Math.round(shownCoins);
+  $coins.textContent = IS_DEV && DEBUG.infinite ? "INF" : Math.round(shownCoins);
   $bonus.textContent = `+${cardBonus()}`;
   $owned.textContent = save.boxes.length;
   $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
-  for (const s of shopButtons) s.el.disabled = save.coins < s.box.price;
+  for (const s of shopButtons) s.el.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price;
   const busy = boxBusy();
   for (const b of menuButtons) {
     b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
@@ -1039,27 +1135,38 @@ function boxPress() {
   else if (B.state === "revealed" && B.revealTime > 0.25) collect();
 }
 
-function rollRarity(box) {
+function weightsFor(box) {
   // Only rarities that actually have items can be rolled.
   const weights = RARITIES.map((r, i) => {
     if (!itemsByRarity[i].length) return 0;
+    if (IS_DEV && DEBUG.weights && DEBUG.weights[r.id] != null) return Math.max(0, +DEBUG.weights[r.id] || 0);
     const w = box && box.weights && box.weights[r.id] != null && box.weights[r.id] !== "" ? +box.weights[r.id] : r.weight;
     return Math.max(0, +w || 0);
   });
-  return weightedIndex(weights);
+  return weights;
 }
+const rollRarity = box => weightedIndex(weightsFor(box));
 
 async function openBox() {
   if (!save.boxes.length || B.state !== "idle") return;
   const box = boxById(save.boxes.shift());
   persist();
-  const rarity = rollRarity(box);
+  let rarity = rollRarity(box), forcedItem = null;
+  if (IS_DEV && DEBUG.force) {
+    const [kind, id] = DEBUG.force.split(":");
+    if (kind === "r" && rarityIndex(id) >= 0 && itemsByRarity[rarityIndex(id)].length) rarity = rarityIndex(id);
+    if (kind === "i") {
+      forcedItem = ITEMS.find(i => i.id === id) || null;
+      if (forcedItem && rarityIndex(forcedItem.rarity) >= 0) rarity = rarityIndex(forcedItem.rarity);
+      else forcedItem = null;
+    }
+  }
   if (rarity < 0) { tip("This box has nothing in it yet. Add items in the editor.", 3000); return; }
   B.state = "opening";
   B.box = box;
   B.rarity = rarity;
   const pool = itemsByRarity[rarity];
-  B.item = pool[Math.floor(Math.random() * pool.length)];
+  B.item = forcedItem || pool[Math.floor(Math.random() * pool.length)];
   B.glowColor = RARITIES[0].color;
 
   // Squash, then shaking ticks. The first 3 are always plain; each extra tick
@@ -1096,6 +1203,7 @@ function burst() {
   trauma = Math.min(0.5 + rarity * 0.17, 1);
 
   save.counts[r.id] = (save.counts[r.id] || 0) + 1;
+  if (IS_DEV) { DEBUG.pulls[r.id] = (DEBUG.pulls[r.id] || 0) + 1; renderDebugStats(); }
   save.found[B.item.id] = (save.found[B.item.id] || 0) + 1;
   save.last = B.item.id;
   const isNew = !unique.has(B.item.id);
@@ -1304,6 +1412,133 @@ function drawBox() {
   ctx.restore();
 }
 
+// ============================================================ debug panel (localhost only)
+const currentBox = () => B.box || boxById(save.boxes[0]) || BOXES[0] || null;
+const pct = (n, total) => total ? (Math.round(n / total * 1000) / 10).toFixed(1) + "%" : "–";
+
+function renderDebugOdds() {
+  const w = weightsFor(currentBox()), total = w.reduce((a, b) => a + b, 0);
+  $("dbg-odds").innerHTML = RARITIES.map((r, i) => {
+    const has = itemsByRarity[i].length > 0;
+    const val = DEBUG.weights && DEBUG.weights[r.id] != null ? DEBUG.weights[r.id] : r.weight;
+    return `<tr>
+      <td><span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> ${esc(r.name)}</td>
+      <td><input type="number" min="0" step="0.1" value="${esc(val)}" data-dbg-w="${esc(r.id)}" aria-label="${esc(r.name)} weight" ${has ? "" : "disabled title='No items in this rarity'"}></td>
+      <td data-dbg-p="${i}">${has ? pct(w[i], total) : "no items"}</td></tr>`;
+  }).join("");
+}
+function refreshDebugPercents() {
+  const w = weightsFor(currentBox()), total = w.reduce((a, b) => a + b, 0);
+  document.querySelectorAll("[data-dbg-p]").forEach(el => {
+    const i = +el.dataset.dbgP;
+    el.textContent = itemsByRarity[i].length ? pct(w[i], total) : "no items";
+  });
+  renderDebugStats();
+}
+function renderDebugStats() {
+  if (!IS_DEV) return;
+  const w = weightsFor(currentBox()), total = w.reduce((a, b) => a + b, 0);
+  const pulledTotal = Object.values(DEBUG.pulls).reduce((a, b) => a + b, 0);
+  $("dbg-stats").innerHTML = RARITIES.map((r, i) => {
+    const sim = DEBUG.sim ? pct(DEBUG.sim.counts[i] || 0, DEBUG.sim.n) : "–";
+    const pulled = DEBUG.pulls[r.id] || 0;
+    return `<tr><td>${esc(r.name)}</td><td>${pct(w[i], total)}</td><td>${sim}</td><td>${pulled}</td></tr>`;
+  }).join("");
+  $("dbg-note").textContent = DEBUG.sim
+    ? `Sim: ${DEBUG.sim.n.toLocaleString()} rolls of ${currentBox() ? currentBox().name : "box"}. Pulled: ${pulledTotal} real opens this session.`
+    : `"Pulled" counts real opens this session (${pulledTotal} so far).`;
+}
+function armButton(btn, action) {
+  if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; return action(); }
+  btn.dataset.label = btn.textContent;
+  btn.dataset.armed = "1";
+  btn.textContent = "Click again";
+  setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 3000);
+}
+
+function setupDebug() {
+  if (!IS_DEV) return;
+  $("debug").hidden = false;
+
+  const inf = $("dbg-infinite");
+  inf.checked = !!DEBUG.infinite;
+  inf.addEventListener("change", () => { DEBUG.infinite = inf.checked; persistDebug(); });
+
+  document.querySelectorAll("[data-dbg-boxes]").forEach(b => b.addEventListener("click", () => {
+    initAudio();
+    const box = currentBox();
+    if (!box) return tip("There are no boxes in the game data yet.");
+    for (let n = +b.dataset.dbgBoxes; n > 0; n--) save.boxes.push(box.id);
+    persist();
+    if (B.state === "empty") dropBox();
+    setMode("box");
+  }));
+
+  const speedButtons = [...document.querySelectorAll("[data-dbg-speed]")];
+  const showSpeed = () => speedButtons.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.dbgSpeed === (DEBUG.speed || 1))));
+  speedButtons.forEach(b => b.addEventListener("click", () => { DEBUG.speed = +b.dataset.dbgSpeed; persistDebug(); showSpeed(); }));
+  showSpeed();
+
+  const force = $("dbg-force");
+  force.innerHTML = `<option value="">Random (normal odds)</option>
+    <optgroup label="Always this rarity">${RARITIES.map((r, i) => itemsByRarity[i].length
+      ? `<option value="r:${esc(r.id)}">${esc(r.name)}</option>` : "").join("")}</optgroup>
+    <optgroup label="Always this item">${RARITIES.flatMap((r, i) => itemsByRarity[i].map(it =>
+      `<option value="i:${esc(it.id)}">${esc(it.name)} (${esc(r.name)})</option>`)).join("")}</optgroup>`;
+  force.value = DEBUG.force || "";
+  if (force.value !== (DEBUG.force || "")) { DEBUG.force = ""; force.value = ""; }
+  force.addEventListener("change", () => { DEBUG.force = force.value; persistDebug(); });
+
+  $("dbg-odds").addEventListener("input", e => {
+    const id = e.target.dataset.dbgW;
+    if (!id) return;
+    DEBUG.weights = DEBUG.weights || {};
+    DEBUG.weights[id] = e.target.value === "" ? 0 : +e.target.value;
+    persistDebug();
+    refreshDebugPercents();
+  });
+  $("dbg-odds-reset").addEventListener("click", () => {
+    DEBUG.weights = null; DEBUG.sim = null; persistDebug(); renderDebugOdds(); renderDebugStats();
+  });
+  $("dbg-odds-save").addEventListener("click", async () => {
+    if (!DEBUG.weights) return tip("Change a weight first. The odds already match the game data.");
+    try {
+      const data = await fetch("data/game-data.json", { cache: "no-store" }).then(r => r.json());
+      for (const r of data.rarities) if (DEBUG.weights[r.id] != null) r.weight = DEBUG.weights[r.id];
+      const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data, uploads: {} }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
+      for (const r of RARITIES) if (DEBUG.weights[r.id] != null) r.weight = DEBUG.weights[r.id];
+      DEBUG.weights = null; persistDebug(); renderDebugOdds(); renderDebugStats();
+      tip("<b>Odds saved to the game data.</b> Click Publish in the editor to put them live.", 4000);
+    } catch (err) {
+      tip("Couldn't save the odds. Is the local server (tools/serve.js) running?", 4000);
+    }
+  });
+
+  document.querySelectorAll("[data-dbg-sim]").forEach(b => b.addEventListener("click", () => {
+    const n = +b.dataset.dbgSim, counts = {}, box = currentBox();
+    for (let k = 0; k < n; k++) { const r = rollRarity(box); counts[r] = (counts[r] || 0) + 1; }
+    DEBUG.sim = { n, counts };
+    renderDebugStats();
+  }));
+
+  $("dbg-clear-items").addEventListener("click", e => armButton(e.currentTarget, () => {
+    unique.clear(); save.found = {}; save.counts = {}; save.last = null; persist();
+    $findView.innerHTML = `<span class="none">Nothing yet</span>`;
+    $findCap.textContent = "Open a box to discover items.";
+    if (mode === "collection") renderCollection();
+    tip("Collection cleared. Coins and boxes were kept.");
+  }));
+  $("dbg-reset").addEventListener("click", e => armButton(e.currentTarget, () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    location.reload();
+  }));
+
+  renderDebugOdds();
+  renderDebugStats();
+}
+setupDebug();
+
 // ============================================================ input
 const keys = { space: false };
 let pointerDown = false;
@@ -1361,7 +1596,7 @@ window.addEventListener("blur", () => { keys.space = false; pointerDown = false;
 // ============================================================ loop
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = Math.min(0.05, (now - last) / 1000) * (IS_DEV ? DEBUG.speed || 1 : 1);
   last = now;
   t += dt;
   C.soundCd -= dt;
