@@ -54,7 +54,32 @@
   .status.err { color: var(--danger); }
   .strip { background: var(--strip); text-align: center; font: bold 15px var(--chrome-font); padding: 3px; border-top: 1px solid var(--dk); border-bottom: 1px solid var(--dk); }
 
-  main { padding: 10px 8px 16px; display: grid; gap: 18px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 6px; align-items: start; }
+  main { padding: 10px 8px 16px; display: grid; gap: 18px; min-width: 0; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .draft { position: static; order: -1; margin: 10px 8px 0; } }
+
+  /* New Item panel: build an item here, then send it into a collection */
+  .draft {
+    position: sticky; top: 92px; margin: 16px 8px 0 0; background: var(--face);
+    border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi);
+    box-shadow: inset -1px -1px var(--lo), inset 1px 1px var(--mid);
+  }
+  .draft.paste-target { outline: 2px dashed var(--title-a); outline-offset: 2px; }
+  .draft-head { background: linear-gradient(90deg, var(--title-a), var(--title-b)); color: #fff; font-weight: bold; padding: 3px 6px; }
+  .draft-body { padding: 8px; display: grid; gap: 7px; }
+  .drop {
+    height: 150px; display: grid; place-items: center; overflow: hidden; cursor: pointer; text-align: center;
+    background: #000 radial-gradient(circle at 50% 55%, #3a0f4a, #000 70%); color: #b9a6c9; font-style: italic; padding: 8px;
+    border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  }
+  .drop.over { outline: 2px dashed var(--strip); outline-offset: -6px; }
+  .drop img { max-width: 78%; max-height: 78%; }
+  .drop img.pixel { image-rendering: pixelated; min-width: 50%; }
+  .draft .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .draft .row > * { flex: 1; justify-content: center; }
+  .draft-send { font-size: 13px; min-height: 32px; justify-content: center; }
+  .card.just-added { animation: added 1.6s ease-out; }
+  @keyframes added { 0%, 40% { outline: 3px solid var(--strip); outline-offset: 2px; } 100% { outline: 3px solid transparent; outline-offset: 2px; } }
   section {
     position: relative; padding: 16px 10px 10px; margin-top: 6px;
     border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo);
@@ -150,6 +175,10 @@
     position: absolute; right: 0; top: -20px; font: bold 11px var(--chrome-font);
     background: var(--strip); color: var(--dk); padding: 1px 5px; border: 1px solid var(--dk);
   }
+  .box-cols { display: grid; gap: 2px; padding: 4px 6px; background: var(--field); border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  .box-cols label.check { display: flex; align-items: center; gap: 6px; }
+  .box-cols input[type="checkbox"] { width: auto; box-shadow: none; }
+  .muted { color: #555; font-size: 11px; }
   .box-odds { display: grid; gap: 4px; grid-template-columns: 1fr 70px 52px; align-items: center; }
   .box-odds .swatch { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--dk); margin-right: 6px; }
 
@@ -159,6 +188,20 @@
   .pill { padding: 1px 6px; background: var(--field); border: 1px solid var(--lo); }
   .empty-note { color: var(--danger); font-weight: bold; }
   .chars { font-size: 10px; color: #444; text-align: right; }
+
+  /* image fit: preview exactly like a tile in the game's Collection */
+  .fit { display: grid; grid-template-columns: 104px 1fr; gap: 8px; align-items: start; padding: 6px; background: #b5b5b5; border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  .fit-tile { background: var(--face); padding: 4px; display: grid; gap: 3px; border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); }
+  .fit-tile .pic { height: 86px; display: grid; place-items: center; overflow: hidden; background: #000; border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  .fit-tile .pic img { max-width: 78%; max-height: 78%; }
+  .fit-tile .pic img.pixel { image-rendering: pixelated; }
+  .fit-tile .cap { font: bold 10px var(--chrome-font); text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .fit-ctl { display: grid; gap: 2px; font-size: 11px; }
+  .fit-ctl label { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 4px; }
+  .fit-ctl label input { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 16px; }
+  .fit-ctl output { text-align: right; font-variant-numeric: tabular-nums; }
+  .fit-ctl .row button { padding: 2px 6px; min-height: 22px; font-size: 11px; }
+  .fit-title { grid-column: 1 / -1; font-weight: bold; }
 </style>
 </head>
 <body>
@@ -175,6 +218,7 @@
   <div class="strip">Rarities · Boxes · Collections · Items</div>
 </div>
 
+<div class="layout">
 <main>
   <section>
     <header>
@@ -206,11 +250,31 @@
   <section>
     <header>
       <h2>Items</h2>
-      <p class="help">Upload a PNG with a transparent background for the best look, or copy an image and press Ctrl+V with your mouse over a card (it gets a dashed outline). Items without an image use a coloured shape. Flavor text appears when players click the item in their Collection. Small pixel-art images stay crisp when scaled up.</p>
+      <p class="help">Add new items with the <b>New Item</b> panel on the right: give it a picture, name, collection and rarity, then click <b>Send to collection</b>. To change an item's picture here, upload one or copy one and press Ctrl+V with your mouse over its card (it gets a dashed outline). Items without an image use a coloured shape. Flavor text appears when players click the item in their Collection. Small pixel-art images stay crisp when scaled up.</p>
     </header>
     <div class="group" id="items"></div>
   </section>
 </main>
+
+<aside class="draft" id="draft" aria-label="New item">
+  <div class="draft-head">New Item</div>
+  <div class="draft-body">
+    <div class="drop" id="draft-drop" title="Click to choose a picture, or drop / paste one here">
+      <span>Drop a picture here,<br>paste it (Ctrl+V),<br>or click to upload</span>
+    </div>
+    <input type="file" id="draft-file" accept="image/png,image/jpeg,image/webp,image/gif">
+    <div class="row">
+      <button type="button" id="draft-paste">Paste image</button>
+      <button type="button" id="draft-noimg">Remove image</button>
+    </div>
+    <label class="field">Name<input id="draft-name" placeholder="e.g. Coconut" autocomplete="off"></label>
+    <label class="field">Collection<select id="draft-collection"></select></label>
+    <label class="field">Rarity<select id="draft-rarity"></select></label>
+    <label class="field">Flavor text<textarea id="draft-desc" rows="3" maxlength="600" placeholder="Optional. Shown in the item's Collection page."></textarea></label>
+    <button type="button" class="primary draft-send" id="draft-send">Send to collection ►</button>
+  </div>
+</aside>
+</div>
 </div>
 
 <script>
@@ -332,9 +396,16 @@ function oddsFor(weights) {
 const fmtPct = p => p === 0 ? "0%" : p < 1 ? p.toFixed(2) + "%" : p < 10 ? p.toFixed(1) + "%" : Math.round(p) + "%";
 
 // Weight each rarity gets in the game (rarities with no items can't roll)
+// Which collections a box draws from. Empty / missing list = every collection.
+const boxCols = box => (box && Array.isArray(box.collections) && box.collections.length ? box.collections : null);
+const validCol = it => (data.collections.some(c => c.id === it.collection) ? it.collection : "");
+function boxItemsIn(box, rid) {
+  const cols = boxCols(box);
+  return itemsIn(rid).filter(it => !cols || cols.includes(validCol(it)));
+}
 function gameWeights(box) {
   return data.rarities.map(r => {
-    if (!itemsIn(r.id).length) return 0;
+    if (!boxItemsIn(box, r.id).length) return 0;
     const o = box && box.weights ? box.weights[r.id] : null;
     return Math.max(0, +(o !== null && o !== undefined && o !== "" ? o : r.weight) || 0);
   });
@@ -348,14 +419,14 @@ function armDelete(btn, action) {
   setTimeout(() => { if (btn.isConnected) { btn.classList.remove("armed"); btn.textContent = "Delete"; } }, 3000);
 }
 
-function readImage(file, nameHint, done) {
+function readImage(file, nameHint, done, silent = false) {
   const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[file.type];
   if (!ext) { setStatus("Use a PNG, JPG, WebP or GIF image", "err"); return; }
   const fr = new FileReader();
   fr.onload = () => {
     const p = `art/${uid(nameHint)}.${ext}`;
     pending[p] = fr.result;
-    markDirty();
+    if (!silent) markDirty();
     done(p);
   };
   fr.readAsDataURL(file);
@@ -441,6 +512,13 @@ function renderBoxes() {
         <label class="field">Size on screen<input id="b-width-${bi}" class="num" type="number" min="80" max="400" data-f="width" value="${b.width ?? 230}"></label>
       </div>
       <label class="field">Lid split<input id="b-split-${bi}" type="range" min="0" max="80" step="0.5" data-f="lidSplit" value="${split}"></label>
+      <div class="field">Contains items from</div>
+      <div class="box-cols">
+        <label class="check"><input type="checkbox" id="b-allcols-${bi}" data-f="allCols" ${boxCols(b) ? "" : "checked"}> All collections</label>
+        ${boxCols(b) ? [...data.collections.map(c => ({ id: c.id, name: c.name })), ...(data.items.some(it => !validCol(it)) ? [{ id: "", name: "(No collection)" }] : [])]
+          .map(c => `<label class="check"><input type="checkbox" id="b-col-${bi}-${esc(c.id || "none")}" data-f="col" data-col="${esc(c.id)}" ${b.collections.includes(c.id) ? "checked" : ""}> ${esc(c.name)} <span class="muted">(${data.items.filter(it => validCol(it) === c.id).length})</span></label>`).join("") : ""}
+        ${boxCols(b) && !data.items.some(it => boxCols(b).includes(validCol(it))) ? `<span class="empty-note">This box has nothing to give out yet.</span>` : ""}
+      </div>
       <div class="field">Odds in this box</div>
       <div class="box-odds">
         ${data.rarities.map((r, ri) => `
@@ -475,12 +553,29 @@ $("boxes").addEventListener("input", e => {
     markDirty();
     return refreshOdds();
   }
-  if (f === "file") return;
+  if (f === "file" || f === "allCols" || f === "col") return; // handled on "change"
   b[f] = e.target.type === "number" ? (e.target.value === "" ? 0 : +e.target.value) : e.target.value;
   markDirty();
 });
 $("boxes").addEventListener("change", e => {
-  if (e.target.dataset.f !== "file" || !e.target.files[0]) return;
+  const f = e.target.dataset.f;
+  if (f === "allCols" || f === "col") {
+    const b = data.boxes[+e.target.closest(".box-card").dataset.bi];
+    if (f === "allCols") {
+      // Unticking "All" starts with every collection ticked, so you just untick the ones to leave out.
+      b.collections = e.target.checked ? [] : data.collections.map(c => c.id);
+      if (!e.target.checked && !b.collections.length) b.collections = [""];
+    } else {
+      const id = e.target.dataset.col;
+      const set = new Set(b.collections || []);
+      e.target.checked ? set.add(id) : set.delete(id);
+      b.collections = [...set];
+      if (!b.collections.length) b.collections = []; // nothing ticked = back to all
+    }
+    markDirty();
+    return renderBoxes();
+  }
+  if (f !== "file" || !e.target.files[0]) return;
   const b = data.boxes[+e.target.closest(".box-card").dataset.bi];
   readImage(e.target.files[0], b.name, p => { b.image = p; renderBoxes(); });
 });
@@ -526,7 +621,6 @@ function renderItems() {
         <div class="group-head">
           <h3>${esc(g.name)}</h3>
           <span class="pill">${list.length} item${list.length === 1 ? "" : "s"}</span>
-          <button type="button" data-add="${esc(g.id)}">+ Add item${g.id ? ` to ${esc(g.name)}` : ""}</button>
         </div>
         <div class="grid">${list.map(({ it, ii }) => itemCard(it, ii)).join("")}</div>
       </div>`;
@@ -554,7 +648,7 @@ $("collections").addEventListener("input", e => {
   const row = e.target.closest(".col-row"); if (!row) return;
   data.collections[+row.dataset.ci][e.target.dataset.f] = e.target.value;
   markDirty();
-  if (e.target.dataset.f === "name") renderItems();
+  if (e.target.dataset.f === "name") { renderItems(); renderBoxes(); renderDraftOptions(); }
 });
 $("collections").addEventListener("click", e => {
   const btn = e.target.closest("button[data-act]"); if (!btn) return;
@@ -565,6 +659,7 @@ $("collections").addEventListener("click", e => {
     return armDelete(btn, () => {
       const gone = list.splice(i, 1)[0];
       data.items.forEach(it => { if (it.collection === gone.id) it.collection = ""; });
+      data.boxes.forEach(b => { if (Array.isArray(b.collections)) b.collections = b.collections.filter(id => id !== gone.id); });
       markDirty(); renderAll();
     });
   } else return;
@@ -579,6 +674,61 @@ $("add-collection").addEventListener("click", () => {
   if (inputs.length) inputs[inputs.length - 1].select();
 });
 
+// ---- image fit: zoom + nudge so the picture sits right in the game's tiles and reveal.
+// Offsets are % of the picture's own size, so it looks the same at every size.
+const getFit = it => ({ zoom: 1, x: 0, y: 0, ...(it.fit || {}) });
+const fitCss = f => `transform: translate(${f.x}%, ${f.y}%) scale(${f.zoom})`;
+function fitPanel(it) {
+  const f = getFit(it);
+  return `
+    <div class="fit">
+      <div class="fit-title">Fit in Collection tile</div>
+      <div class="fit-tile">
+        <div class="pic"><img src="${esc(src(it.image))}" alt="" style="${fitCss(f)}" data-fit-img onload="if (this.naturalWidth <= 160) this.classList.add('pixel')"></div>
+        <div class="cap">${esc(it.name)}</div>
+      </div>
+      <div class="fit-ctl">
+        <label>Size<input type="range" id="i-zoom-${esc(it.id)}" min="30" max="300" step="5" value="${Math.round(f.zoom * 100)}" data-f="fitZoom"><output>${Math.round(f.zoom * 100)}%</output></label>
+        <label>Left/Right<input type="range" id="i-fx-${esc(it.id)}" min="-50" max="50" step="1" value="${f.x}" data-f="fitX"><output>${f.x}</output></label>
+        <label>Up/Down<input type="range" id="i-fy-${esc(it.id)}" min="-50" max="50" step="1" value="${f.y}" data-f="fitY"><output>${f.y}</output></label>
+        <div class="row">
+          <button type="button" class="fixed" data-act="trim" title="Crop away transparent space around the picture">Trim empty space</button>
+          <button type="button" class="fixed" data-act="fitreset">Reset</button>
+        </div>
+      </div>
+    </div>`;
+}
+function applyFitPreview(card, it) {
+  const f = getFit(it);
+  card.querySelectorAll("[data-fit-img]").forEach(img => { img.style.transform = `translate(${f.x}%, ${f.y}%) scale(${f.zoom})`; });
+  const outs = card.querySelectorAll(".fit-ctl output");
+  if (outs.length === 3) { outs[0].textContent = Math.round(f.zoom * 100) + "%"; outs[1].textContent = f.x; outs[2].textContent = f.y; }
+}
+
+// Crop transparent borders off an image; returns a PNG data URL, or null if nothing to trim.
+async function trimImage(url) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext("2d");
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  let minX = c.width, minY = c.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
+    if (d[(y * c.width + xx) * 4 + 3] > 8) {
+      if (xx < minX) minX = xx; if (xx > maxX) maxX = xx;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return { empty: true };
+  const w = maxX - minX + 1, h = maxY - minY + 1;
+  if (w === c.width && h === c.height) return null;
+  const out = document.createElement("canvas");
+  out.width = w; out.height = h;
+  out.getContext("2d").drawImage(c, minX, minY, w, h, 0, 0, w, h);
+  return { url: out.toDataURL("image/png"), from: [c.width, c.height], to: [w, h] };
+}
+
 function itemCard(it, ii) {
   return `
   <div class="card item-card" data-ii="${ii}" data-id="${esc(it.id)}">
@@ -588,6 +738,7 @@ function itemCard(it, ii) {
       <button type="button" class="fixed" data-act="paste">Paste image</button>
       ${it.image ? `<button type="button" class="fixed" data-act="noimg">Use shape</button>` : ""}
     </div>
+    ${it.image ? fitPanel(it) : ""}
     <label class="field">Name<input id="i-name-${esc(it.id)}" data-f="name" value="${esc(it.name)}"></label>
     <label class="field">Rarity
       <select id="i-rar-${esc(it.id)}" data-f="rarity">
@@ -620,6 +771,13 @@ $("items").addEventListener("input", e => {
   const card = e.target.closest(".item-card"); if (!card) return;
   const it = data.items[+card.dataset.ii], f = e.target.dataset.f;
   if (f === "file") return;
+  if (f === "fitZoom" || f === "fitX" || f === "fitY") {
+    const fit = getFit(it), v = +e.target.value;
+    if (f === "fitZoom") fit.zoom = v / 100; else if (f === "fitX") fit.x = v; else fit.y = v;
+    it.fit = fit;
+    markDirty();
+    return applyFitPreview(card, it);
+  }
   if (f === "shape") it.shape = +e.target.value;
   else it[f] = e.target.value;
   markDirty();
@@ -651,20 +809,104 @@ $("items").addEventListener("click", e => {
   if (btn.dataset.act === "paste") return pasteFromClipboard({ kind: "item", id: data.items[ii].id });
   if (btn.dataset.act === "noimg") { data.items[ii].image = null; markDirty(); renderItems(); }
   if (btn.dataset.act === "del") armDelete(btn, () => { data.items.splice(ii, 1); markDirty(); renderAll(); });
+  if (btn.dataset.act === "fitreset") {
+    delete data.items[ii].fit;
+    markDirty();
+    renderItems();
+  }
+  if (btn.dataset.act === "trim") {
+    const it = data.items[ii];
+    btn.disabled = true;
+    trimImage(src(it.image)).then(r => {
+      if (!r) { btn.disabled = false; return setStatus(`${it.name} has no empty space to trim`, "ok"); }
+      if (r.empty) { btn.disabled = false; return setStatus(`${it.name}'s image is completely transparent`, "err"); }
+      const p = `art/${uid(it.name)}.png`;
+      pending[p] = r.url;
+      it.image = p;
+      delete it.fit; // the old zoom/nudge was for the untrimmed picture
+      markDirty();
+      renderItems();
+      setStatus(`Trimmed ${it.name}: ${r.from.join("×")} → ${r.to.join("×")} px (not saved yet)`, "dirty");
+    }).catch(() => { btn.disabled = false; setStatus("Couldn't read that image to trim it", "err"); });
+  }
 });
 
-function renderAll() { renderRarities(); renderBoxes(); renderCollections(); renderItems(); }
+function renderAll() { renderRarities(); renderBoxes(); renderCollections(); renderItems(); renderDraftOptions(); }
+
+// ------------------------------------------------------------ New Item panel
+// Build an item on the side, then "Send to collection" drops it into place.
+const draft = { image: null };
+function renderDraftOptions() {
+  const colSel = $("draft-collection"), rarSel = $("draft-rarity");
+  const keepC = colSel.value, keepR = rarSel.value;
+  colSel.innerHTML = data.collections.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")
+    + `<option value="">(No collection)</option>`;
+  rarSel.innerHTML = data.rarities.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("");
+  if ([...colSel.options].some(o => o.value === keepC) && keepC !== "") colSel.value = keepC;
+  if ([...rarSel.options].some(o => o.value === keepR)) rarSel.value = keepR;
+}
+function renderDraftImage() {
+  $("draft-drop").innerHTML = draft.image
+    ? `<img src="${esc(src(draft.image))}" alt="" onload="if (this.naturalWidth <= 160) this.classList.add('pixel')">`
+    : `<span>Drop a picture here,<br>paste it (Ctrl+V),<br>or click to upload</span>`;
+  $("draft-noimg").disabled = !draft.image;
+}
+function setDraftImage(file) {
+  readImage(file, $("draft-name").value || "item", p => {
+    if (draft.image && draft.image !== p) delete pending[draft.image];
+    draft.image = p;
+    renderDraftImage();
+    setStatus("Picture added to New Item. Name it, then Send to collection.", dirty ? "dirty" : "");
+  }, true);
+}
+$("draft-drop").addEventListener("click", () => $("draft-file").click());
+$("draft-file").addEventListener("change", e => { if (e.target.files[0]) setDraftImage(e.target.files[0]); e.target.value = ""; });
+$("draft-paste").addEventListener("click", () => pasteFromClipboard({ kind: "draft", id: "draft" }));
+$("draft-noimg").addEventListener("click", () => { if (draft.image) delete pending[draft.image]; draft.image = null; renderDraftImage(); });
+["dragenter", "dragover"].forEach(ev => $("draft-drop").addEventListener(ev, e => { e.preventDefault(); $("draft-drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => $("draft-drop").addEventListener(ev, () => $("draft-drop").classList.remove("over")));
+$("draft-drop").addEventListener("drop", e => {
+  e.preventDefault();
+  const f = [...(e.dataTransfer ? e.dataTransfer.files : [])].find(x => x.type.startsWith("image/"));
+  if (f) setDraftImage(f); else setStatus("Drop a picture file (PNG, JPG, WebP or GIF)", "err");
+});
+$("draft-name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("draft-send").click(); } });
+
+$("draft-send").addEventListener("click", () => {
+  const name = $("draft-name").value.trim();
+  if (!name) { setStatus("Give the new item a name first", "err"); return $("draft-name").focus(); }
+  if (!data.rarities.length) return setStatus("Add a rarity first", "err");
+  const it = {
+    id: uid(name), name, rarity: $("draft-rarity").value, collection: $("draft-collection").value,
+    shape: 0, color: "#9fd3ff", image: draft.image, description: $("draft-desc").value.trim(),
+  };
+  data.items.push(it);
+  markDirty();
+  renderAll();
+  // Clear the panel for the next item, but keep the chosen collection and rarity.
+  draft.image = null;
+  $("draft-name").value = ""; $("draft-desc").value = "";
+  renderDraftImage();
+  const card = [...document.querySelectorAll(".item-card")].find(c => c.dataset.id === it.id);
+  if (card) { card.scrollIntoView({ block: "center", behavior: "smooth" }); card.classList.add("just-added"); }
+  const where = data.collections.find(c => c.id === it.collection);
+  setStatus(`Added ${it.name} to ${where ? where.name : "No collection"} (not saved yet)`, "dirty");
+  $("draft-name").focus({ preventScroll: true });
+});
+renderDraftImage();
 
 // ------------------------------------------------------------ paste images
 // The card under the mouse (or holding keyboard focus) receives Ctrl+V.
 let pasteTarget = null; // { kind: "box" | "item", id }
 function targetOf(el) {
+  if (el && el.closest && el.closest("#draft")) return { kind: "draft", id: "draft" };
   const card = el && el.closest && el.closest(".box-card, .item-card");
   return card ? { kind: card.classList.contains("box-card") ? "box" : "item", id: card.dataset.id } : null;
 }
 function showTarget() {
-  document.querySelectorAll(".card.paste-target").forEach(c => c.classList.remove("paste-target"));
+  document.querySelectorAll(".paste-target").forEach(c => c.classList.remove("paste-target"));
   if (!pasteTarget) return;
+  if (pasteTarget.kind === "draft") return $("draft").classList.add("paste-target");
   const sel = pasteTarget.kind === "box" ? ".box-card" : ".item-card";
   const card = [...document.querySelectorAll(sel)].find(c => c.dataset.id === pasteTarget.id);
   if (card) card.classList.add("paste-target");
@@ -677,7 +919,7 @@ document.addEventListener("focusin", e => { const t = targetOf(e.target); if (t)
 ["boxes", "items"].forEach(id => new MutationObserver(showTarget).observe($(id), { childList: true }));
 
 function applyImage(target, file) {
-  if (!target) { setStatus("Hover over a box or item first, then paste", "err"); return; }
+  if (!target || target.kind === "draft") return setDraftImage(file); // default: the New Item panel
   if (target.kind === "box") {
     const b = data.boxes.find(x => x.id === target.id); if (!b) return;
     readImage(file, b.name, p => { b.image = p; renderBoxes(); setStatus(`Pasted image into ${b.name} (not saved yet)`, "dirty"); });
