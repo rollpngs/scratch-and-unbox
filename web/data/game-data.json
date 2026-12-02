@@ -36,12 +36,13 @@
   "boxes": [
     {
       "id": "crate",
-      "name": "Wooden Crate",
+      "name": "Picnic Basket",
       "price": 10,
-      "image": "art/wooden-crate-f3rw.png",
-      "lidSplit": 0.42,
+      "image": "art/picnic-basket-6e2z.png",
+      "lidSplit": 0.465,
       "width": 230,
-      "weights": {}
+      "weights": {},
+      "collections": []
     }
   ],
   "collections": [
