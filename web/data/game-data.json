@@ -35,7 +35,7 @@
     {
       "id": "secret",
       "name": "Secret",
-      "color": "#ff3df0",
+      "color": "#a40f4f",
       "weight": 0,
       "bonus": 5,
       "dupeCoins": 0
@@ -1205,8 +1205,8 @@
   },
   "secretBox": {
     "name": "Secret Box",
-    "image": "art/secret-box-7ag7.png",
-    "lidSplit": 0.27,
+    "image": "art/secret-box-2nit.png",
+    "lidSplit": 0.24,
     "width": 230
   }
 }
