@@ -719,6 +719,30 @@ function text(str, x, y, size, color, outline = 0, align = "center") {
   ctx.fillText(str, x, y);
 }
 
+// Faint italic flavor text under a revealed item, wrapped to a few lines.
+function flavorText(str, y, size = 15, maxW = 360) {
+  ctx.font = `italic ${size}px ${DISPLAY}`;
+  const lines = [];
+  let line = "";
+  for (const word of str.split(/\s+/)) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > maxW) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => {
+    ctx.font = `italic ${size}px ${DISPLAY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(0,0,0,0.85)";
+    ctx.strokeText(l, 0, y + i * (size + 4));
+    ctx.fillStyle = "#c8d0dc";
+    ctx.fillText(l, 0, y + i * (size + 4));
+  });
+}
+
 function shapePath(c, kind, r) {
   c.beginPath();
   const pts = kind === 0 ? 28 : kind === 1 ? 4 : kind === 2 ? 6 : 10;
@@ -1707,6 +1731,10 @@ function drawBox() {
     ctx.globalAlpha = B.nameA;
     text(B.item.name, 0, 182, 26, "#ffffff", 7);
     if (B.sub) text(B.sub.text, 0, 212, 17, B.sub.color, 5);
+    if (B.item.description) {
+      ctx.globalAlpha = B.nameA * 0.6;
+      flavorText(B.item.description, B.sub ? 240 : 212);
+    }
     ctx.globalAlpha = 1;
   }
 

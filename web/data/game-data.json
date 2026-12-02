@@ -39,8 +39,8 @@
       "name": "Picnic Basket",
       "price": 10,
       "image": "art/picnic-basket-qd8m.png",
-      "lidSplit": 0.475,
-      "width": 230,
+      "lidSplit": 0.49,
+      "width": 500,
       "weights": {},
       "collections": [
         "fruits"
@@ -383,7 +383,7 @@
       "shape": 0,
       "color": "#9fd3ff",
       "image": "art/item-eeac.png",
-      "description": "Let's have a kiwi, I wanna have a kiwi.",
+      "description": "Let's have a kiwi.",
       "fit": {
         "zoom": 1.2,
         "x": 0,
