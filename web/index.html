@@ -864,9 +864,7 @@
           <p class="lead">Scratch tickets for cash, spend cash on mystery boxes, and collect every item.</p>
           <h3>The Ticket Machine</h3>
           <p><b>The ticket machine,</b> on the Scratch screen. Pick a ticket, choose how many (1, 5 or 10), then press <b>Print</b>. Printed tickets drop into the tray; click one to scratch it. Drag across the foil to scratch. Your <b>card bonus</b> is a percentage added on top of what paid tickets win: at +40%, a $10 win pays $14. It grows with every item you collect and every level they gain. Losing tickets win nothing, so the bonus can't save a bad ticket. Rule of Three is free (and doesn't get the bonus), so you can always play.</p>
-          <p><b>Rule of Three (free).</b> Nine prizes under the foil. Match three of the same prize to win it. Usually small change, with a rare $500 jackpot.</p>
-          <p><b>Hold Them Close ($10).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from $5 for a high card up to $2,000 for a royal flush.</p>
-          <p><b>Landmine ($25).</b> Twelve tiles: six $5, three $20, one $50 and two mines. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ten safe tiles for a <b>$500 bonus</b> ($640 total).</p>
+          <div id="help-tickets"></div>
           <h3>Mystery Boxes</h3>
           <p><b>Mystery boxes,</b> bought from the Wallet panel. Some boxes start locked (🔒): find enough different items from the collection they name to unlock them. Click a box to open it. Watch the glow while it shakes: each colour change means the rarity just went up. Hold <b>Space</b> to keep opening boxes automatically.</p>
           <h3>Rarities</h3>
@@ -878,7 +876,7 @@
           <p><b>The trophy shelf,</b> above the album. Drag your favourite stickers onto it (or use <b>Put on shelf</b> on a sticker’s page) to show them off. Drag one back into the album or press its <b>×</b> to take it down.</p>
           <p><b>Shiny variants.</b> One drop in 1,000 is shiny: shimmering colours and sparkles. A shiny copy still counts toward the item’s level, and shiny stickers get a ✦ in the album.</p>
           <h3>Arcade</h3>
-          <p><b>The arcade,</b> on the <u>G</u>ames screen. Unlock machines with your cash. The <b>Coin Pusher</b> costs $150 to unlock; each coin you drop costs $1. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.</p>
+          <p><b>The arcade,</b> on the <u>G</u>ames screen. Unlock machines with your cash. The <b>Coin Pusher</b> costs <span id="help-pusher-cost">$150 to unlock; each coin you drop costs $1</span>. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.</p>
           <h3>Opening Many</h3>
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
@@ -936,6 +934,16 @@
 // ============================================================ content (loaded from data/game-data.json)
 let RARITIES = [], ITEMS = [], BOXES = [], COLLECTIONS = [], itemsByRarity = [];
 let loadError = "";
+// Scratch-ticket and coin-pusher numbers. The editor writes them into game-data.json
+// ("tickets" and "pusher"); anything missing falls back to these defaults.
+let TICKET_CFG = {}, PUSHER_CFG = {};
+const TICKET_DEFAULTS = {
+  rule3: { price: 0, noWin: 30, prizes: [[1, 48], [2, 12], [5, 6], [10, 2.5], [25, 1.3], [500, 0.2]] },
+  hold: { price: 10, pays: { royal: 2000, sflush: 1000, quads: 400, full: 150, flush: 100, straight: 75, trips: 40, twopair: 20, pair: 10, high: 5 } },
+  landmine: { price: 25, mines: 2, tiles: [5, 5, 5, 5, 5, 5, 20, 20, 20, 50], clearBonus: 500 },
+};
+const PUSHER_DEFAULTS = { price: 150, coinCost: 1, prizeChance: 1.5, gutter: 52, gold: 10, gem: 25, mix: { gold: 60, gem: 15, box: 25 } };
+const cfgNum = (v, d, min = 0) => (Number.isFinite(+v) && +v >= min ? +v : d);
 try {
   const res = await fetch("data/game-data.json", { cache: "no-store" });
   if (!res.ok) throw new Error(res.status);
@@ -944,6 +952,8 @@ try {
   ITEMS = data.items || [];
   BOXES = data.boxes || [];
   COLLECTIONS = data.collections || [];
+  if (data.tickets && typeof data.tickets === "object") TICKET_CFG = data.tickets;
+  if (data.pusher && typeof data.pusher === "object") PUSHER_CFG = data.pusher;
 } catch (e) {
   loadError = "Couldn't load the game's content (data/game-data.json).";
 }
@@ -1931,6 +1941,13 @@ new ResizeObserver(() => {
 }).observe($pageCollection);
 
 function renderHelp() {
+  const R = TICKETS.rule3, Hd = TICKETS.hold, Lm = TICKETS.landmine;
+  const tileCounts = LM_LEVELS.map(v => `${lmSafeTiles.filter(x => x === v).length} × ${fmt(v)}`).join(", ");
+  $("help-tickets").innerHTML = `
+    <p><b>Rule of Three (${priceText(R.price)}).</b> Nine prizes under the foil. Match three of the same prize to win it. Wins about ${Math.round(R3_WIN * 100)}% of the time, with a rare ${fmt(R.topPrize)} jackpot.</p>
+    <p><b>Hold Them Close (${priceText(Hd.price)}).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from ${fmt(HANDS[HANDS.length - 1].pay)} for a high card up to ${fmt(HANDS[0].pay)} for a royal flush.</p>
+    <p><b>Landmine (${priceText(Lm.price)}).</b> Twelve tiles: ${tileCounts} and ${LM_MINES} mine${LM_MINES === 1 ? "" : "s"}. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ${LM_SAFE} safe tiles for a <b>${fmt(LM_CLEAR_BONUS)} bonus</b> (${fmt(LM_TOP)} total).</p>`;
+  $("help-pusher-cost").textContent = `${fmt(PUSHER.price)} to unlock; each coin you drop costs ${fmt(PUSHER.coinCost)}`;
   const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0) || 1;
   $("help-rarities").innerHTML = RARITIES.map((r, i) => itemsByRarity[i].length
     ? `<span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> <b>${esc(r.name)}</b> ${Math.round(r.weight / total * 1000) / 10}%`
@@ -2220,14 +2237,20 @@ function finePrint(str, y, color = "rgba(255,255,255,0.6)", size = 7) {
 }
 
 // ---- ticket 1: Rule of Three (royal, match three prizes)
-const R3_VALUES = [1, 2, 5, 10, 25, 500];
-const R3_TABLE = [[0, 30], [1, 48], [2, 12], [5, 6], [10, 2.5], [25, 1.3], [500, 0.2]]; // free: wins 70% of the time (mostly $1), ~$2.60 a ticket
-const R3_COIN = {
-  1: ["#5a3210", "#c98a4a", "#ffd9b0"], 2: ["#3e434a", "#b9c0c9", "#ffffff"], 5: ["#6b4306", "#e2b448", "#fff3b8"],
-  10: ["#0b4a2c", "#2fbf7a", "#c4ffe2"], 25: ["#0b2a6b", "#3a7bff", "#d6e4ff"], 500: ["#4a0624", "#e0245e", "#ffc9dc"],
-};
+const R3C = { ...TICKET_DEFAULTS.rule3, ...(TICKET_CFG.rule3 || {}) };
+let R3_PRIZES = (Array.isArray(R3C.prizes) ? R3C.prizes : []).map(p => [Math.round(+p[0]), +p[1]]).filter(p => p[0] > 0 && p[1] >= 0);
+// a card needs 6 different prizes (9 squares, at most two of each non-winner)
+if (new Set(R3_PRIZES.map(p => p[0])).size !== 6) R3_PRIZES = TICKET_DEFAULTS.rule3.prizes;
+R3_PRIZES.sort((a, b) => a[0] - b[0]);
+const R3_VALUES = R3_PRIZES.map(p => p[0]);
+const R3_TABLE = [[0, cfgNum(R3C.noWin, 30)], ...R3_PRIZES];
+const R3_TOTAL = R3_TABLE.reduce((a, p) => a + p[1], 0) || 1;
+const R3_WIN = R3_TABLE.slice(1).reduce((a, p) => a + p[1], 0) / R3_TOTAL; // chance a ticket wins anything
+const R3_COINS = [["#5a3210", "#c98a4a", "#ffd9b0"], ["#3e434a", "#b9c0c9", "#ffffff"], ["#6b4306", "#e2b448", "#fff3b8"],
+  ["#0b4a2c", "#2fbf7a", "#c4ffe2"], ["#0b2a6b", "#3a7bff", "#d6e4ff"], ["#4a0624", "#e0245e", "#ffc9dc"]];
 function r3Coin(x, y, r, v) {
-  const [dk, md, lt] = R3_COIN[v] || R3_COIN[5]; // (a half-scratched ticket from before the price change may hold old values)
+  const rank = R3_VALUES.indexOf(v);
+  const [dk, md, lt] = R3_COINS[rank < 0 ? Math.min(5, R3_VALUES.filter(x2 => x2 < v).length) : rank];
   ctx.beginPath(); ctx.arc(x + 2, y + 3, r, 0, Math.PI * 2); ctx.fillStyle = "rgba(70,35,0,0.35)"; ctx.fill();
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = grad(x - r, y - r, x + r, y + r, [lt, md, dk, md, lt]); ctx.fill();
   ctx.strokeStyle = rgba(dk, 0.8); ctx.lineWidth = 1;
@@ -2237,12 +2260,13 @@ function r3Coin(x, y, r, v) {
   ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
   ctx.fillStyle = rgrad(x, y, 1, r, [lt, md, dk], x - r * 0.3, y - r * 0.35); ctx.fill();
   ctx.strokeStyle = shade(dk, -0.3); ctx.lineWidth = 1.2; ctx.stroke();
-  if (v >= 100) crown(x, y - r * 0.3, r * 0.55, r * 0.32, false);
-  label(fmt(v), x, y + r * (v >= 100 ? 0.48 : 0.27), { size: v >= 100 ? r * 0.5 : r * 0.72, font: SERIF, weight: "bold", fill: "#fff", stroke: shade(dk, -0.5), sw: 3, shadow: [1, 1.5, "rgba(0,0,0,0.5)"] });
+  const top = v === R3_VALUES[R3_VALUES.length - 1], small = String(v).length >= 3;
+  if (top) crown(x, y - r * 0.3, r * 0.55, r * 0.32, false);
+  label(fmt(v), x, y + r * (top ? 0.48 : 0.27), { size: (top || small ? 0.5 : 0.72) * r * (String(v).length >= 4 ? 0.82 : 1), font: SERIF, weight: "bold", fill: "#fff", stroke: shade(dk, -0.5), sw: 3, shadow: [1, 1.5, "rgba(0,0,0,0.5)"] });
 }
 const RULE3 = {
-  id: "rule3", name: "Rule of Three", price: 0, theme: "royal",
-  blurb: "Match 3 prizes, win that prize", topPrize: 500, dust: "#e7c45a",
+  id: "rule3", name: "Rule of Three", price: cfgNum(R3C.price, 0), theme: "royal",
+  blurb: "Match 3 prizes, win that prize", topPrize: R3_VALUES[R3_VALUES.length - 1], dust: "#e7c45a",
   cells: Array.from({ length: 9 }, (_, i) => ({ x: -157 + (i % 3) * 108, y: -110 + Math.floor(i / 3) * 90, w: 98, h: 80 })),
   generate() {
     const win = R3_TABLE[weightedIndex(R3_TABLE.map(r => r[1]))][0];
@@ -2316,16 +2340,18 @@ const RULE3 = {
     ctx.closePath(); ctx.fillStyle = rgrad(sx, sy, 2, 34, ["#ff5a5a", "#b0101e", "#5c0008"], sx - 10, sy - 10); ctx.fill();
     ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.strokeStyle = "rgba(255,160,160,0.5)"; ctx.lineWidth = 1.2; ctx.stroke();
     label("TOP PRIZE", sx, sy - 5, { size: 7.5, font: SERIF, weight: "bold", fill: "#ffd6d6" });
-    label("$500", sx, sy + 11, { size: 16, font: SERIF, weight: "bold", fill: "#fff0f0", shadow: [1, 1, "rgba(0,0,0,0.5)"] });
+    const r3top = fmt(R3_VALUES[R3_VALUES.length - 1]);
+    label(r3top, sx, sy + 11, { size: r3top.length > 5 ? 12 : 16, font: SERIF, weight: "bold", fill: "#fff0f0", shadow: [1, 1, "rgba(0,0,0,0.5)"] });
     label("No. RT-" + String(4187).padStart(6, "0"), 0, 186, { size: 8, font: "Courier New, monospace", fill: "#ffe9b0" });
     barcode(-62, 192, 124, 18, 7);
-    finePrint("ODDS OF WINNING 1 IN 1.4 · BY ROYAL DECREE · VOID IF ALTERED", 234, "rgba(255,233,176,0.7)", 6.5);
+    finePrint(`ODDS OF WINNING 1 IN ${R3_WIN > 0 ? (1 / R3_WIN).toFixed(1) : "∞"} · BY ROYAL DECREE · VOID IF ALTERED`, 234, "rgba(255,233,176,0.7)", 6.5);
     const px = 142, py = 203;
     ctx.beginPath(); ctx.arc(px, py, 30, 0, Math.PI * 2); ctx.fillStyle = grad(px - 30, py - 30, px + 30, py + 30, GOLD); ctx.fill();
     ctx.strokeStyle = "#3a2200"; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.strokeStyle = "rgba(58,34,0,0.6)"; ctx.setLineDash([2, 2]); ctx.stroke(); ctx.setLineDash([]);
     label("PRICE", px, py - 8, { size: 7, font: SERIF, weight: "bold", fill: "#3a2200" });
-    label("FREE", px, py + 11, { size: 15, font: SERIF, weight: "bold", fill: "#4a2a00", shadow: [0.8, 0.8, "rgba(255,255,255,0.6)"] });
+    const r3price = priceText(this.price);
+    label(r3price, px, py + (this.price ? 13 : 11), { size: this.price ? (r3price.length > 3 ? 16 : 22) : 15, font: SERIF, weight: "bold", fill: "#4a2a00", shadow: [0.8, 0.8, "rgba(255,255,255,0.6)"] });
   },
   foil(c, i) {
     foilPanel(c, GOLD.slice(1, 6), (c2, rnd) => {
@@ -2366,7 +2392,9 @@ const HANDS = [
   { id: "flush", name: "Flush", pay: 100 }, { id: "straight", name: "Straight", pay: 75 },
   { id: "trips", name: "Three of a Kind", pay: 40 }, { id: "twopair", name: "Two Pair", pay: 20 },
   { id: "pair", name: "One Pair", pay: 10 }, { id: "high", name: "High Card", pay: 5 },
-]; // dealt from a real shuffled deck: ~$9.35 back per $10
+]; // dealt from a real shuffled deck, so only the payouts (and price) can change
+const HOLDC = { ...TICKET_DEFAULTS.hold, ...(TICKET_CFG.hold || {}) };
+HANDS.forEach(h => { h.pay = Math.round(cfgNum((HOLDC.pays || {})[h.id], TICKET_DEFAULTS.hold.pays[h.id])); });
 const RANK_TXT = r => ({ 11: "J", 12: "Q", 13: "K", 14: "A" }[r] || String(r));
 function pokerHand(cards) {
   const ranks = cards.map(c => c[0]);
@@ -2435,8 +2463,8 @@ function bulbPositions() {
 }
 const BULBS = bulbPositions();
 const HOLD = {
-  id: "hold", name: "Hold Them Close", price: 10, theme: "casino",
-  blurb: "Scratch 5 cards, best poker hand wins", topPrize: 2000, dust: "#c9ccd4",
+  id: "hold", name: "Hold Them Close", price: cfgNum(HOLDC.price, 10), theme: "casino",
+  blurb: "Scratch 5 cards, best poker hand wins", topPrize: Math.max(...HANDS.map(h => h.pay)), dust: "#c9ccd4",
   cells: Array.from({ length: 5 }, (_, i) => ({ x: -171 + i * 70, y: -136, w: 62, h: 90 })),
   generate() {
     const deck = [];
@@ -2497,7 +2525,7 @@ const HOLD = {
     label("No. HTC-" + String(77215).padStart(6, "0"), 0, 152, { size: 8, font: "Courier New, monospace", fill: "#fff3c4" });
     barcode(-58, 158, 116, 16, 3);
     finePrint("THE HOUSE SHUFFLES · ONE HAND PER TICKET · PLAY RESPONSIBLY", 198, "rgba(255,243,196,0.75)", 6.2);
-    chip(150, 206, 30, "#c8102e", "$10");
+    chip(150, 206, 30, "#c8102e", priceText(this.price));
   },
   foil(c, i) {
     foilPanel(c, SILVER, (c2) => {
@@ -2566,16 +2594,22 @@ const HOLD = {
 // ---- ticket 3: Landmine (military push-your-luck: 12 tiles, 1 mine)
 // Every Landmine ticket has the same 12 tiles, shuffled: six $5, three $20, one $50 and two mines.
 // Clearing all 10 safe tiles adds a $500 bonus ($640 total). Best play (cash out after ~4) returns ~$24 per $25.
-const LM_TILES = [5, 5, 5, 5, 5, 5, 20, 20, 20, 50, 0, 0]; // 0 = mine
-const LM_SAFE = 10, LM_CLEAR_BONUS = 500;
+const LMC = { ...TICKET_DEFAULTS.landmine, ...(TICKET_CFG.landmine || {}) };
+const LM_MINES = Math.round(Math.min(6, Math.max(1, cfgNum(LMC.mines, 2, 1))));
+let lmSafeTiles = (Array.isArray(LMC.tiles) ? LMC.tiles : []).map(v => Math.round(+v)).filter(v => v > 0);
+if (lmSafeTiles.length !== 12 - LM_MINES) lmSafeTiles = Array.from({ length: 12 - LM_MINES }, (_, i) => lmSafeTiles[i] || TICKET_DEFAULTS.landmine.tiles[i] || 5);
+const LM_TILES = [...lmSafeTiles, ...Array(LM_MINES).fill(0)]; // 0 = mine
+const LM_SAFE = 12 - LM_MINES, LM_CLEAR_BONUS = Math.round(cfgNum(LMC.clearBonus, 500));
+const LM_LEVELS = [...new Set(lmSafeTiles)].sort((a, b) => a - b); // for the reveal sound and the "big tile" look
+const LM_TOP = lmSafeTiles.reduce((a, b) => a + b, 0) + LM_CLEAR_BONUS;
 const lmBomb = i => C.data.bombs ? C.data.bombs.includes(i) : i === C.data.bomb; // (old saves had one mine)
 const LM_BTN = { x: 10, y: 128, w: 158, h: 50 };
 const lmSafe = () => C.data.values.reduce((n, v, i) => n + (C.revealed[i] && !C.auto[i] && !lmBomb(i) ? 1 : 0), 0);
 const lmPot = () => C.revealed.some((r, i) => r && !C.auto[i] && lmBomb(i)) ? 0 :
   C.data.values.reduce((a, v, i) => a + (C.revealed[i] && !C.auto[i] && !lmBomb(i) ? v : 0), 0);
 const LANDMINE = {
-  id: "landmine", name: "Landmine", price: 25, theme: "military", manual: true, hideUnder: true,
-  blurb: "12 tiles, 2 mines. Cash out any time", topPrize: 640, dust: "#9aa38a",
+  id: "landmine", name: "Landmine", price: cfgNum(LMC.price, 25), theme: "military", manual: true, hideUnder: true,
+  blurb: `12 tiles, ${LM_MINES} mine${LM_MINES === 1 ? "" : "s"}. Cash out any time`, topPrize: LM_TOP, dust: "#9aa38a",
   cells: Array.from({ length: 12 }, (_, i) => ({ x: -168 + (i % 4) * 86, y: -112 + Math.floor(i / 4) * 78, w: 78, h: 70 })),
   generate() {
     const values = shuffle([...LM_TILES]);
@@ -2622,7 +2656,7 @@ const LANDMINE = {
     for (let k = 0; k <= 8; k++) ctx.lineTo(-160 + (k % 2) * 3, -10 + k * 2.5);
     for (let k = 0; k <= 8; k++) ctx.lineTo(160 - (k % 2) * 3, 10 - k * 2.5);
     ctx.closePath(); ctx.fill();
-    label("12 TILES · 2 MINES · CASH OUT ANY TIME", 0, 4, { size: 11, font: STENCIL, fill: "#2b2b1a", spacing: 1.2 });
+    label(`12 TILES · ${LM_MINES} MINE${LM_MINES === 1 ? "" : "S"} · CASH OUT ANY TIME`, 0, 4, { size: 11, font: STENCIL, fill: "#2b2b1a", spacing: 1.2 });
     ctx.restore();
     // armoured grid plate
     rrPath(-176, -120, 352, 240, 6); ctx.fillStyle = grad(0, -120, 0, 120, ["#2b2f32", "#16191b"]); ctx.fill();
@@ -2642,10 +2676,10 @@ const LANDMINE = {
     rrPath(-30, -16, 62, 34, 12); ctx.fillStyle = grad(-30, -16, 32, 18, SILVER); ctx.fill(); ctx.strokeStyle = "#555"; ctx.lineWidth = 1; ctx.stroke();
     ctx.beginPath(); ctx.arc(-22, 0, 3, 0, Math.PI * 2); ctx.fillStyle = "#2a2e30"; ctx.fill();
     label("PRICE", 6, -3, { size: 7, font: "Courier New, monospace", weight: "bold", fill: "#333" });
-    label("$25", 6, 12, { size: 15, font: "Courier New, monospace", weight: "bold", fill: "#222", shadow: [0.6, 0.6, "rgba(255,255,255,0.8)"] });
+    label(priceText(this.price), 6, 12, { size: priceText(this.price).length > 3 ? 12 : 15, font: "Courier New, monospace", weight: "bold", fill: "#222", shadow: [0.6, 0.6, "rgba(255,255,255,0.8)"] });
     ctx.restore();
     label("WIN UP TO", 40, 196, { size: 10, font: STENCIL, fill: "#d9c99a", spacing: 2 });
-    label("$640", 40, 220, { size: 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
+    label(fmt(LM_TOP), 40, 220, { size: fmt(LM_TOP).length > 5 ? 20 : 24, font: STENCIL, fill: "#ffcc00", stroke: "#1b1f0c", sw: 4, spacing: 2 });
     label("UNIT LM-" + String(1187).padStart(5, "0"), 140, 192, { size: 7, font: "Courier New, monospace", fill: "#d9c99a" });
     barcode(108, 198, 64, 12, 19);
   },
@@ -2679,7 +2713,7 @@ const LANDMINE = {
       ctx.beginPath(); ctx.arc(mx, my - 8, 3, 0, Math.PI * 2); ctx.fillStyle = Math.sin(t * 14) > 0 ? "#ff2a2a" : "#550000"; ctx.fill();
       label("BOOM", mx, 15, { size: 13, font: STENCIL, fill: "#ffe600", stroke: "#000", sw: 3, spacing: 1.5 });
     } else {
-      const v = C.data.values[i], big = v >= 25;
+      const v = C.data.values[i], big = LM_LEVELS.length > 1 && v >= LM_LEVELS[LM_LEVELS.length - 1];
       rrPath(0, 0, c.w, c.h, 4); ctx.fillStyle = grad(0, 0, 0, c.h, big ? ["#8a7d35", "#5a4f18"] : ["#6b7436", "#3f4620"]); ctx.fill();
       ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 1;
       for (let s = 1; s < 4; s++) { ctx.beginPath(); ctx.moveTo(4, s * c.h / 4); ctx.lineTo(c.w - 4, s * c.h / 4); ctx.stroke(); }
@@ -2733,7 +2767,7 @@ const LANDMINE = {
       wait(0.6).then(() => { revealRest(); return wait(0.3); }).then(() => finishCard(0, "BOOM! YOU HIT THE MINE"));
       return;
     }
-    sfx("reveal", 0.8 + [5, 20, 50].indexOf(C.data.values[i]) * 0.15);
+    sfx("reveal", 0.8 + Math.max(0, LM_LEVELS.indexOf(C.data.values[i])) * 0.15);
     if (lmSafe() >= LM_SAFE) {
       const pot = lmPot() + LM_CLEAR_BONUS;
       C.state = "resolving";
@@ -3756,21 +3790,23 @@ $toMachine.addEventListener("click", () => {
 // $1 coins behind the pile; the pusher slab slides back and forth and shoves the
 // pile toward the front. Coins that fall off the middle of the front edge pay out;
 // coins that fall into the side gutters go to the house. Prizes hide in the pile.
+const PUC = { ...PUSHER_DEFAULTS, ...PUSHER_CFG, mix: { ...PUSHER_DEFAULTS.mix, ...(PUSHER_CFG.mix || {}) } };
 const PUSHER = {
-  price: 150,        // one-time unlock in the Arcade
-  coinCost: 1,       // per coin dropped
-  W: 360, D: 430,    // play field (world units)
-  gutter: 52,        // width of each side gutter at the front edge (lost coins)
-  prizeChance: 0.015,// chance a drop is a prize instead of a $1 coin
+  price: Math.round(cfgNum(PUC.price, 150)),            // one-time unlock in the Arcade
+  coinCost: Math.max(1, Math.round(cfgNum(PUC.coinCost, 1))), // per coin dropped (also what a coin pays)
+  W: 360, D: 430,                                        // play field (world units)
+  gutter: Math.min(150, cfgNum(PUC.gutter, 52)),         // width of each side gutter at the front edge (lost coins)
+  prizeChance: Math.min(100, cfgNum(PUC.prizeChance, 1.5)) / 100, // chance a drop is a prize instead of a coin
   maxCoins: 240,
 };
 const PZ = { // coin & prize kinds
-  coin: { r: 13, pay: 1, face: ["#ffffff", "#c9ced6", "#7c828c"], edge: "#5f646b", label: "$1" },
-  gold: { r: 16, pay: 10, face: ["#fffbe0", "#ffd34d", "#a8730f"], edge: "#7a4d06", label: "$10" },
-  gem:  { r: 12, pay: 25, face: ["#e6fbff", "#3ad1ff", "#0b5c8a"], edge: "#073a5a", label: "$25", gem: true },
+  coin: { r: 13, pay: PUSHER.coinCost, face: ["#ffffff", "#c9ced6", "#7c828c"], edge: "#5f646b", label: fmt(PUSHER.coinCost) },
+  gold: { r: 16, pay: Math.round(cfgNum(PUC.gold, 10)), face: ["#fffbe0", "#ffd34d", "#a8730f"], edge: "#7a4d06", label: fmt(cfgNum(PUC.gold, 10)) },
+  gem:  { r: 12, pay: Math.round(cfgNum(PUC.gem, 25)), face: ["#e6fbff", "#3ad1ff", "#0b5c8a"], edge: "#073a5a", label: fmt(cfgNum(PUC.gem, 25)), gem: true },
   box:  { r: 18, pay: 0, face: ["#ffd6d6", "#e0574f", "#7a1a14"], edge: "#5a120d", label: "BOX", box: true },
 };
-const PRIZE_TABLE = [["gold", 60], ["gem", 15], ["box", 25]];
+const PRIZE_TABLE = [["gold", cfgNum(PUC.mix.gold, 60)], ["gem", cfgNum(PUC.mix.gem, 15)], ["box", cfgNum(PUC.mix.box, 25)]];
+if (!PRIZE_TABLE.some(p => p[1] > 0)) PRIZE_TABLE[0][1] = 1;
 if (!save.arcade || typeof save.arcade !== "object") save.arcade = {};
 save.arcade = Object.assign({ pusher: false, field: null, clock: 0, spent: 0, won: 0, boxes: 0 }, save.arcade);
 
