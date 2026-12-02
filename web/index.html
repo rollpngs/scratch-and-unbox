@@ -710,6 +710,10 @@
   .cab-field b { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(#d9dee5, #8a94a0); animation: cab-push 2.4s ease-in-out infinite; }
   @keyframes cab-push { 50% { height: 34%; } }
   .cab-card.locked .cab-art { filter: grayscale(0.7) brightness(0.6); }
+  .cab-card.secret .cab-art { filter: none; }
+  .secret-art .tarp { display: grid; place-items: center; margin: 8px 14px 0; border-radius: 40% 40% 6px 6px / 30% 30% 6px 6px;
+    background: repeating-linear-gradient(100deg, #5a4a3a 0 10px, #4a3a2c 10px 20px); box-shadow: inset 0 -10px 18px rgba(0,0,0,0.5);
+    font: 900 40px "Arial Black", Arial, sans-serif; color: rgba(255,230,180,0.55); text-shadow: 0 2px 0 #000; }
   .cab-card.soon { opacity: 0.6; }
   .soon-art { display: grid; place-items: center; font: 900 48px "Arial Black", Arial, sans-serif; color: #b9a6e8; grid-template-rows: 1fr; }
   .arcade-btn { width: 100%; min-height: 34px; font-size: 13px; }
@@ -876,7 +880,7 @@
           <p><b>The trophy shelf,</b> above the album. Drag your favourite stickers onto it (or use <b>Put on shelf</b> on a sticker’s page) to show them off. Drag one back into the album or press its <b>×</b> to take it down.</p>
           <p><b>Shiny variants.</b> One drop in 1,000 is shiny: shimmering colours and sparkles. A shiny copy still counts toward the item’s level, and shiny stickers get a ✦ in the album.</p>
           <h3>Arcade</h3>
-          <p><b>The arcade,</b> on the <u>G</u>ames screen. Unlock machines with your cash. The <b>Coin Pusher</b> costs <span id="help-pusher-cost">$150 to unlock; each coin you drop costs $1</span>. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.</p>
+          <p id="help-arcade"></p>
           <h3>Opening Many</h3>
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
@@ -1947,7 +1951,9 @@ function renderHelp() {
     <p><b>Rule of Three (${priceText(R.price)}).</b> Nine prizes under the foil. Match three of the same prize to win it. Wins about ${Math.round(R3_WIN * 100)}% of the time, with a rare ${fmt(R.topPrize)} jackpot.</p>
     <p><b>Hold Them Close (${priceText(Hd.price)}).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from ${fmt(HANDS[HANDS.length - 1].pay)} for a high card up to ${fmt(HANDS[0].pay)} for a royal flush.</p>
     <p><b>Landmine (${priceText(Lm.price)}).</b> Twelve tiles: ${tileCounts} and ${LM_MINES} mine${LM_MINES === 1 ? "" : "s"}. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ${LM_SAFE} safe tiles for a <b>${fmt(LM_CLEAR_BONUS)} bonus</b> (${fmt(LM_TOP)} total).</p>`;
-  $("help-pusher-cost").textContent = `${fmt(PUSHER.price)} to unlock; each coin you drop costs ${fmt(PUSHER.coinCost)}`;
+  $("help-arcade").innerHTML = save.arcade.pusher
+    ? `<b>The arcade,</b> on the <u>G</u>ames screen. In the <b>Coin Pusher</b>, each coin you drop costs ${fmt(PUSHER.coinCost)}. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.`
+    : `<b>The arcade,</b> on the <u>G</u>ames screen. A mystery machine is waiting under a tarp. Unlock it with your cash (${fmt(PUSHER.price)}) to find out what it is.`;
   const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0) || 1;
   $("help-rarities").innerHTML = RARITIES.map((r, i) => itemsByRarity[i].length
     ? `<span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> <b>${esc(r.name)}</b> ${Math.round(r.weight / total * 1000) / 10}%`
@@ -4060,10 +4066,14 @@ function renderArcade() {
     <div class="arcade-sign">✦ ARCADE ✦</div>
     <p class="arcade-sub">Spend your winnings on games. More machines coming soon!</p>
     <div class="arcade-row">
-      <div class="cab-card${a.pusher ? "" : " locked"}">
-        <div class="cab-art" aria-hidden="true"><div class="cab-mq">COIN PUSHER</div><div class="cab-field">${"<i></i>".repeat(14)}<b></b></div></div>
-        <h3>Coin Pusher</h3>
-        <p>Drop ${fmt(PUSHER.coinCost)} coins and shove the pile over the edge. Gold coins (${fmt(PZ.gold.pay)}), gems (${fmt(PZ.gem.pay)}) and free boxes hide in the pile. Mind the side gutters!</p>
+      <div class="cab-card${a.pusher ? "" : " locked secret"}">
+        ${a.pusher
+          ? `<div class="cab-art" aria-hidden="true"><div class="cab-mq">COIN PUSHER</div><div class="cab-field">${"<i></i>".repeat(14)}<b></b></div></div>
+             <h3>Coin Pusher</h3>
+             <p>Drop ${fmt(PUSHER.coinCost)} coins and shove the pile over the edge. Gold coins (${fmt(PZ.gold.pay)}), gems (${fmt(PZ.gem.pay)}) and free boxes hide in the pile. Mind the side gutters!</p>`
+          : `<div class="cab-art secret-art" aria-hidden="true"><div class="cab-mq">? ? ?</div><div class="tarp">?</div></div>
+             <h3>??? Machine</h3>
+             <p>Something big is hiding under this tarp. Unlock it to find out what it is.</p>`}
         ${a.pusher
           ? `<p class="cab-stats">Won ${fmt(a.won)} · Spent ${fmt(a.spent)}${a.boxes ? ` · ${a.boxes} free box${a.boxes === 1 ? "" : "es"}` : ""}</p>
              <button type="button" class="arcade-btn play" data-play="pusher">PLAY ►</button>`
