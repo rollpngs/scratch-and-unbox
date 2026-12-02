@@ -730,6 +730,7 @@
         <div class="panel-body">
           <label class="check"><input type="checkbox" id="dbg-infinite"> Infinite cash (free boxes &amp; tickets)</label>
           <label class="check"><input type="checkbox" id="dbg-shiny"> Every drop is shiny</label>
+          <label class="check"><input type="checkbox" id="dbg-unlockall"> All boxes &amp; collections unlocked</label>
           <div class="row"><span>Boxes</span>
             <button type="button" data-dbg-boxes="1">+1</button>
             <button type="button" data-dbg-boxes="10">+10</button>
@@ -942,8 +943,8 @@ if (IS_DEV) {
 let DEV_ON = IS_DEV && !DEBUG.off;
 function persistDebug() {
   if (!IS_DEV) return;
-  const { infinite, speed, force, weights, off, shiny } = DEBUG;
-  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights, off, shiny })); } catch (e) {}
+  const { infinite, speed, force, weights, off, shiny, unlockAll } = DEBUG;
+  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights, off, shiny, unlockAll })); } catch (e) {}
 }
 
 // ---- item levels: duplicates level an item up instead of being sold.
@@ -1263,6 +1264,7 @@ function addCoins(n) { save.coins += n; persist(); popEl($coins); }
 
 // ---- box unlocks (set per box in the editor): find `count` different items from a collection first
 function boxLock(box) {
+  if (DEV_ON && DEBUG.unlockAll) return null; // debug: everything open
   const u = box && box.unlock;
   if (!u || !(+u.count > 0)) return null;
   const pool = ITEMS.filter(i => !u.collection || i.collection === u.collection);
@@ -1285,6 +1287,7 @@ if (!Array.isArray(save.unlockedBoxes)) { // first run: boxes already earned get
   persist();
 }
 function checkUnlocks() {
+  if (DEV_ON && DEBUG.unlockAll) return; // don't use up the real "unlocked!" moments while debugging
   for (const b of BOXES) {
     if (!b.unlock || boxLock(b) || save.unlockedBoxes.includes(b.id)) continue;
     save.unlockedBoxes.push(b.id);
@@ -3423,6 +3426,7 @@ function setupDebug() {
     persistDebug(); showSwitch();
     $("debug").hidden = !DEV_ON;
     renderDebugOdds();
+    if (mode === "collection" && !viewingItem) renderAlbum();
     tip(DEV_ON ? "<b>Debug on.</b> Your debug settings are back." : "<b>Debug off.</b> Playing like everyone else (normal odds, real prices).");
   });
 
@@ -3432,6 +3436,13 @@ function setupDebug() {
   const shy = $("dbg-shiny");
   shy.checked = !!DEBUG.shiny;
   shy.addEventListener("change", () => { DEBUG.shiny = shy.checked; persistDebug(); });
+  const ua = $("dbg-unlockall");
+  ua.checked = !!DEBUG.unlockAll;
+  ua.addEventListener("change", () => {
+    DEBUG.unlockAll = ua.checked; persistDebug();
+    if (mode === "collection" && !viewingItem) renderAlbum();
+    if (!ua.checked) checkUnlocks();
+  });
 
   document.querySelectorAll("[data-dbg-boxes]").forEach(b => b.addEventListener("click", () => {
     initAudio();
