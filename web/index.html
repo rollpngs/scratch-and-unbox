@@ -114,7 +114,8 @@
   button:where(:not(.mk)):disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); cursor: default; }
   .menubar button { min-width: 84px; }
   .menubar u { text-decoration: underline; }
-  .menubar .debug-toggle { margin-left: auto; min-width: 0; color: #7a0000; }
+  .menubar .sound-toggle { margin-left: auto; min-width: 0; }
+  .menubar .debug-toggle { min-width: 0; color: #7a0000; }
   .menubar .debug-toggle[hidden] { display: none; }
 
   .strip {
@@ -286,6 +287,14 @@
     flex: none; width: 32px; height: 32px; display: grid; place-items: center;
     background: #ffe600; border: 2px solid var(--dk); font: bold 20px var(--serif); clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 8px;
   }
+  .dialog.welcome { width: min(470px, 100%); }
+  .welcome-body { padding: 12px 14px 4px; font-size: 12px; }
+  .welcome-lead { margin: 0 0 8px; font-weight: bold; }
+  .welcome-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .welcome-steps li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: start; padding: 6px; background: var(--paper); border: 1px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+  .step-icon { width: 34px; height: 34px; display: grid; place-items: center; font-size: 20px; background: var(--face); border: 1px solid; border-color: var(--hi) var(--dk) var(--dk) var(--hi); }
+  .welcome-note { margin: 8px 0 0; color: #444; font-size: 11px; }
+  #welcome-go { min-width: 120px; }
   .dialog-buttons { display: flex; justify-content: center; gap: 8px; padding: 8px 12px 10px; }
   .dialog-buttons button { min-width: 80px; }
   .multibar {
@@ -700,6 +709,7 @@
     <button type="button" data-mode="box"><u>B</u>oxes <span id="box-count"></span></button>
     <button type="button" data-mode="collection"><u>C</u>ollection</button>
     <button type="button" data-mode="help"><u>H</u>elp</button>
+    <button type="button" class="sound-toggle" id="sound-toggle" title="Sound on/off (M)" aria-pressed="false">🔊 Sound</button>
     <button type="button" class="debug-toggle" id="debug-toggle" hidden title="Localhost only: switch debug mode on or off">Debug: ON</button>
   </nav>
   <div class="strip" id="strip">Scratch Card</div>
@@ -826,7 +836,7 @@
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
           <p>Your progress saves automatically in this browser. Clearing your browser data erases it.</p>
-          <p><button type="button" id="reset-open">Reset Progress…</button></p>
+          <p><button type="button" id="welcome-open">Show the welcome again</button> <button type="button" id="reset-open">Reset Progress…</button></p>
         </div>
         <div class="boxbar" id="boxbar" hidden aria-label="Choose a box type"></div>
         <div class="multibar" id="multibar" hidden>
@@ -834,6 +844,22 @@
           <button type="button" data-multi="10" id="multi-10">Open ×10</button>
         </div>
         <div class="tip" id="tip"></div>
+        <div class="modal" id="welcome-dialog" hidden>
+          <div class="dialog welcome raised" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+            <div class="titlebar"><span class="appicon" aria-hidden="true"></span><span class="title" id="welcome-title">Welcome to Scratch &amp; Unbox!</span></div>
+            <div class="welcome-body">
+              <p class="welcome-lead">Scratch tickets, open mystery boxes and fill your sticker album. Here's how:</p>
+              <ol class="welcome-steps">
+                <li><span class="step-icon" aria-hidden="true">🎟️</span><div><b>Scratch tickets for cash.</b> Print tickets from the machine on the <u>S</u>cratch screen and drag to scratch them. <b>Rule of Three is free</b>, so you can always play.</div></li>
+                <li><span class="step-icon" aria-hidden="true">📦</span><div><b>Buy mystery boxes.</b> Spend your cash in the <b>Wallet</b> on the left, then open them on the <u>B</u>oxes screen. Watch the glow: each colour change means a rarer prize.</div></li>
+                <li><span class="step-icon" aria-hidden="true">⭐</span><div><b>Collect stickers.</b> Every item goes in your <u>C</u>ollection album. Duplicates level items up, and every item boosts your <b>card bonus</b>: extra cash on paid tickets.</div></li>
+                <li><span class="step-icon" aria-hidden="true">🔒</span><div><b>Unlock more.</b> Some boxes are locked until you've found enough items. Keep an eye out for rare <span class="shiny-txt">✦ shiny</span> drops!</div></li>
+              </ol>
+              <p class="welcome-note">Your progress saves in this browser. 🔊 Sound can be turned off at the top right (or press M).</p>
+            </div>
+            <div class="dialog-buttons"><button type="button" id="welcome-go">Let's go! ►</button></div>
+          </div>
+        </div>
         <div class="modal" id="reset-dialog" hidden>
           <div class="dialog raised" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-text">
             <div class="titlebar"><span class="title" id="reset-title">Reset Progress</span></div>
@@ -1087,8 +1113,11 @@ const SOUNDS = {
   slide:   { f0: 500, f1: 900, dur: 0.15, vol: 0.15, noise: 0.7 },
   click:   { f0: 1800, f1: 1500, dur: 0.025, vol: 0.08, type: "square" },
 };
+const SOUND_KEY = "scratch-unbox-sound";
+let MUTED = false;
+try { MUTED = localStorage.getItem(SOUND_KEY) === "off"; } catch (e) {}
 function sfx(name, pitch = 1, delay = 0) {
-  if (!ac) return;
+  if (!ac || MUTED) return;
   const s = SOUNDS[name], t0 = ac.currentTime + delay, t1 = t0 + s.dur;
   const out = ac.createGain();
   out.gain.setValueAtTime(0.0001, t0);
@@ -1232,6 +1261,36 @@ const menuButtons = [...document.querySelectorAll(".menubar button[data-mode]")]
 const $multibar = $("multibar"), $multi5 = $("multi-5"), $multi10 = $("multi-10");
 
 // Reset Progress (Help page) with a confirm dialog
+// ---- sound on/off
+const $sound = $("sound-toggle");
+function showSound() {
+  $sound.textContent = MUTED ? "🔇 Muted" : "🔊 Sound";
+  $sound.setAttribute("aria-pressed", String(MUTED));
+  $sound.setAttribute("aria-label", MUTED ? "Sound is off. Turn sound on" : "Sound is on. Turn sound off");
+}
+function toggleSound() {
+  MUTED = !MUTED;
+  try { localStorage.setItem(SOUND_KEY, MUTED ? "off" : "on"); } catch (e) {}
+  showSound();
+  initAudio(); sfx("click");
+}
+$sound.addEventListener("click", () => { $sound.blur(); toggleSound(); });
+showSound();
+
+// ---- first-time welcome (also reopenable from Help)
+const $welcome = $("welcome-dialog");
+const modalOpen = () => !$resetDialog.hidden || !$welcome.hidden;
+function openWelcome() { $welcome.hidden = false; $("welcome-go").focus(); }
+function closeWelcome() {
+  $welcome.hidden = true;
+  if (!save.welcomed) { save.welcomed = true; persist(); }
+  initAudio(); sfx("collect");
+}
+$("welcome-go").addEventListener("click", closeWelcome);
+$welcome.addEventListener("click", e => { if (e.target === $welcome) closeWelcome(); });
+$welcome.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); closeWelcome(); } });
+$("welcome-open").addEventListener("click", () => { initAudio(); sfx("click"); openWelcome(); });
+
 const $resetDialog = $("reset-dialog");
 function closeReset() { $resetDialog.hidden = true; $("reset-open").focus(); }
 $("reset-open").addEventListener("click", () => { initAudio(); sfx("click"); $resetDialog.hidden = false; $("reset-cancel").focus(); });
@@ -3675,8 +3734,9 @@ canvas.addEventListener("pointercancel", endPointer);
 
 window.addEventListener("keydown", e => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (!$resetDialog.hidden) return; // the dialog has the keyboard while it's open
+  if (modalOpen()) return; // a dialog has the keyboard while it's open
   const k = e.key.toLowerCase();
+  if (k === "m" && !e.repeat) return toggleSound();
   if (mode === "collection" && !viewingItem && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
     e.preventDefault(); return flipTo(albumPage + (e.key === "ArrowLeft" ? -1 : 1) * perSpread());
   }
@@ -3738,17 +3798,18 @@ function frame(now) {
 
 // Number keys switch box type on the Boxes screen
 window.addEventListener("keydown", e => {
-  if (mode !== "box" || e.altKey || e.ctrlKey || e.metaKey || !$resetDialog.hidden || !canSwitchBox()) return;
+  if (mode !== "box" || e.altKey || e.ctrlKey || e.metaKey || modalOpen() || !canSwitchBox()) return;
   const t2 = ownedBoxTypes()[+e.key - 1];
   if (t2) { initAudio(); sfx("click"); selectBoxType(t2.box.id); }
 });
 // The 1–3 keys pick a ticket at the machine
 window.addEventListener("keydown", e => {
-  if (mode !== "scratch" || scratchView !== "machine" || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (mode !== "scratch" || scratchView !== "machine" || e.altKey || e.ctrlKey || e.metaKey || modalOpen()) return;
   const id = TICKET_ORDER[+e.key - 1];
   if (id) { initAudio(); sfx("click"); selectTicket(id); }
 });
 
+if (!save.welcomed) setTimeout(openWelcome, 400); // first visit (or first visit since the welcome was added)
 if (scratchView === "card") { showCardView(); dealCard(); } // a ticket was mid-scratch when the page closed
 else showMachine();
 requestAnimationFrame(frame);
