@@ -114,6 +114,8 @@
   button:where(:not(.mk)):disabled { color: var(--lo); text-shadow: 1px 1px var(--hi); cursor: default; }
   .menubar button { min-width: 84px; }
   .menubar u { text-decoration: underline; }
+  .menubar .debug-toggle { margin-left: auto; min-width: 0; color: #7a0000; }
+  .menubar .debug-toggle[hidden] { display: none; }
 
   .strip {
     background: var(--strip);
@@ -500,6 +502,7 @@
     <button type="button" data-mode="box"><u>B</u>oxes <span id="box-count"></span></button>
     <button type="button" data-mode="collection"><u>C</u>ollection</button>
     <button type="button" data-mode="help"><u>H</u>elp</button>
+    <button type="button" class="debug-toggle" id="debug-toggle" hidden title="Localhost only: switch debug mode on or off">Debug: ON</button>
   </nav>
   <div class="strip" id="strip">Scratch Card</div>
 
@@ -727,10 +730,12 @@ const DEBUG = { infinite: false, speed: 1, force: "", weights: null, pulls: {}, 
 if (IS_DEV) {
   try { Object.assign(DEBUG, JSON.parse(localStorage.getItem(DEBUG_KEY) || "{}"), { pulls: {}, sim: null }); } catch (e) {}
 }
+// Debug effects only apply on localhost, and only while the top-right switch is ON.
+let DEV_ON = IS_DEV && !DEBUG.off;
 function persistDebug() {
   if (!IS_DEV) return;
-  const { infinite, speed, force, weights } = DEBUG;
-  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights })); } catch (e) {}
+  const { infinite, speed, force, weights, off } = DEBUG;
+  try { localStorage.setItem(DEBUG_KEY, JSON.stringify({ infinite, speed, force, weights, off })); } catch (e) {}
 }
 
 // ---- item levels: duplicates level an item up instead of being sold.
@@ -1012,7 +1017,7 @@ const $coins = $("coins"), $bonus = $("bonus"), $owned = $("owned"), $shop = $("
 const $strip = $("strip"), $hint = $("st-hint"), $coll = $("st-coll"), $opened = $("st-opened"), $boxCount = $("box-count");
 const $findView = $("find-view"), $findCap = $("find-cap");
 const $pageCollection = $("page-collection"), $pageHelp = $("page-help");
-const menuButtons = [...document.querySelectorAll(".menubar button")];
+const menuButtons = [...document.querySelectorAll(".menubar button[data-mode]")];
 const $multibar = $("multibar"), $multi5 = $("multi-5"), $multi10 = $("multi-10");
 
 // Reset Progress (Help page) with a confirm dialog
@@ -1070,7 +1075,7 @@ const shopButtons = BOXES.map(box => {
 function buyBox(box, el, qty = 1) {
   initAudio();
   el.blur();
-  const free = IS_DEV && DEBUG.infinite;
+  const free = DEV_ON && DEBUG.infinite;
   if (!free && save.coins < box.price * qty) return;
   sfx("click");
   if (!free) save.coins -= box.price * qty;
@@ -1296,15 +1301,15 @@ function updateHud(dt) {
   const diff = save.coins - shownCoins;
   const step = Math.max(4, Math.abs(diff) * 6) * dt;
   shownCoins = Math.abs(diff) <= step ? save.coins : shownCoins + Math.sign(diff) * step;
-  $coins.textContent = IS_DEV && DEBUG.infinite ? "INF" : fmt(shownCoins);
+  $coins.textContent = DEV_ON && DEBUG.infinite ? "INF" : fmt(shownCoins);
   $bonus.textContent = `+${fmt(cardBonus())}`;
   $("tickets-n").textContent = save.tickets.length + (save.current ? 1 : 0);
   if (mode === "scratch" && scratchView === "machine") updateMachine();
   $owned.textContent = save.boxes.length;
   $boxCount.textContent = save.boxes.length ? `(${save.boxes.length})` : "";
   for (const s of shopButtons) {
-    s.el.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price;
-    s.x5.disabled = !(IS_DEV && DEBUG.infinite) && save.coins < s.box.price * 5;
+    s.el.disabled = !(DEV_ON && DEBUG.infinite) && save.coins < s.box.price;
+    s.x5.disabled = !(DEV_ON && DEBUG.infinite) && save.coins < s.box.price * 5;
   }
   renderBoxbar();
   // multi-open only opens the box type currently on screen
@@ -2324,7 +2329,7 @@ function weightsFor(box) {
   // Only rarities that actually have items (in this box's collections) can be rolled.
   const weights = RARITIES.map((r, i) => {
     if (!boxPool(box, i).length) return 0;
-    if (IS_DEV && DEBUG.weights && DEBUG.weights[r.id] != null) return Math.max(0, +DEBUG.weights[r.id] || 0);
+    if (DEV_ON && DEBUG.weights && DEBUG.weights[r.id] != null) return Math.max(0, +DEBUG.weights[r.id] || 0);
     const w = box && box.weights && box.weights[r.id] != null && box.weights[r.id] !== "" ? +box.weights[r.id] : r.weight;
     return Math.max(0, +w || 0);
   });
@@ -2335,7 +2340,7 @@ const rollRarity = box => weightedIndex(weightsFor(box));
 // Roll what one box gives: { rarity, item }, or null if the box has nothing in it.
 function rollDrop(box) {
   let rarity = rollRarity(box), forcedItem = null;
-  if (IS_DEV && DEBUG.force) {
+  if (DEV_ON && DEBUG.force) {
     const [kind, id] = DEBUG.force.split(":");
     if (kind === "r" && rarityIndex(id) >= 0 && itemsByRarity[rarityIndex(id)].length) rarity = rarityIndex(id);
     if (kind === "i") {
@@ -2821,7 +2826,20 @@ function armButton(btn, action) {
 
 function setupDebug() {
   if (!IS_DEV) return;
-  $("debug").hidden = false;
+  $("debug").hidden = !DEV_ON;
+  // top-right switch: turn every debug effect off and play the game as friends see it
+  const sw = $("debug-toggle");
+  const showSwitch = () => { sw.textContent = DEV_ON ? "Debug: ON" : "Debug: OFF"; sw.setAttribute("aria-pressed", String(DEV_ON)); };
+  sw.hidden = false;
+  showSwitch();
+  sw.addEventListener("click", () => {
+    initAudio(); sfx("click"); sw.blur();
+    DEBUG.off = DEV_ON; DEV_ON = !DEV_ON;
+    persistDebug(); showSwitch();
+    $("debug").hidden = !DEV_ON;
+    renderDebugOdds();
+    tip(DEV_ON ? "<b>Debug on.</b> Your debug settings are back." : "<b>Debug off.</b> Playing like everyone else (normal odds, real prices).");
+  });
 
   const inf = $("dbg-infinite");
   inf.checked = !!DEBUG.infinite;
@@ -2939,7 +2957,7 @@ $("qty").addEventListener("click", e => {
 });
 
 function updateMachine() {
-  const T = TICKETS[selType], total = T.price * selQty, free = IS_DEV && DEBUG.infinite;
+  const T = TICKETS[selType], total = T.price * selQty, free = DEV_ON && DEBUG.infinite;
   const can = free || save.coins >= total;
   $print.disabled = printing || !can;
   $credit.textContent = free ? "INF" : fmt(save.coins);
@@ -2969,7 +2987,7 @@ $tray.addEventListener("click", e => {
 });
 
 async function printTickets() {
-  const T = TICKETS[selType], n = selQty, total = T.price * n, free = IS_DEV && DEBUG.infinite;
+  const T = TICKETS[selType], n = selQty, total = T.price * n, free = DEV_ON && DEBUG.infinite;
   if (printing || (!free && save.coins < total)) return;
   printing = true;
   if (!free) save.coins -= total;
@@ -3084,7 +3102,7 @@ window.addEventListener("blur", () => { keys.space = false; pointerDown = false;
 // ============================================================ loop
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000) * (IS_DEV ? DEBUG.speed || 1 : 1);
+  const dt = Math.min(0.05, (now - last) / 1000) * (DEV_ON ? DEBUG.speed || 1 : 1);
   last = now;
   t += dt;
   C.soundCd -= dt;

@@ -42,9 +42,10 @@
       "lidSplit": 0.49,
       "width": 500,
       "weights": {
-        "legendary": 1,
-        "epic": 8,
-        "rare": 16
+        "common": 70.9,
+        "rare": 15.29,
+        "epic": 7.12,
+        "legendary": 6.69
       },
       "collections": [
         "fruits"
@@ -57,7 +58,12 @@
       "image": "art/new-box-holj.png",
       "lidSplit": 0.41,
       "width": 230,
-      "weights": {},
+      "weights": {
+        "common": 70,
+        "rare": 15,
+        "epic": 11.9,
+        "legendary": 3.1
+      },
       "collections": [
         "collection-9p9i"
       ]
