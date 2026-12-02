@@ -588,6 +588,11 @@
   .slot .num { position: absolute; top: 2px; left: 5px; font: bold 9px var(--chrome-font); color: rgba(90,70,40,0.6); }
   .slot .nm { font: bold 10px/1.15 var(--chrome-font); max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .slot.empty .nm { color: rgba(90,70,40,0.5); }
+  .slot.empty.secret-slot { border-color: #ff3df0; background: radial-gradient(circle, rgba(255,61,240,0.18), rgba(255,61,240,0.04)); }
+  .slot.empty.secret-slot .ghost b { color: #ff3df0; text-shadow: 0 0 8px rgba(255,61,240,0.7); animation: secret-pulse 1.4s ease-in-out infinite alternate; }
+  .slot.empty.secret-slot .nm { color: #c21fb4; font-weight: bold; }
+  @keyframes secret-pulse { to { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { .slot.empty.secret-slot .ghost b { animation: none; } }
   .slot .lv { font-size: 9px; color: #b07a00; letter-spacing: -1px; }
   .slot.got {
     all: unset; position: relative; aspect-ratio: 1 / 1.18; min-width: 0; padding: 14px 4px 4px; border-radius: 7px; text-align: center; cursor: pointer;
@@ -718,7 +723,61 @@
   .soon-art { display: grid; place-items: center; font: 900 48px "Arial Black", Arial, sans-serif; color: #b9a6e8; grid-template-rows: 1fr; }
   .arcade-btn { width: 100%; min-height: 34px; font-size: 13px; }
   .arcade-btn.play { background: linear-gradient(#8dffa3, #21c24c); color: #fff; text-shadow: 0 1px 0 #064d1c; font: 900 15px "Arial Black", Arial, sans-serif; letter-spacing: 2px; }
-  @media (prefers-reduced-motion: reduce) { .cab-field b { animation: none; } }
+  .cab-wheel { width: 84px; aspect-ratio: 1; margin: 8px auto 0; border-radius: 50%; border: 5px solid #6b3a1a; box-shadow: 0 0 0 2px #e9c35a;
+    background: radial-gradient(circle, #ffe9a0 0 8%, #c99a2e 9% 22%, #0a8a3a 23% 26%, transparent 27%), repeating-conic-gradient(#c8102e 0 10deg, #151515 10deg 20deg);
+    animation: cab-spin 5s linear infinite; }
+  @keyframes cab-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .cab-field b, .cab-wheel { animation: none; } }
+
+  /* ---------- roulette ---------- */
+  .rl-page { padding-top: 44px; }
+  .rl-top { position: relative; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; align-items: center; }
+  #rl-wheel { width: min(290px, 72vw); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 12px 30px rgba(0,0,0,0.7), 0 0 26px rgba(255,79,216,0.35); }
+  .rl-side { width: 260px; display: grid; gap: 8px; }
+  .rl-sign { font: 900 26px/1.1 "Arial Black", Arial, sans-serif; letter-spacing: 4px; color: #fff6c4; text-shadow: 0 0 6px #ff9a00, 0 0 18px #ff4fd8; }
+  .rl-readout { min-height: 72px; padding: 6px 8px; display: grid; place-items: center; gap: 2px; background: #05010c; border: 2px solid #e9c35a; border-radius: 8px;
+    font: 20px/1.1 VT323, "Lucida Console", monospace; color: #5dff7a; }
+  .rl-readout .big { font-size: 26px; color: #fff36b; }
+  .rl-readout .dim { color: #9ad8a8; font-size: 16px; }
+  .rl-ball { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; vertical-align: middle; border-radius: 50%; border: 2px solid #fff;
+    font: 900 13px "Arial Black", Arial, sans-serif; color: #fff; }
+  .rl-red, .rl-cell.rl-red { background: #c8102e; } .rl-black, .rl-cell.rl-black { background: #151515; } .rl-green, .rl-cell.rl-green { background: #0a8a3a; }
+  .rl-hist { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; min-height: 22px; }
+  .rl-hist span { width: 22px; height: 22px; border-radius: 50%; font: bold 10px/22px Verdana, sans-serif; color: #fff; text-align: center; }
+  .rl-hist span:first-child { box-shadow: 0 0 0 2px #fff36b; }
+  .rl-chips { display: flex; gap: 6px; justify-content: center; }
+  .rl-chips button { all: unset; box-sizing: border-box; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    font: 900 12px "Arial Black", Arial, sans-serif; color: #fff; text-shadow: 0 1px 0 #000; border: 4px dashed rgba(255,255,255,0.85);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.6); transition: transform 0.1s; }
+  .rl-chips button[aria-pressed="true"] { transform: translateY(-4px); outline: 3px solid #fff36b; outline-offset: 2px; }
+  .rl-chips button:focus-visible { outline: 2px dotted #fff; outline-offset: 2px; }
+  .rl-chips .rl-c0 { background: #6c757d; } .rl-chips .rl-c1 { background: #d6336c; } .rl-chips .rl-c2 { background: #2b8a3e; } .rl-chips .rl-c3 { background: #1c1c1c; } .rl-chips .rl-c4 { background: #7048e8; } .rl-chips .rl-c5 { background: #e8590c; }
+  .rl-actions { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; }
+  .rl-felt { position: relative; max-width: 660px; margin: 16px auto 0; padding: 10px; border-radius: 16px; border: 7px solid #5a2e12;
+    background: radial-gradient(ellipse at center, #22874a, #0d4a22); box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 10px 24px rgba(0,0,0,0.6); }
+  .rl-table { display: grid; grid-template-columns: 1.1fr repeat(12, 1fr) 1.3fr; grid-template-rows: repeat(3, 40px) 32px 32px; }
+  .rl-table.busy { pointer-events: none; }
+  .rl-zero { grid-column: 1; grid-row: 1 / 4; display: flex; flex-direction: column; }
+  .rl-zero .rl-cell { flex: 1; }
+  .rl-cell { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; min-width: 0; cursor: pointer;
+    border: 1px solid rgba(255,240,200,0.75); color: #fff; font: bold 13px Verdana, sans-serif; text-shadow: 0 1px 0 #000; }
+  .rl-cell.rl-red, .rl-cell.rl-black { margin: 3px; border-radius: 4px; border-color: rgba(255,255,255,0.3); }
+  .rl-cell.rl-green { border-radius: 10px 0 0 10px; }
+  .rl-cell:hover { box-shadow: inset 0 0 0 2px #ffd34d; }
+  .rl-cell:focus-visible { outline: 2px dotted #fff; outline-offset: -4px; }
+  .rl-cell.win { z-index: 1; box-shadow: inset 0 0 0 3px #fff36b, 0 0 14px #fff36b; animation: rl-win 0.5s ease-in-out infinite alternate; }
+  @keyframes rl-win { to { filter: brightness(1.5); } }
+  .rl-chip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box;
+    border-radius: 13px; border: 3px dashed #fff; background: #d6336c; font: bold 9px/20px Verdana, sans-serif; color: #fff; text-align: center; pointer-events: none;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.6); }
+  .rl-foot { position: relative; margin: 10px auto 0; color: #b9a6e8; font-size: 12px; max-width: 64ch; }
+  @media (max-width: 720px) {
+    .rl-table { grid-template-rows: repeat(3, 32px) 28px 28px; }
+    .rl-cell { font-size: 10px; }
+    .rl-cell.rl-red, .rl-cell.rl-black { margin: 1px; }
+    .rl-chip { min-width: 20px; height: 20px; font-size: 8px; line-height: 14px; border-width: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rl-cell.win { animation: none; } }
   .shop-row { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
   .shop-row .x5 { padding-inline: 8px; }
 
@@ -798,6 +857,12 @@
             <button type="button" data-dbg-speed="2">2×</button>
             <button type="button" data-dbg-speed="4">4×</button>
           </div>
+          <div class="sub">Fill collection</div>
+          <select id="dbg-fill-col" aria-label="Collection to fill"></select>
+          <div class="row">
+            <button type="button" id="dbg-give" title="Own every item (at least Lv 1)">Give all</button>
+            <button type="button" id="dbg-max" title="Own every item at max level (earns Secret Boxes)">Max all</button>
+          </div>
           <div class="sub">Force drops</div>
           <select id="dbg-force" aria-label="Force drops"></select>
           <div class="sub">Odds (testing only)</div>
@@ -862,6 +927,7 @@
         <button type="button" class="to-machine" id="to-machine" hidden>◄ Ticket Machine</button>
         <button type="button" class="to-machine" id="to-arcade" hidden>◄ Arcade</button>
         <div class="page arcade" id="page-games" hidden></div>
+        <div class="page arcade rl-page" id="page-roulette" hidden></div>
         <div class="page" id="page-collection" hidden></div>
         <div class="page" id="page-help" hidden>
           <h2>How to Play</h2>
@@ -874,7 +940,9 @@
           <h3>Rarities</h3>
           <p id="help-rarities"></p>
           <h3>Duplicates</h3>
-          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Every level adds the item's card bonus again, so a Lv 3 Rare adds three times as much as a Lv 1 Rare. Copies of max-level items sell for cash.</p>
+          <p><b>Duplicates,</b> extra copies of items you already own. Each copy counts toward the item's next level: Lv 2 at 3 copies, Lv 3 at 6, Lv 4 at 10 and Lv 5 (max) at 15. Each item counts once toward your card bonus, at its level: the rarity's bonus × the item's level. A copy on its own adds nothing until it levels the item up, so two copies of a Lv 1 Common still add just one Common's bonus, and a Lv 3 Rare adds three times as much as a Lv 1 Rare. Copies of max-level items sell for cash.</p>
+          <h3>Secret Items</h3>
+          <p><b>Secret stickers.</b> Some collections hide one extra sticker. Get every item in that collection to max level (Lv 5) and a <b>Secret Box</b> appears with your boxes. The secret slot only shows in the album once you've earned the box (so a full 20/20 collection becomes 20/21 until you open it). Secret items can't be found twice, so they always count as max level.</p>
           <h3>Sticker Album</h3>
           <p><b>The sticker album,</b> on the Collection screen. Every item is a numbered sticker slot; new finds get stuck in the next time you open the album. Flip pages with the arrows, the tabs or the arrow keys. Click a sticker to inspect it as a holographic card: move your mouse to tilt it, drag to spin it, scroll to zoom.</p>
           <p><b>The trophy shelf,</b> above the album. Drag your favourite stickers onto it (or use <b>Put on shelf</b> on a sticker’s page) to show them off. Drag one back into the album or press its <b>×</b> to take it down.</p>
@@ -940,13 +1008,14 @@ let RARITIES = [], ITEMS = [], BOXES = [], COLLECTIONS = [], itemsByRarity = [];
 let loadError = "";
 // Scratch-ticket and coin-pusher numbers. The editor writes them into game-data.json
 // ("tickets" and "pusher"); anything missing falls back to these defaults.
-let TICKET_CFG = {}, PUSHER_CFG = {};
+let TICKET_CFG = {}, PUSHER_CFG = {}, ROULETTE_CFG = {}, SECRET_BOX_CFG = {};
 const TICKET_DEFAULTS = {
   rule3: { price: 0, noWin: 30, prizes: [[1, 48], [2, 12], [5, 6], [10, 2.5], [25, 1.3], [500, 0.2]] },
   hold: { price: 10, pays: { royal: 2000, sflush: 1000, quads: 400, full: 150, flush: 100, straight: 75, trips: 40, twopair: 20, pair: 10, high: 5 } },
   landmine: { price: 25, mines: 2, tiles: [5, 5, 5, 5, 5, 5, 20, 20, 20, 50], clearBonus: 500 },
 };
 const PUSHER_DEFAULTS = { price: 150, coinCost: 1, prizeChance: 1.5, gutter: 52, gold: 10, gem: 25, mix: { gold: 60, gem: 15, box: 25 } };
+const ROULETTE_DEFAULTS = { price: 300, zeros: 1, maxBet: 500, chips: [1, 5, 25, 100] };
 const cfgNum = (v, d, min = 0) => (Number.isFinite(+v) && +v >= min ? +v : d);
 try {
   const res = await fetch("data/game-data.json", { cache: "no-store" });
@@ -958,22 +1027,48 @@ try {
   COLLECTIONS = data.collections || [];
   if (data.tickets && typeof data.tickets === "object") TICKET_CFG = data.tickets;
   if (data.pusher && typeof data.pusher === "object") PUSHER_CFG = data.pusher;
+  if (data.roulette && typeof data.roulette === "object") ROULETTE_CFG = data.roulette;
+  if (data.secretBox && typeof data.secretBox === "object") SECRET_BOX_CFG = data.secretBox;
 } catch (e) {
   loadError = "Couldn't load the game's content (data/game-data.json).";
 }
+// ---- secret items: one "Secret" rarity item per collection. They never drop from normal
+// boxes. Max out every other item in the collection and you get a Secret Box holding it.
+// Until then the collection doesn't show the extra slot (20/20, then 20/21, then 21/21).
+const SECRET_ID = "secret";
+const SECRET_DEFAULT = { id: SECRET_ID, name: "Secret", color: "#ff3df0", weight: 0, bonus: 5, dupeCoins: 0 };
+{
+  const s = RARITIES.find(r => r.id === SECRET_ID);
+  RARITIES = [...RARITIES.filter(r => r.id !== SECRET_ID), { ...SECRET_DEFAULT, ...(s || {}), weight: 0 }]; // always last (rarest)
+}
+const ALL_ITEMS = ITEMS;
+const validCollection = new Set(COLLECTIONS.map(c => c.id));
+const SECRET_ITEMS = {}; // collection id -> its secret item (the first one, if the editor has several)
+for (const it of ALL_ITEMS) if (it.rarity === SECRET_ID && validCollection.has(it.collection) && !SECRET_ITEMS[it.collection]) SECRET_ITEMS[it.collection] = it;
+ITEMS = ALL_ITEMS.filter(i => i.rarity !== SECRET_ID); // everything boxes can drop
+const itemById = id => ALL_ITEMS.find(i => i.id === id);
+const isSecret = it => !!it && it.rarity === SECRET_ID;
+const SECRET_BOXES = Object.keys(SECRET_ITEMS).map(cid => ({
+  id: "secret-box:" + cid, name: SECRET_BOX_CFG.name || "Secret Box", price: 0, secretOf: cid,
+  image: SECRET_BOX_CFG.image || null, lidSplit: cfgNum(SECRET_BOX_CFG.lidSplit, 0.35), width: cfgNum(SECRET_BOX_CFG.width, 230, 40),
+  colors: { body: "#2a0f3d", dark: "#16061f", ribbon: "#ffd34d" },
+}));
 itemsByRarity = RARITIES.map(r => ITEMS.filter(i => i.rarity === r.id));
 const rarityIndex = id => RARITIES.findIndex(r => r.id === id);
-const boxById = id => BOXES.find(b => b.id === id);
+const boxById = id => BOXES.find(b => b.id === id) || SECRET_BOXES.find(b => b.id === id);
 // Collections (sets of items) in display order, items sorted by rarity inside each.
-// Items without a valid collection go into "Other" at the end.
+// Items without a valid collection go into "Other" at the end. A secret item only shows
+// once its Secret Box has been given out.
+const secretShown = cid => !!SECRET_ITEMS[cid] && !!(save.secretGiven[cid] || unique.has(SECRET_ITEMS[cid].id));
 function collectionGroups() {
   const valid = new Set(COLLECTIONS.map(c => c.id));
   const byRarity = (a, b) => rarityIndex(a.rarity) - rarityIndex(b.rarity);
-  const groups = COLLECTIONS.map(c => ({ ...c, items: ITEMS.filter(i => i.collection === c.id).sort(byRarity) }));
+  const groups = COLLECTIONS.map(c => ({ ...c, items: [...ITEMS.filter(i => i.collection === c.id), ...(secretShown(c.id) ? [SECRET_ITEMS[c.id]] : [])].sort(byRarity) }));
   const loose = ITEMS.filter(i => !valid.has(i.collection)).sort(byRarity);
   if (loose.length) groups.push({ id: "", name: COLLECTIONS.length ? "Other" : "Items", description: "", items: loose });
   return groups.filter(g => g.items.length);
 }
+const albumTotal = () => ITEMS.length + Object.keys(SECRET_ITEMS).filter(secretShown).length;
 const collectionName = it => (COLLECTIONS.find(c => c.id === it.collection) || {}).name || "";
 
 const fmt = n => "$" + Math.round(n).toLocaleString("en-US"); // all money is dollars
@@ -990,7 +1085,8 @@ function img(path) {
   return im.complete && im.naturalWidth > 0 ? im : null;
 }
 BOXES.forEach(b => img(b.image));
-ITEMS.forEach(i => img(i.image));
+SECRET_BOXES.forEach(b => img(b.image));
+ALL_ITEMS.forEach(i => img(i.image));
 
 // ============================================================ save
 const SAVE_KEY = "scratch-unbox-v1";
@@ -1007,7 +1103,8 @@ if (Array.isArray(save.counts)) {
 }
 save.boxes = save.boxes.filter(id => boxById(id));
 save.found = save.found || {};
-const unique = new Set(save.unique.map(u => (ITEMS.find(i => i.id === u || i.name === u) || {}).id).filter(Boolean));
+const unique = new Set(save.unique.map(u => (ALL_ITEMS.find(i => i.id === u || i.name === u) || {}).id).filter(Boolean));
+if (!save.secretGiven || typeof save.secretGiven !== "object") save.secretGiven = {}; // collection id -> Secret Box handed out
 for (const id of unique) if (!save.found[id]) save.found[id] = 1;
 // shiny copies found per item, the trophy shelf, and stickers already stuck in the album
 const SHELF_SLOTS = 7;
@@ -1039,7 +1136,8 @@ function persistDebug() {
 const LEVEL_AT = [1, 3, 6, 10, 15];
 const MAX_LEVEL = LEVEL_AT.length;
 const levelFromCount = n => Math.max(1, LEVEL_AT.filter(at => n >= at).length);
-const itemLevel = id => levelFromCount(save.found[id] || 1);
+// (a secret item can't be found twice, so it always counts as max level)
+const itemLevel = id => isSecret(itemById(id)) ? MAX_LEVEL : levelFromCount(save.found[id] || 1);
 const nextLevelAt = lv => LEVEL_AT[lv]; // copies needed for the next level (undefined at max)
 
 // Card bonus, in percent: each owned item adds its rarity's bonus × the item's level.
@@ -1048,7 +1146,7 @@ const nextLevelAt = lv => LEVEL_AT[lv]; // copies needed for the next level (und
 function cardBonus() {
   let b = 0;
   for (const id of unique) {
-    const it = ITEMS.find(i => i.id === id);
+    const it = itemById(id);
     const r = it && RARITIES[rarityIndex(it.rarity)];
     if (r) b += (r.bonus || 0) * itemLevel(id);
   }
@@ -1406,7 +1504,29 @@ if (!Array.isArray(save.unlockedBoxes)) { // first run: boxes already earned get
   save.unlockedBoxes = BOXES.filter(b => b.unlock && !boxLock(b)).map(b => b.id);
   persist();
 }
+// Max out every normal item in a collection and its Secret Box is handed out (once).
+function secretReady(cid) {
+  const list = ITEMS.filter(i => i.collection === cid);
+  return list.length > 0 && list.every(i => unique.has(i.id) && itemLevel(i.id) >= MAX_LEVEL);
+}
+function checkSecrets() {
+  let gave = false;
+  for (const box of SECRET_BOXES) {
+    const cid = box.secretOf;
+    if (save.secretGiven[cid] || unique.has(SECRET_ITEMS[cid].id) || !secretReady(cid)) continue;
+    save.secretGiven[cid] = true;
+    save.boxes.push(box.id);
+    persist();
+    const name = (COLLECTIONS.find(c => c.id === cid) || {}).name || "collection";
+    tip(`<b>✦ Every ${esc(name)} item is max level!</b> A <b>${esc(box.name)}</b> has appeared with your boxes.`, 6000);
+    sfx("upgrade", 0.9); for (let n = 0; n < 6; n++) sfx("chime", NOTES[n], 0.1 + n * 0.09);
+    if (B.state === "empty") dropBox();
+    gave = true;
+  }
+  return gave;
+}
 function checkUnlocks() {
+  if (checkSecrets()) return void setTimeout(checkUnlocks, 6200); // let the Secret Box news show first
   if (DEV_ON && DEBUG.unlockAll) return; // don't use up the real "unlocked!" moments while debugging
   for (const b of BOXES) {
     if (!b.unlock || boxLock(b) || save.unlockedBoxes.includes(b.id)) continue;
@@ -1485,7 +1605,7 @@ let boxbarKey = "";
 function ownedBoxTypes() {
   const counts = new Map();
   for (const id of save.boxes) counts.set(id, (counts.get(id) || 0) + 1);
-  return BOXES.filter(b => counts.has(b.id)).map(b => ({ box: b, n: counts.get(b.id) }));
+  return [...BOXES, ...SECRET_BOXES].filter(b => counts.has(b.id)).map(b => ({ box: b, n: counts.get(b.id) }));
 }
 function canSwitchBox() { return B.state === "idle" || B.state === "revealed" || B.state === "multidone"; }
 function selectBoxType(id) {
@@ -1504,7 +1624,7 @@ function renderBoxbar() {
   $boxbar.innerHTML = `<div class="boxbar-head">Your boxes</div>` + types.map(({ box, n }, i) =>
     `<button type="button" data-boxtype="${esc(box.id)}" aria-pressed="${box.id === cur}" ${canSwitchBox() ? "" : "disabled"}
       title="Open your ${esc(box.name)}s${i < 9 ? ` (key ${i + 1})` : ""}">
-      <span class="bb-pic">${box.image ? `<img src="${esc(box.image)}" alt="">` : ""}</span>
+      <span class="bb-pic">${box.image ? `<img src="${esc(box.image)}" alt="">` : box.secretOf ? `<b style="color:#ff3df0;font-size:16px;text-shadow:0 0 6px #ff3df0">✦</b>` : ""}</span>
       <span class="bb-name">${esc(box.name)}</span><span class="bb-n">×${n}</span></button>`).join("");
 }
 $boxbar.addEventListener("click", e => {
@@ -1534,7 +1654,7 @@ function showFind(item, r, shiny = false) {
   $findCap.innerHTML = `<span class="chip" style="background:${esc(r.color)}"></span><span>${esc(item.name)}${shiny ? ` <span class="shiny-txt">✦ Shiny</span>` : ""}</span>`;
 }
 if (save.last) {
-  const it = ITEMS.find(i => i.id === save.last);
+  const it = itemById(save.last);
   if (it) showFind(it, RARITIES[rarityIndex(it.rarity)] || { color: "#ccc" });
 }
 
@@ -1575,6 +1695,7 @@ function slotHTML(it, n, still, secret = false) {
   const ri = rarityIndex(it.rarity), r = RARITIES[ri] || { color: "#ccc", name: "" };
   const num = `#${String(n).padStart(2, "0")}`;
   const owned = unique.has(it.id), seen = save.seen.includes(it.id);
+  if (isSecret(it) && !owned) return `<div class="slot empty secret-slot" title="Secret sticker! Open your Secret Box to get it."><span class="num">${num}</span><span class="ghost"><b>✦</b></span><span class="nm">Secret</span></div>`;
   if (secret && !owned) return `<div class="slot empty secret" title="Locked sticker"><span class="num">${num}</span><span class="ghost"><b>?</b></span><span class="nm">???</span></div>`;
   if (!owned || (still && !seen)) {
     return `<div class="slot empty" title="${esc(r.name)} sticker ${num}: not found yet">
@@ -1597,13 +1718,13 @@ function slotHTML(it, n, still, secret = false) {
 function pageHTML(p, side, still = false) {
   if (!p) return `<div class="leaf ${side} blank"><div class="blank-note">This page is left blank for future stickers.</div></div>`;
   if (p.kind === "title") {
-    const have = ITEMS.filter(i => unique.has(i.id)).length, pct = ITEMS.length ? Math.round(have / ITEMS.length * 100) : 0;
+    const total = albumTotal(), have = unique.size, pct = total ? Math.round(have / total * 100) : 0;
     const shinies = Object.values(save.shiny).filter(n => n > 0).length;
     return `<div class="leaf ${side} title-page">
       <div class="album-title">My Sticker<br>Album</div>
       <div class="album-sub">Scratch &amp; Unbox · Collector's Edition</div>
       <div class="meter sunken"><i style="width:${pct}%"></i></div>
-      <p class="album-count"><b>${have}</b> of ${ITEMS.length} stickers (${pct}%)${shinies ? ` · <span class="shiny-txt">✦ ${shinies} shiny</span>` : ""}</p>
+      <p class="album-count"><b>${have}</b> of ${total} stickers (${pct}%)${shinies ? ` · <span class="shiny-txt">✦ ${shinies} shiny</span>` : ""}</p>
       <ol class="contents">${collectionGroups().map((g, gi) => {
         const got = g.items.filter(i => unique.has(i.id)).length, sec = collectionSecret(g.id);
         return `<li><button type="button" class="link" data-jump="${esc(g.id)}"><span class="dot" style="background:${TAB_COLORS[gi % TAB_COLORS.length]}"></span>${sec ? "🔒 ???" : esc(g.name)}</button>
@@ -1624,7 +1745,7 @@ function pageHTML(p, side, still = false) {
 function shelfHTML() {
   return `<section class="shelf-zone" aria-label="Trophy shelf">
     <div class="shelf" data-shelf>${save.shelf.map((id, i) => {
-      const it = id && ITEMS.find(x => x.id === id);
+      const it = id && itemById(id);
       if (!it) return `<div class="shelf-slot empty" data-slot="${i}" title="Drag a sticker here"><span>+</span></div>`;
       const shiny = ownsShiny(it.id);
       return `<div class="shelf-slot" data-slot="${i}">
@@ -1773,7 +1894,7 @@ const pctText = p => p >= 0.1 ? Math.round(p * 1000) / 10 + "%" : p >= 0.001 ? (
 const FOIL = [0.12, 0.22, 0.38, 0.55];
 
 function showItemPage(id, shinyView = null) {
-  const it = ITEMS.find(i => i.id === id);
+  const it = itemById(id);
   if (!it || !unique.has(id)) return;
   if (viewingItem !== id) inspectShiny = ownsShiny(id);
   if (shinyView !== null) inspectShiny = shinyView && ownsShiny(id);
@@ -1835,8 +1956,8 @@ function showItemPage(id, shinyView = null) {
           <tr><th>Level</th><td>${itemLevel(id)} of ${MAX_LEVEL}${itemLevel(id) < MAX_LEVEL
             ? ` <span style="font-weight:normal">(${save.found[id] || 1}/${nextLevelAt(itemLevel(id))} copies to Lv ${itemLevel(id) + 1})</span>` : " (max)"}</td></tr>
           <tr><th>Card bonus</th><td>+${(r.bonus || 0) * itemLevel(id)}% on ticket wins <span style="font-weight:normal">(${r.bonus || 0}% × Lv ${itemLevel(id)})</span></td></tr>
-          <tr><th>Extra copies</th><td>${itemLevel(id) < MAX_LEVEL ? "Level this item up" : `Sell for ${fmt(r.dupeCoins || 0)}`}</td></tr>
-          <tr><th>Drop chance</th><td>${pctText(perItem)} per box</td></tr>
+          <tr><th>Extra copies</th><td>${isSecret(it) ? "None: it's one of a kind" : itemLevel(id) < MAX_LEVEL ? "Level this item up" : `Sell for ${fmt(r.dupeCoins || 0)}`}</td></tr>
+          <tr><th>Drop chance</th><td>${isSecret(it) ? "Only from its Secret Box" : `${pctText(perItem)} per box`}</td></tr>
         </tbody></table>
       </div>
     </div></div>`;
@@ -1951,9 +2072,11 @@ function renderHelp() {
     <p><b>Rule of Three (${priceText(R.price)}).</b> Nine prizes under the foil. Match three of the same prize to win it. Wins about ${Math.round(R3_WIN * 100)}% of the time, with a rare ${fmt(R.topPrize)} jackpot.</p>
     <p><b>Hold Them Close (${priceText(Hd.price)}).</b> Five playing cards from a shuffled deck. Your best poker hand pays out, from ${fmt(HANDS[HANDS.length - 1].pay)} for a high card up to ${fmt(HANDS[0].pay)} for a royal flush.</p>
     <p><b>Landmine (${priceText(Lm.price)}).</b> Twelve tiles: ${tileCounts} and ${LM_MINES} mine${LM_MINES === 1 ? "" : "s"}. Each safe tile adds its cash to your payout. Press <b>Cash Out</b> whenever you like, but hit a mine and you lose the lot. Clear all ${LM_SAFE} safe tiles for a <b>${fmt(LM_CLEAR_BONUS)} bonus</b> (${fmt(LM_TOP)} total).</p>`;
-  $("help-arcade").innerHTML = save.arcade.pusher
-    ? `<b>The arcade,</b> on the <u>G</u>ames screen. In the <b>Coin Pusher</b>, each coin you drop costs ${fmt(PUSHER.coinCost)}. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.`
-    : `<b>The arcade,</b> on the <u>G</u>ames screen. A mystery machine is waiting under a tarp. Unlock it with your cash (${fmt(PUSHER.price)}) to find out what it is.`;
+  const hidden = [save.arcade.pusher ? 0 : PUSHER.price, save.arcade.roulette ? 0 : RL.price].filter(Boolean);
+  $("help-arcade").innerHTML = `<b>The arcade,</b> on the <u>G</u>ames screen. Unlock machines with your cash, then press Play.`
+    + (save.arcade.pusher ? ` In the <b>Coin Pusher</b>, each coin you drop costs ${fmt(PUSHER.coinCost)}. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.` : "")
+    + (save.arcade.roulette ? ` At the <b>Roulette</b> wheel, pick a chip and click the table to bet (right-click takes a chip back), then press <b>Spin</b> or Space. A single number pays 35 to 1, a dozen or column 2 to 1, and red/black, odd/even or high/low 1 to 1. The green zero${RL.zeros === 2 ? "es (0 and 00) beat" : " beats"} every outside bet. Up to ${fmt(RL.maxBet)} per spin.` : "")
+    + (hidden.length ? ` ${hidden.length === 1 ? "A mystery machine is" : "Mystery machines are"} still waiting under a tarp (${hidden.map(fmt).join(" and ")} to unlock).` : "");
   const total = RARITIES.reduce((a, r, i) => a + (itemsByRarity[i].length ? r.weight : 0), 0) || 1;
   $("help-rarities").innerHTML = RARITIES.map((r, i) => itemsByRarity[i].length
     ? `<span class="chip" style="display:inline-block;background:${esc(r.color)}"></span> <b>${esc(r.name)}</b> ${Math.round(r.weight / total * 1000) / 10}%`
@@ -1988,7 +2111,9 @@ function hintText() {
   }
   if (mode === "games") return gamesView === "pusher"
     ? `Move to aim, click (or hold / Space) to drop a ${fmt(PUSHER.coinCost)} coin. Coins off the middle pay out; the sides go to the house.`
-    : "Unlock machines with your cash, then press Play.";
+    : gamesView === "roulette"
+      ? (R.state === "spin" ? "No more bets! The ball is rolling…" : "Pick a chip, click the table to bet (right-click takes one back), then SPIN or press Space.")
+      : "Unlock machines with your cash, then press Play.";
   if (mode === "collection") return viewingItem ? "Move over the card to tilt it, drag to spin, scroll to zoom." : "Flip pages with the arrows or tabs. Drag stickers onto the shelf.";
   return "Scratch & Unbox: Collector's Edition";
 }
@@ -2023,7 +2148,7 @@ function updateHud(dt) {
     b.disabled = busy && b.dataset.mode !== "box";
   }
   $hint.textContent = loadError || hintText();
-  $coll.textContent = `Collection ${unique.size}/${ITEMS.length}`;
+  $coll.textContent = `Collection ${unique.size}/${albumTotal()}`;
   $opened.textContent = `Opened ${Object.values(save.counts).reduce((a, b) => a + b, 0)}`;
 }
 
@@ -3024,6 +3149,8 @@ const B = {
 };
 const flash = { a: 0, color: "#ffffff" };
 const boxCenter = () => ({ x: W / 2, y: H / 2 - 30 * S });
+// Opening one box: how big the item is drawn (× its normal 160px) and where it floats.
+const REVEAL_ZOOM = 2, REVEAL_Y = -90;
 const boxBusy = () => B.state === "opening" || B.state === "resetting" || B.state === "multi";
 
 function boxPress() {
@@ -3055,6 +3182,7 @@ const rollRarity = box => weightedIndex(weightsFor(box));
 
 // Roll what one box gives: { rarity, item }, or null if the box has nothing in it.
 function rollDrop(box) {
+  if (box && box.secretOf) { const it = SECRET_ITEMS[box.secretOf]; return it ? { rarity: rarityIndex(SECRET_ID), item: it } : null; }
   let rarity = rollRarity(box), forcedItem = null;
   if (DEV_ON && DEBUG.force) {
     const [kind, id] = DEBUG.force.split(":");
@@ -3268,7 +3396,7 @@ function burst() {
   tw(B, { alpha: 0 }, 0.25, E.outQuad, 0.08);
   tw(B, { glow: 0, rays: 1 }, 0.3);
 
-  B.itemX = 0; B.itemY = -40; B.itemScale = 0;
+  B.itemX = 0; B.itemY = REVEAL_Y; B.itemScale = 0;
   tw(B, { itemScale: 1 }, 0.9, E.outElastic);
   B.labelA = 0; B.labelScale = 1.8; B.nameA = 0;
   tw(B, { labelA: 1 }, 0.15, E.outQuad, 0.15);
@@ -3321,7 +3449,7 @@ function hideReveal() {
   B.shiny = false;
   stopTweens(B, ["itemScale", "itemX", "itemY", "rays", "labelA", "labelScale", "nameA"]);
   B.itemScale = 0; B.rays = 0; B.labelA = 0; B.nameA = 0;
-  B.itemX = 0; B.itemY = -40; B.sub = null;
+  B.itemX = 0; B.itemY = REVEAL_Y; B.sub = null;
 }
 
 async function collect() {
@@ -3329,7 +3457,7 @@ async function collect() {
   const bc = boxCenter();
   // fly toward the top-left (towards the Latest Find panel)
   tw(B, { itemX: (-bc.x - 40) / S, itemY: (-bc.y + 40) / S }, 0.35, E.inQuad);
-  tw(B, { itemScale: 0.15 }, 0.35, E.inQuad);
+  tw(B, { itemScale: 0.15 / REVEAL_ZOOM }, 0.35, E.inQuad);
   tw(B, { rays: 0 }, 0.2);
   tw(B, { labelA: 0, nameA: 0 }, 0.15);
   await wait(0.35);
@@ -3391,16 +3519,22 @@ function drawBoxSprite(bx, by) {
   // Fallback drawing when a box has no image
   ctx.save();
   ctx.translate(bx, by); ctx.rotate(B.rot); ctx.scale(B.sx, B.sy);
-  ctx.fillStyle = BOX_BODY; ctx.fillRect(-80, -120, 160, 120);
-  ctx.fillStyle = BOX_DARK; ctx.fillRect(-80, -22, 160, 22);
-  ctx.fillStyle = RIBBON; ctx.fillRect(-12, -120, 24, 120);
+  const bc = (box && box.colors) || { body: BOX_BODY, dark: BOX_DARK, ribbon: RIBBON };
+  ctx.fillStyle = bc.body; ctx.fillRect(-80, -120, 160, 120);
+  ctx.fillStyle = bc.dark; ctx.fillRect(-80, -22, 160, 22);
+  ctx.fillStyle = bc.ribbon; ctx.fillRect(-12, -120, 24, 120);
+  if (box && box.secretOf) { // a glowing question mark on each side of the ribbon
+    ctx.font = `40px ${DISPLAY}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "#ff3df0"; ctx.shadowBlur = 12 + Math.sin(t * 4) * 6; ctx.fillStyle = "#ff9df5";
+    ctx.fillText("?", -46, -66); ctx.fillText("?", 46, -66); ctx.shadowBlur = 0;
+  }
   ctx.restore();
   const ly = -137 * B.sy;
   ctx.save();
   ctx.translate(bx - Math.sin(B.rot) * ly + B.lidX, by + Math.cos(B.rot) * ly + B.lidY);
   ctx.rotate(B.rot + B.lidRot); ctx.scale(B.sx, B.sy);
-  ctx.fillStyle = shade(BOX_DARK, 0.15); ctx.fillRect(-92, -17, 184, 34);
-  ctx.fillStyle = RIBBON; ctx.fillRect(-12, -17, 24, 34);
+  ctx.fillStyle = shade(bc.dark, 0.15); ctx.fillRect(-92, -17, 184, 34);
+  ctx.fillStyle = bc.ribbon; ctx.fillRect(-12, -17, 24, 34);
   ctx.beginPath(); ctx.arc(-16, -26, 13, 0, Math.PI * 2); ctx.arc(16, -26, 13, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
@@ -3487,7 +3621,7 @@ function drawBox() {
     ctx.save();
     ctx.translate(B.itemX, B.itemY + Math.sin(t * 2.5) * 6);
     ctx.rotate(Math.sin(t * 1.3) * 0.08);
-    ctx.scale(B.itemScale, B.itemScale);
+    ctx.scale(B.itemScale * REVEAL_ZOOM, B.itemScale * REVEAL_ZOOM);
     drawItem(B.item, B.shiny);
     ctx.restore();
   }
@@ -3653,12 +3787,39 @@ function setupDebug() {
     renderDebugStats();
   }));
 
+  // Fill a collection (or all of them): own every normal item, optionally at max level.
+  // Secret items aren't given here; maxing out a collection earns its Secret Box the normal way.
+  const fillSel = $("dbg-fill-col");
+  fillSel.innerHTML = `<option value="*">All collections</option>` + collectionGroups().map(g =>
+    `<option value="${esc(g.id)}">${esc(g.name)}${SECRET_ITEMS[g.id] ? " ✦" : ""}</option>`).join("");
+  function fillCollection(max) {
+    initAudio();
+    const cid = fillSel.value, valid = new Set(COLLECTIONS.map(c => c.id));
+    const list = ITEMS.filter(i => cid === "*" || (valid.has(i.collection) ? i.collection : "") === cid);
+    const top = LEVEL_AT[MAX_LEVEL - 1];
+    let changed = 0;
+    for (const it of list) {
+      const want = max ? top : 1, have = save.found[it.id] || 0;
+      if (have >= want && unique.has(it.id)) continue;
+      save.found[it.id] = Math.max(have, want); unique.add(it.id); changed++;
+    }
+    persist();
+    sfx("upgrade", 1.2);
+    tip(changed ? `<b>${changed} item${changed === 1 ? "" : "s"} ${max ? "maxed out" : "added"}.</b>` : "Nothing to change: already done.");
+    if (mode === "collection") renderCollection();
+    setTimeout(checkUnlocks, 600); // hands out any Secret Box that's now earned
+  }
+  $("dbg-give").addEventListener("click", () => fillCollection(false));
+  $("dbg-max").addEventListener("click", () => fillCollection(true));
+
   $("dbg-clear-items").addEventListener("click", e => armButton(e.currentTarget, () => {
+    save.secretGiven = {}; save.boxes = save.boxes.filter(id => !String(id).startsWith("secret-box:")); // so Secret Boxes can be earned again
+    if (B.state === "idle" && B.box && B.box.secretOf) { if (save.boxes.length) dropBox(); else { B.state = "empty"; B.alpha = 0; } }
     unique.clear(); save.found = {}; save.counts = {}; save.last = null; save.shiny = {}; save.seen = []; save.shelf = save.shelf.map(() => null); persist();
     $findView.innerHTML = `<span class="none">Nothing yet</span>`;
     $findCap.textContent = "Open a box to discover items.";
     if (mode === "collection") renderCollection();
-    tip("Collection cleared. Cash, tickets and boxes were kept.");
+    tip("Collection cleared (and Secret Boxes reset). Cash, tickets and other boxes were kept.");
   }));
   $("dbg-reset").addEventListener("click", e => armButton(e.currentTarget, () => {
     try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
@@ -4060,62 +4221,340 @@ function drawPusher() {
 
 // ---- the Arcade lobby (HTML)
 const $pageGames = $("page-games"), $toArcade = $("to-arcade");
+// Each machine is a cabinet card: a secret "??? Machine" under a tarp until you unlock it.
+function cabinetCard(o) {
+  const free = DEV_ON && DEBUG.infinite, can = free || save.coins >= o.price;
+  return `<div class="cab-card${o.open ? "" : " locked secret"}">
+    ${o.open
+      ? `<div class="cab-art" aria-hidden="true"><div class="cab-mq">${o.marquee}</div>${o.art}</div><h3>${o.name}</h3><p>${o.desc}</p>
+         <p class="cab-stats">${o.stats}</p>
+         <button type="button" class="arcade-btn play" data-play="${o.id}">PLAY ►</button>`
+      : `<div class="cab-art secret-art" aria-hidden="true"><div class="cab-mq">? ? ?</div><div class="tarp">?</div></div>
+         <h3>??? Machine</h3><p>${o.teaser}</p>
+         <button type="button" class="arcade-btn" data-unlock="${o.id}" ${can ? "" : "disabled"}>${can ? `🔓 Unlock for ${fmt(o.price)}` : `🔒 Needs ${fmt(o.price)} (you have ${fmt(save.coins)})`}</button>`}
+  </div>`;
+}
 function renderArcade() {
-  const a = save.arcade, free = DEV_ON && DEBUG.infinite, can = free || save.coins >= PUSHER.price;
+  const a = save.arcade;
   $pageGames.innerHTML = `
     <div class="arcade-sign">✦ ARCADE ✦</div>
     <p class="arcade-sub">Spend your winnings on games. More machines coming soon!</p>
     <div class="arcade-row">
-      <div class="cab-card${a.pusher ? "" : " locked secret"}">
-        ${a.pusher
-          ? `<div class="cab-art" aria-hidden="true"><div class="cab-mq">COIN PUSHER</div><div class="cab-field">${"<i></i>".repeat(14)}<b></b></div></div>
-             <h3>Coin Pusher</h3>
-             <p>Drop ${fmt(PUSHER.coinCost)} coins and shove the pile over the edge. Gold coins (${fmt(PZ.gold.pay)}), gems (${fmt(PZ.gem.pay)}) and free boxes hide in the pile. Mind the side gutters!</p>`
-          : `<div class="cab-art secret-art" aria-hidden="true"><div class="cab-mq">? ? ?</div><div class="tarp">?</div></div>
-             <h3>??? Machine</h3>
-             <p>Something big is hiding under this tarp. Unlock it to find out what it is.</p>`}
-        ${a.pusher
-          ? `<p class="cab-stats">Won ${fmt(a.won)} · Spent ${fmt(a.spent)}${a.boxes ? ` · ${a.boxes} free box${a.boxes === 1 ? "" : "es"}` : ""}</p>
-             <button type="button" class="arcade-btn play" data-play="pusher">PLAY ►</button>`
-          : `<button type="button" class="arcade-btn" data-unlock="pusher" ${can ? "" : "disabled"}>${can ? `🔓 Unlock for ${fmt(PUSHER.price)}` : `🔒 Needs ${fmt(PUSHER.price)} (you have ${fmt(save.coins)})`}</button>`}
-      </div>
+      ${cabinetCard({ id: "pusher", open: a.pusher, price: PUSHER.price, marquee: "COIN PUSHER", name: "Coin Pusher",
+        art: `<div class="cab-field">${"<i></i>".repeat(14)}<b></b></div>`,
+        desc: `Drop ${fmt(PUSHER.coinCost)} coins and shove the pile over the edge. Gold coins (${fmt(PZ.gold.pay)}), gems (${fmt(PZ.gem.pay)}) and free boxes hide in the pile. Mind the side gutters!`,
+        stats: `Won ${fmt(a.won)} · Spent ${fmt(a.spent)}${a.boxes ? ` · ${a.boxes} free box${a.boxes === 1 ? "" : "es"}` : ""}`,
+        teaser: "Something big is hiding under this tarp. Unlock it to find out what it is." })}
+      ${cabinetCard({ id: "roulette", open: a.roulette, price: RL.price, marquee: "ROULETTE", name: "Roulette",
+        art: `<div class="cab-wheel"></div>`,
+        desc: `Bet on where the ball lands. A single number pays 35 to 1, red or black pays 1 to 1. Up to ${fmt(RL.maxBet)} a spin.`,
+        stats: `Won ${fmt(a.rlWon)} · Bet ${fmt(a.rlSpent)}`,
+        teaser: "Something round is hiding under this tarp. You can hear it clicking." })}
       <div class="cab-card soon"><div class="cab-art soon-art" aria-hidden="true">?</div><h3>Coming soon</h3><p>Another machine is being wheeled in.</p></div>
     </div>`;
 }
+const MACHINE_NAMES = { pusher: "Coin Pusher", roulette: "Roulette" };
 $pageGames.addEventListener("click", e => {
   const un = e.target.closest("[data-unlock]");
   if (un) {
+    const id = un.dataset.unlock, price = id === "roulette" ? RL.price : PUSHER.price;
     const free = DEV_ON && DEBUG.infinite;
-    if (!free && save.coins < PUSHER.price) return;
-    if (!free) save.coins -= PUSHER.price;
-    save.arcade.pusher = true;
-    seedPusher();
+    if (!free && save.coins < price) return;
+    if (!free) save.coins -= price;
+    save.arcade[id] = true;
+    if (id === "pusher") seedPusher();
+    persist();
     popEl($coins);
     sfx("upgrade", 1.2); for (let n = 0; n < 4; n++) sfx("chime", NOTES[n], n * 0.08);
-    tip("<b>🔓 Coin Pusher unlocked!</b> The machine comes pre-loaded with a pile of coins.", 3500);
+    tip(id === "pusher"
+      ? "<b>🔓 Coin Pusher unlocked!</b> The machine comes pre-loaded with a pile of coins."
+      : "<b>🔓 Roulette unlocked!</b> Place your bets and spin the wheel.", 3500);
     return renderArcade();
   }
-  if (e.target.closest("[data-play]")) { initAudio(); sfx("click"); openPusher(); }
+  const pl = e.target.closest("[data-play]");
+  if (pl) { initAudio(); sfx("click"); openGame(pl.dataset.play); }
 });
-function openPusher() {
-  if (!P.coins.length) loadPusher();
-  gamesView = "pusher";
+function openGame(id) {
+  if (id === "pusher" && !P.coins.length) loadPusher();
+  if (id === "roulette") renderRoulette();
+  gamesView = id;
   syncGamesView();
 }
-function closePusher() {
-  savePusher();
+function closeGame() {
+  if (gamesView === "pusher") savePusher();
   P.holding = false;
   gamesView = "lobby";
   renderArcade();
   syncGamesView();
 }
-$toArcade.addEventListener("click", () => { initAudio(); sfx("click"); $toArcade.blur(); closePusher(); });
+$toArcade.addEventListener("click", () => { initAudio(); sfx("click"); $toArcade.blur(); closeGame(); });
 function syncGamesView() {
   $pageGames.hidden = !(mode === "games" && gamesView === "lobby");
-  $toArcade.hidden = !(mode === "games" && gamesView === "pusher");
-  if (mode === "games") $strip.textContent = gamesView === "pusher" ? "Arcade: Coin Pusher" : "Arcade";
+  $pageRoulette.hidden = !(mode === "games" && gamesView === "roulette");
+  $toArcade.hidden = !(mode === "games" && gamesView !== "lobby");
+  if (mode === "games") $strip.textContent = gamesView === "lobby" ? "Arcade" : "Arcade: " + MACHINE_NAMES[gamesView];
   if (mode !== "games" && P.coins.length) savePusher();
 }
+
+// ============================================================ arcade: roulette
+// A single-zero (or, set in the editor, double-zero) wheel. Chips go on an HTML felt
+// table; the wheel and ball are drawn on their own small canvas. The result is picked
+// fairly the moment you press SPIN, then the ball is animated to land on it.
+const RLC = { ...ROULETTE_DEFAULTS, ...ROULETTE_CFG };
+const RL = {
+  price: Math.round(cfgNum(RLC.price, 300)),                 // one-time unlock in the Arcade
+  zeros: +RLC.zeros === 2 ? 2 : 1,                           // 1 = 0 only, 2 = 0 and 00
+  maxBet: Math.max(1, Math.round(cfgNum(RLC.maxBet, 500, 1))), // most you can have on the table per spin
+  chips: [...new Set((Array.isArray(RLC.chips) ? RLC.chips : []).map(v => Math.round(+v)).filter(v => v >= 1))].sort((a, b) => a - b).slice(0, 6),
+};
+if (!RL.chips.length) RL.chips = [...ROULETTE_DEFAULTS.chips];
+const RL_00 = 37; // "00" is stored as 37
+const RL_WHEEL = RL.zeros === 2
+  ? [0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1, RL_00, 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2]
+  : [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const RL_REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const rlName = n => n === RL_00 ? "00" : String(n);
+const rlColor = n => n === 0 || n === RL_00 ? "green" : RL_REDS.has(n) ? "red" : "black";
+const rlIn = (n, a, b) => n >= a && n <= b; // 0 and 00 are never inside 1–36
+const RL_OUT = { // outside bets: [label, pays x to 1, wins?]
+  c3: ["2 to 1", 2, n => rlIn(n, 1, 36) && n % 3 === 0], c2: ["2 to 1", 2, n => rlIn(n, 1, 36) && n % 3 === 2], c1: ["2 to 1", 2, n => rlIn(n, 1, 36) && n % 3 === 1],
+  d1: ["1st 12", 2, n => rlIn(n, 1, 12)], d2: ["2nd 12", 2, n => rlIn(n, 13, 24)], d3: ["3rd 12", 2, n => rlIn(n, 25, 36)],
+  low: ["1–18", 1, n => rlIn(n, 1, 18)], even: ["EVEN", 1, n => rlIn(n, 1, 36) && n % 2 === 0],
+  red: ["RED", 1, n => rlColor(n) === "red"], black: ["BLACK", 1, n => rlColor(n) === "black"],
+  odd: ["ODD", 1, n => rlIn(n, 1, 36) && n % 2 === 1], high: ["19–36", 1, n => rlIn(n, 19, 36)],
+};
+const rlPays = (key, n) => key[0] === "n" ? (+key.slice(1) === n ? 35 : -1) : (RL_OUT[key] && RL_OUT[key][2](n) ? RL_OUT[key][1] : -1);
+const rlTotal = b => Object.values(b).reduce((a, v) => a + v, 0);
+const rlShort = v => v >= 1000 ? Math.round(v / 100) / 10 + "k" : String(v);
+
+save.arcade = Object.assign({ roulette: false, rlSpent: 0, rlWon: 0, rlHist: [] }, save.arcade);
+if (!Array.isArray(save.arcade.rlHist)) save.arcade.rlHist = [];
+
+const RL_SPIN = 5.5; // seconds from SPIN to the ball settling
+const R = {
+  bets: {}, lastBets: null, chip: RL.chips[Math.min(1, RL.chips.length - 1)],
+  state: "bet", t: 0, w: 0, wv: 0.35, rel: 0, rel0: 0, D: 0, ballR: 1, ball0: 1, tickN: 0,
+  result: null, showWin: false, msg: "", msgBig: "",
+};
+const $pageRoulette = $("page-roulette");
+let rlCv = null;
+
+function renderRoulette() {
+  $pageRoulette.innerHTML = `
+    <div class="rl-top">
+      <canvas id="rl-wheel" aria-label="Roulette wheel"></canvas>
+      <div class="rl-side">
+        <div class="rl-sign">ROULETTE</div>
+        <div class="rl-readout" id="rl-readout" aria-live="polite"></div>
+        <div class="rl-hist" id="rl-hist" title="Last numbers (newest first)"></div>
+        <div class="rl-chips" id="rl-chips" role="group" aria-label="Chip value"></div>
+        <div class="rl-actions">
+          <button type="button" class="arcade-btn" data-rl="clear">Clear</button>
+          <button type="button" class="arcade-btn" data-rl="rebet">Rebet</button>
+          <button type="button" class="arcade-btn play" data-rl="spin">SPIN</button>
+        </div>
+      </div>
+    </div>
+    <div class="rl-felt"><div class="rl-table" id="rl-table"></div></div>
+    <p class="rl-foot">Click a spot to put a chip on it, right-click to take one back. Numbers pay 35 to 1, dozens and columns 2 to 1, everything else 1 to 1. Table limit ${fmt(RL.maxBet)} per spin.</p>`;
+  rlCv = $("rl-wheel");
+  refreshRoulette();
+}
+function rlCell(key, label, cls = "", style = "", aria = label) {
+  const amt = R.bets[key] || 0, win = R.showWin && R.result != null && rlPays(key, R.result) >= 0;
+  return `<button type="button" class="rl-cell mk ${cls}${win ? " win" : ""}" data-bet="${key}" style="${style}" aria-label="Bet on ${aria}${amt ? ` (${fmt(amt)} on it)` : ""}">${label}${amt ? `<span class="rl-chip">${rlShort(amt)}</span>` : ""}</button>`;
+}
+function refreshRoulette() {
+  if (!rlCv) return;
+  const spinning = R.state === "spin", total = rlTotal(R.bets), free = DEV_ON && DEBUG.infinite;
+  // table: zero column | 12 columns of numbers (3 rows) | "2 to 1" column bets, then dozens, then even-money bets
+  let html = `<div class="rl-zero">${rlCell("n0", "0", "rl-green")}${RL.zeros === 2 ? rlCell("n" + RL_00, "00", "rl-green") : ""}</div>`;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 12; c++) {
+    const n = c * 3 + 3 - r;
+    html += rlCell("n" + n, n, "rl-" + rlColor(n), `grid-row:${r + 1};grid-column:${c + 2}`);
+  }
+  ["c3", "c2", "c1"].forEach((k, r) => { html += rlCell(k, RL_OUT[k][0], "", `grid-row:${r + 1};grid-column:14;font-size:11px`); });
+  ["d1", "d2", "d3"].forEach((k, i) => { html += rlCell(k, RL_OUT[k][0], "", `grid-row:4;grid-column:${2 + i * 4}/span 4`); });
+  ["low", "even", "red", "black", "odd", "high"].forEach((k, i) => {
+    const sw = k === "red" || k === "black" ? `<span class="rl-ball rl-${k}" style="width:16px;height:16px;margin:0" aria-hidden="true"></span>` : RL_OUT[k][0];
+    html += rlCell(k, sw, "", `grid-row:5;grid-column:${2 + i * 2}/span 2`, RL_OUT[k][0]);
+  });
+  const $t = $("rl-table");
+  $t.innerHTML = html;
+  $t.classList.toggle("busy", spinning);
+
+  $("rl-chips").innerHTML = RL.chips.map((v, i) =>
+    `<button type="button" class="rl-c${i}" data-chip="${v}" aria-pressed="${v === R.chip}" title="${fmt(v)} chip">${rlShort(v)}</button>`).join("");
+  $("rl-hist").innerHTML = save.arcade.rlHist.slice(0, 12).map(n => `<span class="rl-${rlColor(n)}">${rlName(n)}</span>`).join("");
+  const res = R.result != null && !spinning
+    ? `<div><span class="rl-ball rl-${rlColor(R.result)}">${rlName(R.result)}</span><span class="big">${esc(R.msgBig)}</span></div>` : "";
+  $("rl-readout").innerHTML = spinning
+    ? `<div class="big">NO MORE BETS</div><div class="dim">${fmt(total)} riding on this spin</div>`
+    : `${res}<div>${total ? `BET ${fmt(total)}` : esc(R.msg || "PLACE YOUR BETS")}</div><div class="dim">CASH ${free ? "INF" : fmt(save.coins)}</div>`;
+  $pageRoulette.querySelector('[data-rl="clear"]').disabled = spinning || !total;
+  $pageRoulette.querySelector('[data-rl="rebet"]').disabled = spinning || !R.lastBets || total > 0;
+  $pageRoulette.querySelector('[data-rl="spin"]').disabled = spinning;
+}
+
+function rlPlace(key, amt) {
+  if (R.state !== "bet") return false;
+  const free = DEV_ON && DEBUG.infinite, total = rlTotal(R.bets);
+  if (total + amt > RL.maxBet) { tip(`The table limit is ${fmt(RL.maxBet)} per spin.`); sfx("lose", 1.4); return false; }
+  if (!free && total + amt > save.coins) { tip("Not enough cash for that chip. Scratch some tickets!"); sfx("lose", 1.4); return false; }
+  R.bets[key] = (R.bets[key] || 0) + amt;
+  R.showWin = false;
+  return true;
+}
+function rlRebet() {
+  if (!R.lastBets || rlTotal(R.bets)) return false;
+  const free = DEV_ON && DEBUG.infinite, need = rlTotal(R.lastBets);
+  if (!free && need > save.coins) { tip(`Not enough cash to repeat your last bet (${fmt(need)}).`); sfx("lose", 1.4); return false; }
+  R.bets = { ...R.lastBets }; R.showWin = false;
+  return true;
+}
+function rlSpin() {
+  if (R.state !== "bet") return;
+  const total = rlTotal(R.bets), free = DEV_ON && DEBUG.infinite;
+  if (!total) { tip("Place a bet first: click a number or a box on the table."); return; }
+  if (!free && save.coins < total) { tip("Not enough cash for those bets."); sfx("lose", 1.4); return; }
+  if (!free) { save.coins -= total; popEl($coins); }
+  save.arcade.rlSpent += total;
+  persist();
+  R.lastBets = { ...R.bets };
+  const idx = Math.floor(Math.random() * RL_WHEEL.length), seg = Math.PI * 2 / RL_WHEEL.length;
+  R.result = RL_WHEEL[idx];
+  // the ball's angle relative to the wheel eases from where it is now to the winning pocket, after a few laps
+  R.rel0 = R.rel;
+  R.D = (((R.rel0 - idx * seg) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) + Math.PI * 2 * 5;
+  R.t = 0; R.ball0 = R.ballR; R.tickN = Math.floor(R.rel / seg);
+  R.state = "spin"; R.showWin = false; R.wv = 2.4;
+  sfx("slide", 0.8); sfx("slide", 1.2, 0.12);
+  refreshRoulette();
+}
+function rlLand() {
+  const n = R.result, total = rlTotal(R.bets);
+  let win = 0;
+  for (const [k, v] of Object.entries(R.bets)) { const m = rlPays(k, n); if (m >= 0) win += v * (m + 1); }
+  R.state = "bet"; R.t = RL_SPIN; R.ballR = 1; R.showWin = true;
+  save.arcade.rlHist.unshift(n); save.arcade.rlHist.length = Math.min(save.arcade.rlHist.length, 20);
+  const color = rlColor(n).toUpperCase();
+  if (win) {
+    save.coins += win; save.arcade.rlWon += win; popEl($coins);
+    R.msgBig = `${color} · WIN ${fmt(win)}`;
+    R.msg = win > total ? `+${fmt(win - total)} PROFIT` : "YOU GOT SOME BACK";
+    const big = win >= total * 5;
+    for (let i = 0; i < (big ? 6 : 3); i++) sfx("chime", NOTES[i], i * 0.08);
+    if (big) sfx("upgrade", 1.2, 0.3);
+  } else {
+    R.msgBig = color; R.msg = "NO WIN THIS TIME"; sfx("lose");
+  }
+  persist();
+  R.bets = {};
+  refreshRoulette();
+}
+$pageRoulette.addEventListener("click", e => {
+  const ch = e.target.closest("[data-chip]");
+  if (ch) { initAudio(); sfx("click"); R.chip = +ch.dataset.chip; return refreshRoulette(); }
+  const bet = e.target.closest("[data-bet]");
+  if (bet) { initAudio(); if (rlPlace(bet.dataset.bet, R.chip)) { sfx("tick", 1.3); refreshRoulette(); } return; }
+  const act = e.target.closest("[data-rl]");
+  if (!act || act.disabled) return;
+  initAudio();
+  if (act.dataset.rl === "clear" && R.state === "bet") { R.bets = {}; sfx("slide", 1.4); refreshRoulette(); }
+  if (act.dataset.rl === "rebet" && rlRebet()) { sfx("tick", 1.3); refreshRoulette(); }
+  if (act.dataset.rl === "spin") rlSpin();
+});
+$pageRoulette.addEventListener("contextmenu", e => {
+  const bet = e.target.closest("[data-bet]");
+  if (!bet) return;
+  e.preventDefault();
+  const k = bet.dataset.bet;
+  if (R.state !== "bet" || !R.bets[k]) return;
+  R.bets[k] = Math.max(0, R.bets[k] - R.chip);
+  if (!R.bets[k]) delete R.bets[k];
+  sfx("tick", 0.9); refreshRoulette();
+});
+// Space: spin (repeating your last bet if the table is empty)
+function rlSpaceSpin() {
+  if (R.state !== "bet") return;
+  if (!rlTotal(R.bets) && !rlRebet()) { if (!R.lastBets) tip("Place a bet first: click a number or a box on the table."); return; }
+  rlSpin();
+}
+
+function updateRoulette(dt) {
+  R.w = (R.w + R.wv * dt) % (Math.PI * 2);
+  R.wv += (0.35 - R.wv) * Math.min(1, dt * 0.45);
+  if (R.state === "spin") { // keeps rolling even if you step away, so a paid spin always finishes
+    R.t += dt;
+    const u = Math.min(1, R.t / RL_SPIN), seg = Math.PI * 2 / RL_WHEEL.length;
+    const wob = u > 0.6 && u < 0.88 ? 0.1 * Math.sin((u - 0.6) / 0.28 * Math.PI) * Math.sin(u * 60) : 0;
+    R.rel = R.rel0 - R.D * (1 - (1 - u) ** 3) + wob;
+    // ball height: pops out of its old pocket, rides the track, then drops and bounces into the pocket
+    if (u < 0.08) R.ballR = R.ball0 * (1 - u / 0.08);
+    else if (u < 0.58) R.ballR = 0;
+    else { const k = Math.min(1, (u - 0.58) / 0.22); R.ballR = clamp(k - Math.abs(Math.sin(k * Math.PI * 3)) * (1 - k) * 0.6, 0, 1); }
+    const tn = Math.floor(R.rel / seg);
+    if (u > 0.55 && tn !== R.tickN && mode === "games" && gamesView === "roulette") sfx("tick", rand(2.2, 2.8));
+    R.tickN = tn;
+    if (u >= 1) { R.rel = R.rel0 - R.D; sfx("thump", 1.6); rlLand(); }
+  }
+  if (mode === "games" && gamesView === "roulette") drawRoulette();
+}
+function drawRoulette() {
+  const cv = rlCv;
+  if (!cv || !cv.isConnected) return;
+  const size = cv.clientWidth;
+  if (!size) return;
+  const px = Math.round(size * DPR);
+  if (cv.width !== px) { cv.width = px; cv.height = px; }
+  const g = cv.getContext("2d"), TAU = Math.PI * 2;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, size, size);
+  const c = size / 2, Ro = c - 1, N = RL_WHEEL.length, seg = TAU / N;
+  const rTrack = Ro * 0.9, rNum2 = Ro * 0.79, rNum1 = Ro * 0.64, rPocket = Ro * 0.53;
+  const disc = (r, fill) => { g.beginPath(); g.arc(c, c, r, 0, TAU); g.fillStyle = fill; g.fill(); };
+  const rg = (r0, r1, stops) => { const gr = g.createRadialGradient(c, c - r1 * 0.2, r0, c, c, r1); stops.forEach((s, i) => gr.addColorStop(i / (stops.length - 1), s)); return gr; };
+  // wooden bowl and the ball track
+  disc(Ro, rg(Ro * 0.7, Ro, ["#8a4f22", "#5a2e12", "#2e1606"]));
+  disc(rTrack + 1, "#e9c35a");
+  disc(rTrack, rg(rNum2, rTrack, ["#1a0d05", "#3a2210", "#25140a"]));
+  disc(rNum2 + 2, "#e9c35a");
+  // number ring and pockets (they turn with the wheel)
+  for (let i = 0; i < N; i++) {
+    const n = RL_WHEEL[i], a = R.w + i * seg - Math.PI / 2;
+    g.beginPath(); g.arc(c, c, rNum2, a - seg / 2, a + seg / 2); g.arc(c, c, rPocket, a + seg / 2, a - seg / 2, true); g.closePath();
+    g.fillStyle = { red: "#c8102e", black: "#151515", green: "#0a8a3a" }[rlColor(n)]; g.fill();
+    if (R.showWin && n === R.result) { g.fillStyle = `rgba(255,243,107,${0.35 + 0.25 * Math.sin(t * 8)})`; g.fill(); }
+    g.save(); g.translate(c + Math.cos(a) * (rNum1 + rNum2) / 2, c + Math.sin(a) * (rNum1 + rNum2) / 2); g.rotate(a + Math.PI / 2);
+    g.fillStyle = "#fff"; g.font = `bold ${Math.max(7, Ro * 0.07)}px Verdana, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(rlName(n), 0, 0); g.restore();
+  }
+  // pocket floor (darker) and the gold frets between pockets
+  g.beginPath(); g.arc(c, c, rNum1, 0, TAU); g.arc(c, c, rPocket, 0, TAU, true); g.fillStyle = "rgba(0,0,0,0.35)"; g.fill();
+  g.strokeStyle = "#e9c35a"; g.lineWidth = Math.max(1, Ro * 0.008);
+  for (let i = 0; i < N; i++) {
+    const a = R.w + (i + 0.5) * seg - Math.PI / 2;
+    g.beginPath(); g.moveTo(c + Math.cos(a) * rPocket, c + Math.sin(a) * rPocket); g.lineTo(c + Math.cos(a) * rNum2, c + Math.sin(a) * rNum2); g.stroke();
+  }
+  g.beginPath(); g.arc(c, c, rNum1, 0, TAU); g.stroke();
+  // the cone and the spinning turret in the middle
+  disc(rPocket, rg(0, rPocket, ["#fff1b8", "#d9a63a", "#7a5410"]));
+  disc(rPocket * 0.72, rg(0, rPocket * 0.72, ["#6b3a1a", "#4a250c"]));
+  g.save(); g.translate(c, c); g.rotate(R.w);
+  g.strokeStyle = "#f3d27a"; g.lineCap = "round"; g.lineWidth = Ro * 0.035;
+  for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, 0); g.lineTo(rPocket * 0.6, 0); g.stroke();
+    g.beginPath(); g.arc(rPocket * 0.6, 0, Ro * 0.03, 0, TAU); g.fillStyle = "#fff1b8"; g.fill(); }
+  g.restore();
+  disc(Ro * 0.06, rg(0, Ro * 0.06, ["#fffbe0", "#c99a2e"]));
+  // the ball: rides the track, then drops into its pocket
+  const br = Ro * 0.04, rb = rTrack - br - 2 + ((rPocket + rNum1) / 2 - (rTrack - br - 2)) * R.ballR, ba = R.w + R.rel - Math.PI / 2;
+  const bx = c + Math.cos(ba) * rb, by = c + Math.sin(ba) * rb;
+  g.beginPath(); g.arc(bx + br * 0.3, by + br * 0.4, br, 0, TAU); g.fillStyle = "rgba(0,0,0,0.45)"; g.fill();
+  const bg = g.createRadialGradient(bx - br * 0.4, by - br * 0.4, br * 0.1, bx, by, br);
+  bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.6, "#e6e6e6"); bg.addColorStop(1, "#8c8c8c");
+  g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fillStyle = bg; g.fill();
+}
+window.addEventListener("beforeunload", () => { if (R.state === "spin") rlLand(); });
 // aiming: the chute follows the mouse along the back of the machine
 function aimAt(p) {
   if (!PL) return;
@@ -4180,6 +4619,10 @@ window.addEventListener("keydown", e => {
   }
   const jump = { s: "scratch", b: "box", c: "collection", g: "games", h: "help" }[k];
   if (jump && !e.repeat) { initAudio(); sfx("click"); setMode(jump); return; }
+  if (e.code === "Space" && mode === "games" && gamesView === "roulette") {
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#page-roulette button")) document.activeElement.blur();
+    e.preventDefault(); initAudio(); if (!e.repeat) rlSpaceSpin(); return;
+  }
   if (e.code !== "Space" || (mode !== "scratch" && mode !== "box" && !(mode === "games" && gamesView === "pusher"))) return;
   e.preventDefault();
   initAudio();
@@ -4203,6 +4646,7 @@ function frame(now) {
   updateParticles(dt);
   updateBox(dt);
   updatePusher(dt);
+  updateRoulette(dt);
   updateHud(dt);
   trauma = Math.max(trauma - dt * 1.6, 0);
 

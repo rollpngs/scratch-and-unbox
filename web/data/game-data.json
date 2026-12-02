@@ -31,6 +31,14 @@
       "weight": 3,
       "bonus": 10,
       "dupeCoins": 50
+    },
+    {
+      "id": "secret",
+      "name": "Secret",
+      "color": "#ff3df0",
+      "weight": 0,
+      "bonus": 5,
+      "dupeCoins": 0
     }
   ],
   "boxes": [
@@ -48,12 +56,17 @@
     },
     {
       "id": "box-35v6",
-      "name": "Toon Crate",
+      "name": "ACME Crate",
       "price": 25,
-      "image": "art/new-box-holj.png",
-      "lidSplit": 0.425,
+      "image": "art/toon-crate-nva4.png",
+      "lidSplit": 0.41,
       "width": 230,
-      "weights": {},
+      "weights": {
+        "common": 55.2,
+        "rare": 26.1,
+        "epic": 18,
+        "legendary": 0.7
+      },
       "collections": [
         "collection-9p9i"
       ],
@@ -1085,6 +1098,21 @@
         "x": 2,
         "y": -18
       }
+    },
+    {
+      "id": "klomberry-junw",
+      "name": "Klomberry",
+      "rarity": "secret",
+      "collection": "fruits",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/forbidden-fruit-t7gm.png",
+      "description": "You klomb the highest mountains to receive this blessed fruit.",
+      "fit": {
+        "zoom": 1.05,
+        "x": 0,
+        "y": 0
+      }
     }
   ],
   "tickets": {
@@ -1163,5 +1191,22 @@
       "gem": 15,
       "box": 25
     }
+  },
+  "roulette": {
+    "price": 5000,
+    "zeros": 1,
+    "maxBet": 2000,
+    "chips": [
+      1,
+      5,
+      25,
+      100
+    ]
+  },
+  "secretBox": {
+    "name": "Secret Box",
+    "image": null,
+    "lidSplit": 0.35,
+    "width": 230
   }
 }
