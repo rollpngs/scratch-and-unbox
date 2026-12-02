@@ -278,7 +278,7 @@
   .statusbar .grow { flex: 1; min-width: 0; }
 
   .page[hidden], .tip[hidden], .debug[hidden], .multibar[hidden], .modal[hidden],
-  .machine[hidden], .to-machine[hidden], .courtesy[hidden] { display: none !important; }
+  .machine[hidden], .to-machine[hidden], .courtesy[hidden], .page.arcade[hidden] { display: none !important; }
   .modal { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(0,0,0,0.45); padding: 12px; }
   .dialog { width: min(360px, 100%); padding: 3px; }
   .dialog-body { display: flex; gap: 12px; align-items: flex-start; padding: 14px 12px 6px; font-size: 12px; }
@@ -673,6 +673,48 @@
   .hc-back span { padding: 14px 18px; border: 3px double #e9c35a; border-radius: 50%; font: italic bold 20px/1.05 var(--serif); color: #ffe9a0; text-align: center; text-shadow: 0 2px 0 #000; }
   .inspect-tools { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
   @media (prefers-reduced-motion: reduce) { .shiny-img, .slot.holo::before, .stk.stick-in, .hc-art .rays { animation: none; } }
+  /* ---------- arcade lobby ---------- */
+  .page.arcade {
+    background: radial-gradient(circle at 20% 10%, rgba(255,79,216,0.18), transparent 40%), radial-gradient(circle at 80% 90%, rgba(61,200,255,0.16), transparent 45%), #120a24;
+    color: #e8e2ff; text-align: center; user-select: none; -webkit-user-select: none;
+  }
+  .page.arcade::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.25;
+    background: repeating-conic-gradient(from 45deg, rgba(255,255,255,0.05) 0 25%, transparent 0 50%) 0 0 / 28px 28px; }
+  .arcade-sign { position: relative; display: inline-block; margin: 6px 0 2px; padding: 4px 22px; font: 900 32px/1.1 "Arial Black", Arial, sans-serif; letter-spacing: 4px;
+    color: #fff; text-shadow: 0 0 6px #ff4fd8, 0 0 16px #ff4fd8, 0 0 28px #b44dff; border: 3px solid #ff4fd8; border-radius: 10px; box-shadow: 0 0 14px #ff4fd8, inset 0 0 14px rgba(255,79,216,0.5); }
+  .arcade-sub { position: relative; margin: 6px auto 16px; color: #b9a6e8; max-width: none; }
+  .arcade-row { position: relative; display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+  .cab-card { width: 230px; padding: 10px 12px 14px; border-radius: 14px 14px 6px 6px; text-align: center; color: #fff;
+    background: linear-gradient(90deg, #3a0b5c, #7a1fb0 30%, #a63ad8 50%, #7a1fb0 70%, #3a0b5c); border: 2px solid #1a0328; box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+  .cab-card h3 { justify-content: center; margin: 8px 0 4px; font: 900 16px "Arial Black", Arial, sans-serif; letter-spacing: 1px; color: #ffd34d; font-variant: normal; }
+  .cab-card p { margin: 0 0 8px; font-size: 12px; color: #f0e6ff; max-width: none; }
+  .cab-card .cab-stats { color: #9dff8a; font-weight: bold; }
+  .cab-art { height: 120px; border-radius: 8px; background: #120202; border: 2px solid #e9c35a; display: grid; grid-template-rows: 26px 1fr; overflow: hidden; }
+  .cab-mq { font: 900 13px/26px "Arial Black", Arial, sans-serif; color: #ffd34d; letter-spacing: 2px; text-shadow: 0 0 6px #ff9a00; border-bottom: 2px solid #e9c35a; }
+  .cab-field { position: relative; margin: 8px 12px 0; background: linear-gradient(#4a5a66, #7d8f9b); clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); }
+  .cab-field i { position: absolute; width: 16px; height: 8px; border-radius: 50%; background: radial-gradient(#fff, #c9ced6 60%, #7c828c); box-shadow: 0 2px 0 #5f646b; }
+  .cab-field i:nth-child(1) { left: 8%; top: 18%; }
+  .cab-field i:nth-child(2) { left: 45%; top: 41%; }
+  .cab-field i:nth-child(3) { left: 82%; top: 64%; }
+  .cab-field i:nth-child(4) { left: 39%; top: 87%; }
+  .cab-field i:nth-child(5) { left: 76%; top: 40%; }
+  .cab-field i:nth-child(6) { left: 33%; top: 63%; }
+  .cab-field i:nth-child(7) { left: 70%; top: 86%; }
+  .cab-field i:nth-child(8) { left: 27%; top: 39%; }
+  .cab-field i:nth-child(9) { left: 64%; top: 62%; }
+  .cab-field i:nth-child(10) { left: 21%; top: 85%; }
+  .cab-field i:nth-child(11) { left: 58%; top: 38%; }
+  .cab-field i:nth-child(12) { left: 15%; top: 61%; }
+  .cab-field i:nth-child(13) { left: 52%; top: 84%; }
+  .cab-field i:nth-child(14) { left: 9%; top: 37%; }
+  .cab-field b { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(#d9dee5, #8a94a0); animation: cab-push 2.4s ease-in-out infinite; }
+  @keyframes cab-push { 50% { height: 34%; } }
+  .cab-card.locked .cab-art { filter: grayscale(0.7) brightness(0.6); }
+  .cab-card.soon { opacity: 0.6; }
+  .soon-art { display: grid; place-items: center; font: 900 48px "Arial Black", Arial, sans-serif; color: #b9a6e8; grid-template-rows: 1fr; }
+  .arcade-btn { width: 100%; min-height: 34px; font-size: 13px; }
+  .arcade-btn.play { background: linear-gradient(#8dffa3, #21c24c); color: #fff; text-shadow: 0 1px 0 #064d1c; font: 900 15px "Arial Black", Arial, sans-serif; letter-spacing: 2px; }
+  @media (prefers-reduced-motion: reduce) { .cab-field b { animation: none; } }
   .shop-row { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
   .shop-row .x5 { padding-inline: 8px; }
 
@@ -708,6 +750,7 @@
     <button type="button" data-mode="scratch"><u>S</u>cratch</button>
     <button type="button" data-mode="box"><u>B</u>oxes <span id="box-count"></span></button>
     <button type="button" data-mode="collection"><u>C</u>ollection</button>
+    <button type="button" data-mode="games"><u>G</u>ames</button>
     <button type="button" data-mode="help"><u>H</u>elp</button>
     <button type="button" class="sound-toggle" id="sound-toggle" title="Sound on/off (M)" aria-pressed="false">🔊 Sound</button>
     <button type="button" class="debug-toggle" id="debug-toggle" hidden title="Localhost only: switch debug mode on or off">Debug: ON</button>
@@ -813,6 +856,8 @@
           </div>
         </div>
         <button type="button" class="to-machine" id="to-machine" hidden>◄ Ticket Machine</button>
+        <button type="button" class="to-machine" id="to-arcade" hidden>◄ Arcade</button>
+        <div class="page arcade" id="page-games" hidden></div>
         <div class="page" id="page-collection" hidden></div>
         <div class="page" id="page-help" hidden>
           <h2>How to Play</h2>
@@ -832,6 +877,8 @@
           <p><b>The sticker album,</b> on the Collection screen. Every item is a numbered sticker slot; new finds get stuck in the next time you open the album. Flip pages with the arrows, the tabs or the arrow keys. Click a sticker to inspect it as a holographic card: move your mouse to tilt it, drag to spin it, scroll to zoom.</p>
           <p><b>The trophy shelf,</b> above the album. Drag your favourite stickers onto it (or use <b>Put on shelf</b> on a sticker’s page) to show them off. Drag one back into the album or press its <b>×</b> to take it down.</p>
           <p><b>Shiny variants.</b> One drop in 1,000 is shiny: shimmering colours and sparkles. A shiny copy still counts toward the item’s level, and shiny stickers get a ✦ in the album.</p>
+          <h3>Arcade</h3>
+          <p><b>The arcade,</b> on the <u>G</u>ames screen. Unlock machines with your cash. The <b>Coin Pusher</b> costs $150 to unlock; each coin you drop costs $1. Move to aim the chute, click or hold (or Space) to drop. Coins pushed off the middle of the front edge pay out, the side gutters keep theirs, and gold coins, gems and free boxes hide in the pile. The machine remembers its pile between visits.</p>
           <h3>Opening Many</h3>
           <p><b>Multi-open,</b> the ×5 and ×10 buttons on the box screen. They open several boxes in one go and reveal the haul from worst to best. Click during the reveal to skip ahead.</p>
           <h3>Saving</h3>
@@ -1302,7 +1349,7 @@ $("reset-confirm").addEventListener("click", () => {
   location.reload();
 });
 [$multi5, $multi10].forEach(b => b.addEventListener("click", () => { initAudio(); b.blur(); openMany(+b.dataset.multi); }));
-const STRIP = { scratch: "Scratch Card", box: "Mystery Boxes", collection: "Collection", help: "Help" };
+const STRIP = { scratch: "Scratch Card", box: "Mystery Boxes", collection: "Collection", games: "Arcade", help: "Help" };
 
 let shownCoins = save.coins;
 let mode = "scratch";
@@ -1461,6 +1508,8 @@ function setMode(m) {
   $pageCollection.hidden = m !== "collection";
   $pageHelp.hidden = m !== "help";
   syncScratchView();
+  syncGamesView();
+  if (m === "games" && gamesView === "lobby") renderArcade();
   if (m === "collection") { collectionScroll = 0; renderCollection(); }
   if (m === "help") renderHelp();
 }
@@ -1914,6 +1963,9 @@ function hintText() {
     if (B.state === "empty") return "No boxes left. Buy one from the Wallet, or scratch tickets for cash.";
     return "";
   }
+  if (mode === "games") return gamesView === "pusher"
+    ? `Move to aim, click (or hold / Space) to drop a ${fmt(PUSHER.coinCost)} coin. Coins off the middle pay out; the sides go to the house.`
+    : "Unlock machines with your cash, then press Play.";
   if (mode === "collection") return viewingItem ? "Move over the card to tilt it, drag to spin, scroll to zoom." : "Flip pages with the arrows or tabs. Drag stickers onto the shelf.";
   return "Scratch & Unbox: Collector's Edition";
 }
@@ -3699,6 +3751,333 @@ $toMachine.addEventListener("click", () => {
   showMachine();
 });
 
+// ============================================================ arcade: coin pusher
+// A top-down disc-physics coin pusher drawn at a tilted, pseudo-3D angle. You drop
+// $1 coins behind the pile; the pusher slab slides back and forth and shoves the
+// pile toward the front. Coins that fall off the middle of the front edge pay out;
+// coins that fall into the side gutters go to the house. Prizes hide in the pile.
+const PUSHER = {
+  price: 150,        // one-time unlock in the Arcade
+  coinCost: 1,       // per coin dropped
+  W: 360, D: 430,    // play field (world units)
+  gutter: 52,        // width of each side gutter at the front edge (lost coins)
+  prizeChance: 0.015,// chance a drop is a prize instead of a $1 coin
+  maxCoins: 240,
+};
+const PZ = { // coin & prize kinds
+  coin: { r: 13, pay: 1, face: ["#ffffff", "#c9ced6", "#7c828c"], edge: "#5f646b", label: "$1" },
+  gold: { r: 16, pay: 10, face: ["#fffbe0", "#ffd34d", "#a8730f"], edge: "#7a4d06", label: "$10" },
+  gem:  { r: 12, pay: 25, face: ["#e6fbff", "#3ad1ff", "#0b5c8a"], edge: "#073a5a", label: "$25", gem: true },
+  box:  { r: 18, pay: 0, face: ["#ffd6d6", "#e0574f", "#7a1a14"], edge: "#5a120d", label: "BOX", box: true },
+};
+const PRIZE_TABLE = [["gold", 60], ["gem", 15], ["box", 25]];
+if (!save.arcade || typeof save.arcade !== "object") save.arcade = {};
+save.arcade = Object.assign({ pusher: false, field: null, clock: 0, spent: 0, won: 0, boxes: 0 }, save.arcade);
+
+const P = { coins: [], fallers: [], t: save.arcade.clock || 0, aim: 0.5, dropCd: 0, holding: false, saveCd: 0, flash: 0, lastWin: "", lastWinT: 0 };
+let gamesView = "lobby";
+const faceY = tt => 78 - 38 * Math.cos(tt * 1.4); // the pusher's front edge (y grows toward the player)
+
+function makeCoin(kind, x, y) { return { k: kind, r: PZ[kind].r, x, y, vx: 0, vy: 0, z: 0, spin: Math.random() * 6 }; }
+function seedPusher() {
+  P.coins = [];
+  const rnd = seeded(2024);
+  for (let i = 0; i < 135; i++) {
+    const x = 20 + rnd() * (PUSHER.W - 40), y = faceY(P.t) + 16 + rnd() * (PUSHER.D - faceY(P.t) - 40);
+    P.coins.push(makeCoin("coin", x, y));
+  }
+  // a little bait near the front
+  P.coins.push(makeCoin("gold", PUSHER.W / 2 - 40, PUSHER.D - 70), makeCoin("gem", PUSHER.W / 2 + 30, PUSHER.D - 95), makeCoin("box", PUSHER.W / 2, PUSHER.D - 150));
+  for (let i = 0; i < 240; i++) pusherStep(1 / 120, true); // let the pile settle
+  savePusher();
+}
+function loadPusher() {
+  const f = save.arcade.field;
+  if (Array.isArray(f) && f.length) P.coins = f.filter(a => PZ[a[2]]).map(a => makeCoin(a[2], +a[0], +a[1]));
+  else seedPusher();
+}
+function savePusher() {
+  save.arcade.field = P.coins.map(c => [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.k]);
+  save.arcade.clock = Math.round(P.t * 100) / 100;
+  persist();
+}
+
+// ---- physics: position-based discs, a moving slab, two walls and an open front edge
+const pgrid = new Map();
+function pusherStep(h, settling = false) {
+  P.t += h;
+  const face = faceY(P.t), W2 = PUSHER.W, D2 = PUSHER.D, cs = 32;
+  for (const c of P.coins) {
+    if (c.z > 0) { c.z = Math.max(0, c.z - h * 260); continue; } // still dropping in
+    c.px = c.x; c.py = c.y;
+    c.vx *= 0.86; c.vy *= 0.86; // table friction
+    c.x += c.vx * h; c.y += c.vy * h;
+  }
+  for (let it = 0; it < 4; it++) {
+    pgrid.clear();
+    for (const c of P.coins) {
+      if (c.z > 0) continue;
+      const key = Math.floor(c.x / cs) + "," + Math.floor(c.y / cs);
+      let cell = pgrid.get(key); if (!cell) pgrid.set(key, cell = []); cell.push(c);
+    }
+    for (const c of P.coins) {
+      if (c.z > 0) continue;
+      const gx = Math.floor(c.x / cs), gy = Math.floor(c.y / cs);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const cell = pgrid.get((gx + dx) + "," + (gy + dy)); if (!cell) continue;
+        for (const o of cell) {
+          if (o === c || o.x < c.x || (o.x === c.x && o.y <= c.y)) continue; // each pair once
+          const ddx = o.x - c.x, ddy = o.y - c.y, min = c.r + o.r, d2 = ddx * ddx + ddy * ddy;
+          if (d2 >= min * min || d2 === 0) continue;
+          const d = Math.sqrt(d2), push = (min - d) * 0.5, nx = ddx / d, ny = ddy / d;
+          const mc = c.r * c.r, mo = o.r * o.r, tot = mc + mo;
+          c.x -= nx * push * 2 * mo / tot; c.y -= ny * push * 2 * mo / tot;
+          o.x += nx * push * 2 * mc / tot; o.y += ny * push * 2 * mc / tot;
+        }
+      }
+    }
+    for (const c of P.coins) {
+      if (c.z > 0) continue;
+      if (c.y - c.r < face) c.y = face + c.r;          // the slab shoves the pile
+      if (c.x < c.r) c.x = c.r; else if (c.x > W2 - c.r) c.x = W2 - c.r; // side walls
+    }
+  }
+  for (const c of P.coins) {
+    if (c.z > 0 || c.px === undefined) continue;
+    c.vx = (c.x - c.px) / h; c.vy = (c.y - c.py) / h;
+    const sp = c.vx * c.vx + c.vy * c.vy;
+    if (sp > 160000) { const k = 400 / Math.sqrt(sp); c.vx *= k; c.vy *= k; } // no rockets
+  }
+  // over the front edge
+  for (let i = P.coins.length - 1; i >= 0; i--) {
+    const c = P.coins[i];
+    if (c.y < D2) continue;
+    P.coins.splice(i, 1);
+    if (!settling) coinFell(c, c.x < PUSHER.gutter || c.x > W2 - PUSHER.gutter);
+  }
+}
+
+function coinFell(c, house) {
+  P.fallers.push({ ...c, life: 0, house });
+  const z = PZ[c.k], p = pusherProj(c.x, PUSHER.D);
+  if (house) { sfx("thump", 0.7 + Math.random() * 0.2); return; }
+  if (z.box) {
+    const box = BOXES.find(b => !boxLock(b)) || BOXES[0];
+    if (box) {
+      save.boxes.push(box.id); save.arcade.boxes++;
+      P.lastWin = `FREE ${box.name.toUpperCase()}!`; tip(`<b>🎁 Free ${esc(box.name)}!</b> It's waiting on the Boxes screen.`, 3200);
+      if (B.state === "empty") dropBox();
+    }
+    for (let n = 0; n < 4; n++) sfx("chime", NOTES[n + 2], n * 0.08);
+  } else {
+    save.coins += z.pay; save.arcade.won += z.pay; popEl($coins);
+    P.lastWin = `+${fmt(z.pay)}`;
+    if (z.pay > 1) { for (let n = 0; n < 3; n++) sfx("chime", NOTES[n + (z.gem ? 4 : 2)], n * 0.07); }
+    else sfx("collect", rand(1.3, 1.7));
+  }
+  P.lastWinT = 1; P.flash = Math.min(1, P.flash + (z.pay > 1 || z.box ? 1 : 0.25));
+  emit(p.sx, p.sy, z.pay > 1 || z.box ? 30 : 6, { vmin: 80 * S, vmax: 260 * S, up: 160 * S, life: 0.7, smin: 2 * S, smax: 5 * S, color: z.face[1], gravity: 700 * S });
+  persist();
+}
+
+function dropCoin() {
+  if (!save.arcade.pusher) return;
+  const free = DEV_ON && DEBUG.infinite;
+  if (!free && save.coins < PUSHER.coinCost) { if (P.dropCd <= 0) { tip("Not enough cash for a coin. Scratch some tickets!"); sfx("lose", 1.4); P.dropCd = 0.6; } return; }
+  if (P.coins.length >= PUSHER.maxCoins) { if (P.dropCd <= 0) tip("The machine is full! Let it push some coins out."); P.dropCd = 0.4; return; }
+  if (!free) { save.coins -= PUSHER.coinCost; save.arcade.spent += PUSHER.coinCost; }
+  const kind = Math.random() < PUSHER.prizeChance ? PRIZE_TABLE[weightedIndex(PRIZE_TABLE.map(p2 => p2[1]))][0] : "coin";
+  const r = PZ[kind].r, x = clamp(P.aim * PUSHER.W, r + 2, PUSHER.W - r - 2);
+  const c = makeCoin(kind, x + rand(-3, 3), faceY(P.t) + r + rand(2, 26));
+  c.z = 70; // falls in from the chute
+  P.coins.push(c);
+  sfx("tick", rand(1.6, 2.1)); sfx("thump", 2.6, 0.25);
+  P.dropCd = 0.22;
+}
+
+function updatePusher(dt) {
+  if (!(mode === "games" && gamesView === "pusher")) return;
+  const steps = Math.max(1, Math.round(dt * 120));
+  for (let i = 0; i < steps; i++) pusherStep(dt / steps);
+  for (let i = P.fallers.length - 1; i >= 0; i--) { const f = P.fallers[i]; f.life += dt; f.y += dt * 120; if (f.life > 0.6) P.fallers.splice(i, 1); }
+  P.dropCd -= dt; P.flash = Math.max(0, P.flash - dt * 1.5); P.lastWinT = Math.max(0, P.lastWinT - dt * 0.5);
+  if ((P.holding || keys.space) && P.dropCd <= 0) dropCoin();
+  P.saveCd -= dt;
+  if (P.saveCd <= 0) { P.saveCd = 4; savePusher(); }
+}
+
+// ---- drawing (tilted view: far = top, near = bottom and wider)
+let PL = null;
+function pusherLayout() {
+  const Z = clamp(Math.min((W * 0.9) / PUSHER.W, (H - 16) / (PUSHER.D * 0.6 + 190)), 0.45, 1.7);
+  const total = (PUSHER.D * 0.6 + 190) * Z;
+  const top = Math.max(8, (H - total) / 2) + 96 * Z;
+  return (PL = { Z, top, cx: W / 2 });
+}
+function pusherProj(x, y, z = 0) {
+  const L = PL || pusherLayout(), k = y / PUSHER.D, s = (0.74 + 0.26 * k) * L.Z;
+  return { sx: L.cx + (x - PUSHER.W / 2) * s, sy: L.top + y * 0.6 * L.Z - z * L.Z, s };
+}
+function quad(a, b, c, d) { ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy); ctx.closePath(); }
+function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2); }
+
+function drawPusherCoin(c, z = 0, alpha = 1) {
+  const st = PZ[c.k], p = pusherProj(c.x, c.y, z), rx = c.r * p.s, ry = rx * 0.5, th = 3.4 * p.s;
+  ctx.globalAlpha = alpha;
+  if (z > 0) { const g = pusherProj(c.x, c.y); ctx.fillStyle = "rgba(0,0,0,0.3)"; ell(g.sx, g.sy + th, rx, ry); ctx.fill(); }
+  ctx.fillStyle = st.edge; ell(p.sx, p.sy + th, rx, ry); ctx.fill(); ctx.fillRect(p.sx - rx, p.sy, rx * 2, th);
+  ctx.fillStyle = grad(p.sx - rx, p.sy - ry, p.sx + rx, p.sy + ry, st.face); ell(p.sx, p.sy, rx, ry); ctx.fill();
+  if (st.gem) {
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.beginPath(); ctx.moveTo(p.sx, p.sy - ry * 0.75); ctx.lineTo(p.sx + rx * 0.55, p.sy); ctx.lineTo(p.sx, p.sy + ry * 0.75); ctx.lineTo(p.sx - rx * 0.55, p.sy); ctx.closePath(); ctx.fill();
+  } else if (st.box) {
+    ctx.fillStyle = "#ffd34d"; ctx.fillRect(p.sx - rx * 0.12, p.sy - ry * 0.85, rx * 0.24, ry * 1.7); ctx.fillRect(p.sx - rx * 0.85, p.sy - ry * 0.12, rx * 1.7, ry * 0.24);
+  } else {
+    ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = Math.max(0.6, p.s); ell(p.sx, p.sy, rx * 0.72, ry * 0.72); ctx.stroke();
+  }
+  if (c.k !== "coin" && rx > 9) label(st.label, p.sx, p.sy + ry * 0.35, { size: Math.max(7, rx * 0.55), font: DISPLAY, fill: "#fff", stroke: "rgba(0,0,0,0.6)", sw: 2.5 });
+  ctx.globalAlpha = 1;
+}
+
+function drawPusher() {
+  const L = pusherLayout(), Z = L.Z, PW = PUSHER.W, PD = PUSHER.D, face = faceY(P.t), slabH = 26;
+  const bl = pusherProj(0, 0), br = pusherProj(PW, 0), fl = pusherProj(0, PD), fr = pusherProj(PW, PD);
+  // cabinet body
+  const cabL = fl.sx - 34 * Z, cabR = fr.sx + 34 * Z, cabT = L.top - 96 * Z, cabB = fr.sy + 92 * Z;
+  rrPath(cabL, cabT, cabR - cabL, cabB - cabT, 18 * Z);
+  ctx.fillStyle = grad(cabL, 0, cabR, 0, ["#3a0b5c", "#7a1fb0", "#a63ad8", "#7a1fb0", "#3a0b5c"]); ctx.fill();
+  ctx.strokeStyle = "#1a0328"; ctx.lineWidth = 3; ctx.stroke();
+  // marquee
+  const mq = { x: cabL + 18 * Z, y: cabT + 10 * Z, w: cabR - cabL - 36 * Z, h: 46 * Z };
+  rrPath(mq.x, mq.y, mq.w, mq.h, 10 * Z); ctx.fillStyle = grad(0, mq.y, 0, mq.y + mq.h, ["#2a0404", "#120202"]); ctx.fill();
+  ctx.lineWidth = 2.5 * Z; ctx.strokeStyle = grad(mq.x, 0, mq.x + mq.w, 0, GOLD); ctx.stroke();
+  const nb = Math.max(8, Math.floor(mq.w / (16 * Z)));
+  for (let i = 0; i < nb; i++) for (const yy of [mq.y + 5 * Z, mq.y + mq.h - 5 * Z]) {
+    const on = (i + Math.floor(t * 8)) % 3 === 0;
+    ell(mq.x + 8 * Z + i * (mq.w - 16 * Z) / (nb - 1), yy, 2.6 * Z, 2.6 * Z);
+    ctx.fillStyle = on ? "#ffe27a" : "#6b4a10"; ctx.fill();
+  }
+  label("COIN PUSHER", L.cx, mq.y + mq.h * 0.68, { size: 24 * Z, font: DISPLAY, spacing: 3 * Z, fill: grad(0, mq.y, 0, mq.y + mq.h, ["#fff6c4", "#ffd34d", "#e08a00"]), stroke: "#4a0000", sw: 4 * Z, glow: ["#ff9a00", 10 * Z] });
+  // back wall (glass with a lit panel)
+  const wallTop = L.top - 34 * Z;
+  quad({ sx: bl.sx, sy: wallTop }, { sx: br.sx, sy: wallTop }, br, bl);
+  ctx.fillStyle = grad(0, wallTop, 0, bl.sy, ["#1b2a6b", "#0b1438"]); ctx.fill();
+  for (let i = 0; i < 6; i++) { const x = bl.sx + (i + 0.5) * (br.sx - bl.sx) / 6; ell(x, wallTop + 14 * Z, 6 * Z, 6 * Z); ctx.fillStyle = (Math.floor(t * 3) + i) % 2 ? "#ff4fd8" : "#3dc8ff"; ctx.fill(); }
+  // play field
+  quad(bl, br, fr, fl);
+  ctx.fillStyle = grad(0, bl.sy, 0, fl.sy, ["#4a5a66", "#7d8f9b", "#5b6b76"]); ctx.fill();
+  ctx.save(); quad(bl, br, fr, fl); ctx.clip();
+  ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 1;
+  for (let y = 0; y <= PD; y += 24) { const a = pusherProj(0, y), b = pusherProj(PW, y); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
+  ctx.restore();
+  // gutters (front corners) and the winning lip
+  const g = PUSHER.gutter;
+  for (const [x0, x1] of [[0, g], [PW - g, PW]]) {
+    quad(pusherProj(x0, PD - 26), pusherProj(x1, PD - 26), pusherProj(x1, PD), pusherProj(x0, PD));
+    ctx.fillStyle = "rgba(20,0,0,0.45)"; ctx.fill();
+  }
+  // the pusher slab (top surface + front face)
+  const tl = pusherProj(0, 0, slabH), tr = pusherProj(PW, 0, slabH), ftl = pusherProj(0, face, slabH), ftr = pusherProj(PW, face, slabH);
+  const fbl = pusherProj(0, face), fbr = pusherProj(PW, face);
+  quad(tl, tr, ftr, ftl); ctx.fillStyle = grad(0, tl.sy, 0, ftl.sy, ["#9aa4ad", "#d9dee5"]); ctx.fill();
+  quad(ftl, ftr, fbr, fbl); ctx.fillStyle = grad(0, ftl.sy, 0, fbl.sy, ["#e6ebf2", "#8a94a0", "#5a646e"]); ctx.fill();
+  ctx.strokeStyle = "#2a2f35"; ctx.lineWidth = 1.2; ctx.stroke();
+  for (let i = 1; i < 6; i++) { const a = pusherProj(i * PW / 6, face, slabH * 0.6); ell(a.sx, a.sy, 2.2 * Z, 1.4 * Z); ctx.fillStyle = "#3a4048"; ctx.fill(); }
+  // the drop chute + aim guide
+  const ax = clamp(P.aim * PW, 14, PW - 14), ch = pusherProj(ax, 0, slabH + 46), land = pusherProj(ax, face + 18);
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(255,230,120,0.55)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ch.sx, ch.sy + 10 * Z); ctx.lineTo(land.sx, land.sy); ctx.stroke(); ctx.setLineDash([]);
+  ell(land.sx, land.sy, 13 * land.s, 6.5 * land.s); ctx.strokeStyle = "rgba(255,230,120,0.7)"; ctx.stroke();
+  rrPath(ch.sx - 20 * Z, ch.sy - 12 * Z, 40 * Z, 22 * Z, 5 * Z); ctx.fillStyle = grad(0, ch.sy - 12 * Z, 0, ch.sy + 10 * Z, ["#f4f7fa", "#8a94a0"]); ctx.fill();
+  ctx.strokeStyle = "#222"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = "#111"; ctx.fillRect(ch.sx - 12 * Z, ch.sy + 2 * Z, 24 * Z, 4 * Z);
+  // coins, back to front
+  const order = [...P.coins].sort((a, b) => a.y - b.y);
+  for (const c of order) drawPusherCoin(c, c.z);
+  // coins tipping over the edge
+  for (const f of P.fallers) drawPusherCoin(f, -f.life * 120, 1 - f.life / 0.6);
+  // front lip + glass side rails
+  const lipH = 10 * Z;
+  quad(fl, fr, { sx: fr.sx, sy: fr.sy + lipH }, { sx: fl.sx, sy: fl.sy + lipH });
+  ctx.fillStyle = grad(fl.sx, 0, fr.sx, 0, ["#3a0b0b", "#3a0b0b", "#e6c35a", "#fff1b0", "#e6c35a", "#3a0b0b", "#3a0b0b"].map((c2, i, a) => [i === 1 ? g / PW : i === 5 ? 1 - g / PW : i / (a.length - 1), c2])); ctx.fill();
+  for (const [a, b] of [[bl, fl], [br, fr]]) {
+    ctx.strokeStyle = "rgba(200,230,255,0.5)"; ctx.lineWidth = 4 * Z; ctx.beginPath(); ctx.moveTo(a.sx, a.sy - 30 * Z); ctx.lineTo(b.sx, b.sy - 6 * Z); ctx.stroke();
+  }
+  label("HOUSE", (fl.sx + pusherProj(g, PD).sx) / 2, fl.sy + lipH + 12 * Z, { size: 9 * Z, font: DISPLAY, fill: "rgba(255,150,150,0.7)" });
+  label("HOUSE", (fr.sx + pusherProj(PW - g, PD).sx) / 2, fr.sy + lipH + 12 * Z, { size: 9 * Z, font: DISPLAY, fill: "rgba(255,150,150,0.7)" });
+  // payout tray with readouts
+  const ty = fr.sy + lipH + 20 * Z;
+  rrPath(L.cx - 130 * Z, ty, 260 * Z, 54 * Z, 8 * Z);
+  ctx.fillStyle = "#0d1a0f"; ctx.fill(); ctx.strokeStyle = P.flash > 0.05 ? `rgba(255,230,120,${P.flash})` : "#000"; ctx.lineWidth = 3; ctx.stroke();
+  const free = DEV_ON && DEBUG.infinite;
+  label(`CASH ${free ? "INF" : fmt(save.coins)}`, L.cx - 118 * Z, ty + 22 * Z, { size: 18 * Z, font: 'VT323, "Lucida Console", monospace', align: "left", fill: "#5dff7a", glow: ["#2f9a41", 6] });
+  label(`${fmt(PUSHER.coinCost)} / COIN`, L.cx + 118 * Z, ty + 22 * Z, { size: 18 * Z, font: 'VT323, "Lucida Console", monospace', align: "right", fill: "#ffb020" });
+  label(P.lastWinT > 0 ? P.lastWin : `WON ${fmt(save.arcade.won)} · SPENT ${fmt(save.arcade.spent)}`, L.cx, ty + 44 * Z,
+    { size: (P.lastWinT > 0 ? 18 : 14) * Z, font: 'VT323, "Lucida Console", monospace', fill: P.lastWinT > 0 ? "#fff36b" : "#9ad8a8" });
+}
+
+// ---- the Arcade lobby (HTML)
+const $pageGames = $("page-games"), $toArcade = $("to-arcade");
+function renderArcade() {
+  const a = save.arcade, free = DEV_ON && DEBUG.infinite, can = free || save.coins >= PUSHER.price;
+  $pageGames.innerHTML = `
+    <div class="arcade-sign">✦ ARCADE ✦</div>
+    <p class="arcade-sub">Spend your winnings on games. More machines coming soon!</p>
+    <div class="arcade-row">
+      <div class="cab-card${a.pusher ? "" : " locked"}">
+        <div class="cab-art" aria-hidden="true"><div class="cab-mq">COIN PUSHER</div><div class="cab-field">${"<i></i>".repeat(14)}<b></b></div></div>
+        <h3>Coin Pusher</h3>
+        <p>Drop ${fmt(PUSHER.coinCost)} coins and shove the pile over the edge. Gold coins (${fmt(PZ.gold.pay)}), gems (${fmt(PZ.gem.pay)}) and free boxes hide in the pile. Mind the side gutters!</p>
+        ${a.pusher
+          ? `<p class="cab-stats">Won ${fmt(a.won)} · Spent ${fmt(a.spent)}${a.boxes ? ` · ${a.boxes} free box${a.boxes === 1 ? "" : "es"}` : ""}</p>
+             <button type="button" class="arcade-btn play" data-play="pusher">PLAY ►</button>`
+          : `<button type="button" class="arcade-btn" data-unlock="pusher" ${can ? "" : "disabled"}>${can ? `🔓 Unlock for ${fmt(PUSHER.price)}` : `🔒 Needs ${fmt(PUSHER.price)} (you have ${fmt(save.coins)})`}</button>`}
+      </div>
+      <div class="cab-card soon"><div class="cab-art soon-art" aria-hidden="true">?</div><h3>Coming soon</h3><p>Another machine is being wheeled in.</p></div>
+    </div>`;
+}
+$pageGames.addEventListener("click", e => {
+  const un = e.target.closest("[data-unlock]");
+  if (un) {
+    const free = DEV_ON && DEBUG.infinite;
+    if (!free && save.coins < PUSHER.price) return;
+    if (!free) save.coins -= PUSHER.price;
+    save.arcade.pusher = true;
+    seedPusher();
+    popEl($coins);
+    sfx("upgrade", 1.2); for (let n = 0; n < 4; n++) sfx("chime", NOTES[n], n * 0.08);
+    tip("<b>🔓 Coin Pusher unlocked!</b> The machine comes pre-loaded with a pile of coins.", 3500);
+    return renderArcade();
+  }
+  if (e.target.closest("[data-play]")) { initAudio(); sfx("click"); openPusher(); }
+});
+function openPusher() {
+  if (!P.coins.length) loadPusher();
+  gamesView = "pusher";
+  syncGamesView();
+}
+function closePusher() {
+  savePusher();
+  P.holding = false;
+  gamesView = "lobby";
+  renderArcade();
+  syncGamesView();
+}
+$toArcade.addEventListener("click", () => { initAudio(); sfx("click"); $toArcade.blur(); closePusher(); });
+function syncGamesView() {
+  $pageGames.hidden = !(mode === "games" && gamesView === "lobby");
+  $toArcade.hidden = !(mode === "games" && gamesView === "pusher");
+  if (mode === "games") $strip.textContent = gamesView === "pusher" ? "Arcade: Coin Pusher" : "Arcade";
+  if (mode !== "games" && P.coins.length) savePusher();
+}
+// aiming: the chute follows the mouse along the back of the machine
+function aimAt(p) {
+  if (!PL) return;
+  const pr = pusherProj(0, faceY(P.t));
+  P.aim = clamp(((p.x - PL.cx) / pr.s + PUSHER.W / 2) / PUSHER.W, 0, 1);
+}
+window.addEventListener("beforeunload", () => { if (P.coins.length) savePusher(); });
+
 // ============================================================ input
 const keys = { space: false };
 let pointerDown = false;
@@ -3722,13 +4101,15 @@ canvas.addEventListener("pointerdown", e => {
     C.last = null;
     scratchTo(p);
   } else if (mode === "box") boxPress();
+  else if (mode === "games" && gamesView === "pusher") { aimAt(localPoint(e)); P.holding = true; if (P.dropCd <= 0) dropCoin(); }
 });
 canvas.addEventListener("pointermove", e => {
+  if (mode === "games" && gamesView === "pusher") return aimAt(localPoint(e));
   if (!pointerDown || mode !== "scratch" || scratchView !== "card") return;
   const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
   for (const ev of (evs.length ? evs : [e])) scratchTo(cardPoint(localPoint(ev)));
 });
-const endPointer = () => { pointerDown = false; C.last = null; };
+const endPointer = () => { pointerDown = false; C.last = null; P.holding = false; };
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
 
@@ -3748,9 +4129,12 @@ window.addEventListener("keydown", e => {
       return;
     }
   }
-  const jump = { s: "scratch", b: "box", c: "collection", h: "help" }[k];
+  if (mode === "games" && gamesView === "pusher" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault(); P.aim = clamp(P.aim + (e.key === "ArrowLeft" ? -0.05 : 0.05), 0, 1); return;
+  }
+  const jump = { s: "scratch", b: "box", c: "collection", g: "games", h: "help" }[k];
   if (jump && !e.repeat) { initAudio(); sfx("click"); setMode(jump); return; }
-  if (e.code !== "Space" || (mode !== "scratch" && mode !== "box")) return;
+  if (e.code !== "Space" || (mode !== "scratch" && mode !== "box" && !(mode === "games" && gamesView === "pusher"))) return;
   e.preventDefault();
   initAudio();
   if (e.repeat) return;
@@ -3759,7 +4143,7 @@ window.addEventListener("keydown", e => {
   else if (mode === "box") boxPress();
 });
 window.addEventListener("keyup", e => { if (e.code === "Space") keys.space = false; });
-window.addEventListener("blur", () => { keys.space = false; pointerDown = false; });
+window.addEventListener("blur", () => { keys.space = false; pointerDown = false; P.holding = false; });
 
 // ============================================================ loop
 let last = performance.now();
@@ -3772,14 +4156,16 @@ function frame(now) {
   updateTweens(dt);
   updateParticles(dt);
   updateBox(dt);
+  updatePusher(dt);
   updateHud(dt);
   trauma = Math.max(trauma - dt * 1.6, 0);
 
-  if (mode === "scratch" || mode === "box") {
+  if (mode === "scratch" || mode === "box" || (mode === "games" && gamesView === "pusher")) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawBackdrop();
     ctx.save();
-    if (mode === "box") {
+    if (mode === "games") drawPusher();
+    else if (mode === "box") {
       const sh = trauma * trauma * 30;
       ctx.translate(rand(-1, 1) * sh, rand(-1, 1) * sh);
       drawBox();
