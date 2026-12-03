@@ -989,9 +989,9 @@
       "image": "art/item-7s5t.png",
       "description": "I tawt I taw a puddy tat!",
       "fit": {
-        "zoom": 0.55,
-        "x": -11,
-        "y": -25
+        "zoom": 0.75,
+        "x": -6,
+        "y": -26
       }
     },
     {
@@ -1128,6 +1128,16 @@
         "x": -1,
         "y": 0
       }
+    },
+    {
+      "id": "snowball-v-jnn4",
+      "name": "Snowball V",
+      "rarity": "rare",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-qcu0.png",
+      "description": "Lisa's cat, and the fifth in a series of Snowballs."
     }
   ],
   "tickets": {
@@ -1198,10 +1208,10 @@
   "pusher": {
     "price": 150,
     "coinCost": 1,
-    "prizeChance": 20,
+    "prizeChance": 5,
     "gutter": 52,
-    "gold": 50,
-    "gem": 500,
+    "gold": 25,
+    "gem": 200,
     "mix": {
       "gold": 60,
       "gem": 15,

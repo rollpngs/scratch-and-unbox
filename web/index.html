@@ -1097,7 +1097,8 @@ ALL_ITEMS.forEach(i => img(i.image));
 // ============================================================ save
 const SAVE_KEY = "scratch-unbox-v1";
 // coins = cash in dollars; tickets = printed, unscratched tickets; current = the ticket being scratched
-const save = { coins: 20, unique: [], counts: {}, boxes: [], found: {}, last: null, tickets: [], current: null };
+// new players start with 5 Picnic Baskets (box id "crate")
+const save = { coins: 20, unique: [], counts: {}, boxes: Array(5).fill("crate"), found: {}, last: null, tickets: [], current: null };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) {}
 if (!Array.isArray(save.tickets)) save.tickets = [];
 // migrate older saves
