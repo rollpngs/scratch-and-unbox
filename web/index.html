@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scratch &amp; Unbox</title>
+<title>Scratchcade</title>
 <meta name="description" content="Scratch lottery tickets for cash, open mystery boxes, and collect every item.">
-<meta property="og:title" content="Scratch &amp; Unbox">
+<meta property="og:title" content="Scratchcade">
 <meta property="og:description" content="Scratch lottery tickets for cash, open mystery boxes, and collect every item.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -811,7 +811,7 @@
 <div class="window raised">
   <div class="titlebar">
     <span class="appicon" aria-hidden="true"></span>
-    <span class="title">Scratch &amp; Unbox: Collector's Edition</span>
+    <span class="title">Scratchcade: Collector's Edition</span>
     <span class="tb-btns" aria-hidden="true"><span class="raised">_</span><span class="raised">□</span><span class="raised">×</span></span>
   </div>
   <nav class="menubar" aria-label="Sections">
@@ -969,7 +969,7 @@
         <div class="tip" id="tip"></div>
         <div class="modal" id="welcome-dialog" hidden>
           <div class="dialog welcome raised" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-            <div class="titlebar"><span class="appicon" aria-hidden="true"></span><span class="title" id="welcome-title">Welcome to Scratch &amp; Unbox!</span></div>
+            <div class="titlebar"><span class="appicon" aria-hidden="true"></span><span class="title" id="welcome-title">Welcome to Scratchcade!</span></div>
             <div class="welcome-body">
               <p class="welcome-lead">Scratch tickets, open mystery boxes and fill your sticker album. Here's how:</p>
               <ol class="welcome-steps">
@@ -1728,7 +1728,7 @@ function pageHTML(p, side, still = false) {
     const shinies = Object.values(save.shiny).filter(n => n > 0).length;
     return `<div class="leaf ${side} title-page">
       <div class="album-title">My Sticker<br>Album</div>
-      <div class="album-sub">Scratch &amp; Unbox · Collector's Edition</div>
+      <div class="album-sub">Scratchcade · Collector's Edition</div>
       <div class="meter sunken"><i style="width:${pct}%"></i></div>
       <p class="album-count"><b>${have}</b> of ${total} stickers (${pct}%)${shinies ? ` · <span class="shiny-txt">✦ ${shinies} shiny</span>` : ""}</p>
       <ol class="contents">${collectionGroups().map((g, gi) => {
@@ -2121,7 +2121,7 @@ function hintText() {
       ? (R.state === "spin" ? "No more bets! The ball is rolling…" : "Pick a chip, click the table to bet (right-click takes one back), then SPIN or press Space.")
       : "Unlock machines with your cash, then press Play.";
   if (mode === "collection") return viewingItem ? "Move over the card to tilt it, drag to spin, scroll to zoom." : "Flip pages with the arrows or tabs. Drag stickers onto the shelf.";
-  return "Scratch & Unbox: Collector's Edition";
+  return "Scratchcade: Collector's Edition";
 }
 
 function updateHud(dt) {

@@ -45,7 +45,7 @@
     {
       "id": "crate",
       "name": "Picnic Basket",
-      "price": 10,
+      "price": 100,
       "image": "art/picnic-basket-qd8m.png",
       "lidSplit": 0.49,
       "width": 500,
@@ -57,7 +57,7 @@
     {
       "id": "box-35v6",
       "name": "ACME Crate",
-      "price": 25,
+      "price": 500,
       "image": "art/toon-crate-nva4.png",
       "lidSplit": 0.41,
       "width": 230,
