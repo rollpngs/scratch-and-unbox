@@ -1113,6 +1113,21 @@
         "x": 0,
         "y": 0
       }
+    },
+    {
+      "id": "garfield-rnm8",
+      "name": "Garfield",
+      "rarity": "legendary",
+      "collection": "collection-9p9i",
+      "shape": 0,
+      "color": "#9fd3ff",
+      "image": "art/item-bxjl.png",
+      "description": "Someone get this guy a lasagna.",
+      "fit": {
+        "zoom": 1.25,
+        "x": -1,
+        "y": 0
+      }
     }
   ],
   "tickets": {
